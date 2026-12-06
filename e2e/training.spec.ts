@@ -23,7 +23,9 @@ test("Training: an admin adds a video by pasting a YouTube link", async ({ page 
   const form = page.getByTestId("training-new-form");
   // A link that isn't YouTube is refused with a clear message.
   await form.getByLabel("YouTube link").fill("https://vimeo.com/12345");
-  await form.getByRole("textbox", { name: /^Title/ }).fill("Requests: a homeowner request comes in");
+  await form
+    .getByRole("textbox", { name: /^Title/ })
+    .fill("Requests: a homeowner request comes in");
   await page.getByTestId("training-save").click();
   await expect(form.getByText(/isn't a YouTube video link/)).toBeVisible();
 
@@ -85,7 +87,9 @@ test("Training: the admin sees who watched, and edits a video", async ({ page })
 
   await card.getByRole("button", { name: /^Edit/ }).click();
   const form = page.getByTestId("training-edit-form");
-  await form.getByRole("textbox", { name: /^Title/ }).fill("Requests: what to do with a new request");
+  await form
+    .getByRole("textbox", { name: /^Title/ })
+    .fill("Requests: what to do with a new request");
   await form.getByTestId("training-save").click();
   await expectToast(page, "Video updated");
   await expect(page.getByText("Requests: what to do with a new request")).toBeVisible();
