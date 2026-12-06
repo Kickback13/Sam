@@ -4728,6 +4728,114 @@ export type Database = {
           },
         ];
       };
+      training_videos: {
+        Row: {
+          audience: string;
+          created_at: string;
+          created_by: string | null;
+          duration_seconds: number | null;
+          id: string;
+          position: number;
+          section: string;
+          steps: string;
+          title: string;
+          updated_at: string;
+          workspace_id: string;
+          youtube_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          audience?: string;
+          created_at?: string;
+          created_by?: string | null;
+          duration_seconds?: number | null;
+          id?: string;
+          position?: number;
+          section: string;
+          steps?: string;
+          title: string;
+          updated_at?: string;
+          workspace_id: string;
+          youtube_id: string;
+        };
+        Update: {
+          audience?: string;
+          created_at?: string;
+          created_by?: string | null;
+          duration_seconds?: number | null;
+          id?: string;
+          position?: number;
+          section?: string;
+          steps?: string;
+          title?: string;
+          updated_at?: string;
+          workspace_id?: string;
+          youtube_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "training_videos_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "training_videos_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      training_views: {
+        Row: {
+          id: string;
+          user_id: string;
+          video_id: string;
+          watched_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          user_id?: string;
+          video_id: string;
+          watched_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          video_id?: string;
+          watched_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "training_views_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "training_views_video_id_fkey";
+            columns: ["video_id"];
+            isOneToOne: false;
+            referencedRelation: "training_videos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "training_views_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       workspace_members: {
         Row: {
           created_at: string;

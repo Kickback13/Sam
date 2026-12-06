@@ -24,6 +24,7 @@ describe("nav per business type", () => {
       "network",
       "receptionist",
       "reports",
+      "training",
       "settings",
     ]) {
       expect(keys).toContain(k);
@@ -40,6 +41,7 @@ describe("nav per business type", () => {
       "requests",
       "community",
       "messages",
+      "training",
       "settings",
     ])
       expect(keys).toContain(k);

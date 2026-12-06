@@ -496,3 +496,26 @@ It is **SECURITY INVOKER**, so row-level security decides what is counted. It al
 - **Gmail forwards (added after the first live test):** a forward from Gmail arrives with a plain-text copy, and the app reads that copy. Its layout differs: details are "Label Value" on one line, links are "<https://…>" lines, and images are "[image: …]". The reader removes the link and image markers and matches the known Crexi labels at the start of a line. The forwarder's signature comes after Crexi's footer, so it is never read. Fixture: `CREXI_GMAIL_FORWARD`.
 
 **Consequences:** no migration. LoopNet is still a placeholder until real LoopNet samples arrive. Crexi's saved-search digest emails, which may hold several listings, haven't been seen yet; if their layout differs, they fall to the generic reader with a review flag until a sample is added.
+
+## ADR-047 — Training section: YouTube Unlisted videos, embedded, with "Mark as watched"
+
+**Context:** Sam's team needs short how-to videos inside the app (docs/TRAINING-VIDEOS.md). Videos get re-recorded whenever a feature changes, so swapping one in can't need a developer. Keanu's rule: build everything free.
+
+**Decision:**
+
+- **Hosting:** each video is uploaded to Sam's YouTube channel as **Unlisted** and embedded. The app stores only the 11-character video id, never the file, so there's no storage or streaming cost and Sam owns the channel.
+- **Embed:** `youtube-nocookie.com` (privacy-enhanced; no YouTube cookies until play), lazy-loaded, with a descriptive iframe title.
+- **Tables** (migration `20261206010000_h4a_training.sql`):
+  - `training_videos`: section, title, youtube_id (checked `^[A-Za-z0-9_-]{11}$`), length, audience (`everyone` | `admins`), written steps, order.
+    - Members read.
+    - Videos marked `admins` are visible only to owners and admins, enforced by RLS, not just hidden in the UI.
+    - Only owners and admins add, change or remove videos.
+  - `training_views`: one row per person per video.
+    - People mark and unmark only their own, and only on videos they can see.
+    - Owners and admins read everyone's, which is how Sam sees who trained.
+- **Pasting a link:** owners and admins paste any YouTube link (watch, youtu.be, shorts, embed, live, or a bare id). `parseYouTubeId` extracts the id, and anything else gets a plain-English error.
+- **Sections:** a fixed list per company in `src/features/training/training.ts`, each starting with _Getting started_. A video saved under a section later removed from the list still shows, at the end.
+- **Menu:** Training is in the Admin group for both companies. Every role can open it.
+- **Audit:** adding, changing and removing a video write `audit_log`. Watched marks don't, because the `training_views` row is itself the record and viewers can't write the audit log.
+
+**Consequences:** RLS suite `supabase/tests/h4a_training_rls.sql` (20 checks). Live update: `docs/db-updates/2026-12-training.sql` plus `-verify.sql`. YouTube's own watch analytics stay in Sam's YouTube Studio; "Mark as watched" is a self-report, not proof of viewing.
