@@ -22,7 +22,8 @@ export type IconName =
   | "community"
   | "messages"
   | "reports"
-  | "tasks";
+  | "tasks"
+  | "training";
 
 export type CountKey = "contacts" | "companies" | "properties" | "open_deals" | "my_open_tasks";
 
@@ -146,6 +147,7 @@ const REAL_ESTATE_NAV: NavItem[] = [
     group: "Engage",
   },
   { key: "reports", label: "Reports", path: "reports", icon: "reports", group: "Admin" },
+  { key: "training", label: "Training", path: "training", icon: "training", group: "Admin" },
   { key: "settings", label: "Settings", path: "settings", icon: "settings", group: "Admin" },
 ];
 
@@ -207,6 +209,7 @@ const CONSTRUCTION_NAV: NavItem[] = [
     group: "Engage",
   },
   { key: "reports", label: "Reports", path: "reports", icon: "reports", group: "Admin" },
+  { key: "training", label: "Training", path: "training", icon: "training", group: "Admin" },
   { key: "settings", label: "Settings", path: "settings", icon: "settings", group: "Admin" },
 ];
 

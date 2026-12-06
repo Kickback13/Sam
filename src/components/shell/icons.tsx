@@ -7,6 +7,7 @@ import {
   Calendar,
   CalendarCheck,
   ClipboardList,
+  GraduationCap,
   HardHat,
   Headset,
   ListChecks,
@@ -45,4 +46,5 @@ export const NAV_ICONS: Record<IconName, LucideIcon> = {
   community: UsersRound,
   messages: MessagesSquare,
   reports: BarChart3,
+  training: GraduationCap,
 };

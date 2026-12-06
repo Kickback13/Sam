@@ -87,9 +87,11 @@ The other option is uploading video files straight into the app. That works, but
 
 About 25 videos at 1–2 minutes each, roughly 2–3 recording sessions.
 
-## 6. What the Training section will look like (built after the format is approved)
+## 6. The Training section (built, ADR-047)
 
 - **Training** appears in the menu of both companies. Each company shows _Getting started_ plus its own sections.
 - Each video card shows the title, length, who it's for (everyone, or admins only) and the player. The steps are written underneath for people who'd rather read.
 - A **"Mark as watched"** button, so Sam can see who on the team has done the training.
 - Owners and admins add or replace a video by pasting its YouTube link and choosing a section. No code is needed when a video is re-recorded.
+
+**How to add a video (owners and admins):** upload it to YouTube as **Unlisted** → copy the link from **Share** → in the app open **Training → Add a video** → paste the link, pick the section, type the length (e.g. 1:45) and, if you like, the written steps (one per line) → **Add video**. To replace a re-recorded video, press **Edit** on its card and paste the new link.
