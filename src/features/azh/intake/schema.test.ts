@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { consentText, DICTS } from "./i18n";
+import { AZH_PRIVACY_URL, AZH_SMS_TERMS_URL, consentText, DICTS } from "./i18n";
 import { intakePhotoPath, intakeSchema, PHOTO_PATH_RE } from "./schema";
 
 const valid = {
@@ -70,6 +70,17 @@ describe("public request form validation", () => {
     expect(consentText("en")).toMatch(/not required/);
     expect(consentText("es")).toMatch(/Responda STOP/);
     expect(consentText("es")).not.toBe(consentText("en"));
+  });
+
+  it("links AZH's privacy policy and SMS terms, and never says it doesn't text", () => {
+    expect(AZH_PRIVACY_URL).toBe("https://azhbuilders.com/privacy");
+    expect(AZH_SMS_TERMS_URL).toBe("https://azhbuilders.com/terms#sms");
+    for (const l of ["en", "es"] as const) {
+      expect(DICTS[l].privacyLink).toBeTruthy();
+      expect(DICTS[l].smsTermsLink).toBeTruthy();
+      // Carriers read the form during 10DLC review: "no automatic messages" contradicts a texting program.
+      expect(DICTS[l].privacy).not.toMatch(/automatic|automáticos/i);
+    }
   });
 
   it("builds photo paths the storage policy accepts", () => {

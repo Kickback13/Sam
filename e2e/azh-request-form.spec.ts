@@ -25,6 +25,17 @@ test("public form (no login): Spanish, photo, SMS consent → thank-you; DB gets
 
   const consent = page.getByRole("checkbox", { name: /AZH Builders puede enviarme mensajes/ });
   await expect(consent).not.toBeChecked(); // unchecked by default (TCPA)
+  // Carrier (10DLC) review: the consent box links AZH's privacy policy and SMS terms.
+  const links = page.getByTestId("consent-policy-links");
+  await expect(links.getByRole("link", { name: "Política de privacidad" })).toHaveAttribute(
+    "href",
+    "https://azhbuilders.com/privacy",
+  );
+  await expect(links.getByRole("link", { name: "Términos de SMS" })).toHaveAttribute(
+    "href",
+    "https://azhbuilders.com/terms#sms",
+  );
+  await expect(page.getByText(/mensajes automáticos/)).toHaveCount(0);
 
   await page.getByLabel(/Nombre completo/).fill("Sample Formsubmitter");
   await page.getByLabel(/Teléfono/).fill("(760) 555-0123");
