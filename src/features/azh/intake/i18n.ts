@@ -1,4 +1,8 @@
 /** English/Spanish copy for the public homeowner request form. */
+
+/** AZH Builders' own published policies (linked next to the texting consent box). */
+export const AZH_PRIVACY_URL = "https://azhbuilders.com/privacy";
+export const AZH_SMS_TERMS_URL = "https://azhbuilders.com/terms#sms";
 export type Lang = "en" | "es";
 
 export function parseLang(value: unknown): Lang {
@@ -33,7 +37,9 @@ const en = {
   required: "Required",
   honeypot: "Leave this field empty",
   privacy:
-    "We use your information only to respond to this request. We don't send automatic messages, and we never sell your information.",
+    "We use your information only to respond to this request, and we never sell or share it.",
+  privacyLink: "Privacy policy",
+  smsTermsLink: "SMS terms",
   errors: {
     generic: "Something went wrong. Please try again, or call us.",
     photoType: "Only JPG, PNG, WebP or HEIC photos.",
@@ -88,7 +94,9 @@ const es: Dict = {
   required: "Obligatorio",
   honeypot: "Deje este campo vacío",
   privacy:
-    "Usamos su información solo para responder a esta solicitud. No enviamos mensajes automáticos y nunca vendemos su información.",
+    "Usamos su información solo para responder a esta solicitud, y nunca la vendemos ni la compartimos.",
+  privacyLink: "Política de privacidad",
+  smsTermsLink: "Términos de SMS",
   errors: {
     generic: "Algo salió mal. Inténtelo de nuevo o llámenos.",
     photoType: "Solo fotos JPG, PNG, WebP o HEIC.",

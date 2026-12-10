@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useHydrated } from "@/lib/use-hydrated";
 
 import { CONTACT_TIMES, INTAKE_PHOTO_TYPES, MAX_FILE_BYTES, MAX_INTAKE_PHOTOS } from "../constants";
-import { DICTS, type Lang } from "../intake/i18n";
+import { AZH_PRIVACY_URL, AZH_SMS_TERMS_URL, DICTS, type Lang } from "../intake/i18n";
 import type { UploadResponse } from "../intake/upload-schema";
 import { submitIntake } from "../server/actions/intake";
 
@@ -421,6 +421,25 @@ export function RequestForm({
             {t.consent}
           </Label>
         </div>
+        <p className="mt-2 pl-7 text-sm" data-testid="consent-policy-links">
+          <a
+            href={AZH_PRIVACY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-brand-accent-text underline underline-offset-2"
+          >
+            {t.privacyLink}
+          </a>
+          {" · "}
+          <a
+            href={AZH_SMS_TERMS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-brand-accent-text underline underline-offset-2"
+          >
+            {t.smsTermsLink}
+          </a>
+        </p>
       </fieldset>
 
       {/* Honeypot: hidden from people and assistive tech; bots fill it. */}
