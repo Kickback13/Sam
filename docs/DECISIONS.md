@@ -544,3 +544,24 @@ The report's caller name was also lost. The parser only read `analysis.data_coll
 **Consequences:** migration `20261217010000_h4a_receptionist_ai_leg_merge.sql`, which is additive: one nullable column, one partial index, and the function replaced. The SQL suite `supabase/tests/h4a_receptionist_merge.sql` covers every arrival order (13 checks). Live update: `docs/db-updates/2026-12-receptionist-ai-leg-merge.sql` plus `-verify.sql`.
 
 Rows duplicated before this fix stay as they are. Merging them is a separate, one-off cleanup.
+
+## ADR-049 — AI receptionist: the caller's contact takes the name the AI learns
+
+**Context:** `receptionist_record_call` matches the caller to a contact by phone number, or creates one, as soon as the call starts. At that point only Twilio has reported in, so a new caller's contact was named "Caller". ADR-048 put the AI's caller name on the call and the task, but the contact kept the placeholder.
+
+**Decision:** once a call has a caller name, `receptionist_record_call` renames the contact. Only the receptionist's own placeholder is renamed; it must have all of these:
+
+- first name "Caller";
+- no last name;
+- source "AI receptionist";
+- tag "receptionist";
+- not deleted.
+
+A contact a person created or named is never touched. The name is split on the first space into first and last name, the same way new contacts are named.
+
+**Consequences:**
+
+- Migration `20261218010000_h4a_receptionist_contact_name.sql` replaces the function only, with no schema change.
+- The merge suite adds two checks: the placeholder is renamed, and a contact a person named keeps its name.
+- The e2e production-sequence test checks the contact's name.
+- Live update: `docs/db-updates/2026-12-receptionist-contact-name.sql` plus `-verify.sql`. It refuses to run before the ADR-048 update.

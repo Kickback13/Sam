@@ -13,6 +13,8 @@
 --      leg row, its activity and its open task are gone
 --   D) a different caller at the same moment is never merged
 --   E) another workspace's report never lands on this workspace's call
+--   F) the "Caller" contact made at the start of the call takes the AI's name (ADR-049)
+--   G) a contact a person already named keeps its name
 --
 -- Run locally: psql "$DB_URL" -f supabase/tests/h4a_receptionist_merge.sql   (or pnpm test:rls)
 -- =============================================================================
@@ -35,6 +37,8 @@ declare
   r public.receptionist_calls;
   tk public.tasks;
   ai_report jsonb;
+  ct public.contacts;
+  known uuid;
 begin
   begin -- fixture subtransaction (always rolled back)
 
@@ -170,6 +174,30 @@ begin
     select * into r from public.receptionist_calls where workspace_id = ws_a and provider_call_id = 'CA-parent-e';
     results := results || jsonb_build_object('test', 'E: another workspace''s report never lands here', 'passed',
       r.caller_name is null and r.ai_call_sid is null, 'detail', coalesce(r.caller_name, 'null'));
+
+    -- ---------- F) the placeholder contact from scenario A takes the AI's name ----------
+    select ct2.* into ct from public.contacts ct2
+      join public.receptionist_calls k on k.contact_id = ct2.id
+     where k.workspace_id = ws_a and k.provider_call_id = 'CA-parent-a';
+    results := results || jsonb_build_object('test', 'F: the "Caller" contact takes the caller''s name', 'passed',
+      ct.first_name = 'Michael' and ct.last_name = 'Test', 'detail', coalesce(ct.first_name, '') || ' ' || coalesce(ct.last_name, ''));
+
+    -- ---------- G) a contact a person named keeps its name ----------
+    insert into public.contacts (workspace_id, first_name, last_name, phones)
+    values (ws_a, 'Dana', 'Real', '[{"value": "(619) 555-0147", "type": "mobile", "is_primary": true}]')
+    returning id into known;
+    perform set_config('role', 'anon', true);
+    perform public.receptionist_record_call(token_a, jsonb_build_object(
+      'provider', 'twilio', 'provider_call_id', 'CA-parent-g', 'from_number', '+16195550147', 'to_number', line,
+      'outcome', 'in_progress'));
+    perform public.receptionist_record_call(token_a, jsonb_build_object(
+      'provider', 'twilio', 'provider_call_id', 'CA-child-g', 'ai_leg', true,
+      'from_number', '+16195550147', 'to_number', line, 'started_at', now()::text,
+      'outcome', 'answered_by_ai', 'caller_name', 'Somebody Else'));
+    perform set_config('role', 'postgres', true);
+    select * into ct from public.contacts where id = known;
+    results := results || jsonb_build_object('test', 'G: a contact a person named keeps its name', 'passed',
+      ct.first_name = 'Dana' and ct.last_name = 'Real', 'detail', ct.first_name || ' ' || ct.last_name);
 
     raise exception using errcode = 'RLSOK', message = 'rolling back receptionist merge fixtures';
   exception

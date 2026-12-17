@@ -284,4 +284,12 @@ test("Phase 7A: when the AI answers, its call leg folds into the parent call (on
     tasks: "1",
     title: "Call back Michael Test (AI receptionist)",
   });
+
+  // The contact made when the call started ("Caller") took the AI's name (ADR-049).
+  const [contact] = await sql<{ first_name: string; last_name: string }>(
+    `select first_name, last_name from public.contacts
+      where workspace_id = ${WS} and '+16195550188' = any (phone_keys)`,
+    [E2E_REALTY],
+  );
+  expect(contact).toEqual({ first_name: "Michael", last_name: "Test" });
 });
