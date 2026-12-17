@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { InboundEmailCard } from "@/features/h4a/components/inbound-email-card";
 import { INTEGRATIONS, plannedOwner } from "@/lib/integrations";
 import { createClient } from "@/lib/supabase/server";
+import { liveIntegrationStatus } from "@/server/integration-status";
 import { getWorkspaceContext } from "@/server/workspace";
 
 export const metadata: Metadata = { title: "Integrations" };
@@ -23,21 +24,21 @@ export default async function IntegrationsPage({
   const { slug } = await params;
   const { workspace, isAdmin } = await getWorkspaceContext(slug);
   const supabase = await createClient();
-  const [{ data: rows }, { data: ws }] = await Promise.all([
+  const [{ data: rows }, { data: ws }, { data: sms }] = await Promise.all([
     supabase
       .from("integrations")
       .select("provider, status, account_email, connected_at, last_error")
       .eq("workspace_id", workspace.id),
     supabase.from("workspaces").select("owner_email").eq("id", workspace.id).single(),
+    supabase.from("sms_settings").select("enabled").eq("workspace_id", workspace.id).maybeSingle(),
   ]);
   const byProvider = new Map((rows ?? []).map((r) => [r.provider, r]));
 
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Nothing here is connected yet, and nothing is simulated. Each integration is connected in
-        the phase listed, under Sam&apos;s own account — tokens will live in Supabase Vault, never
-        in the database tables.
+        Each card shows whether that service is really connected right now. Nothing is simulated.
+        Keys live in the hosting settings or Supabase Vault, never in the database tables.
       </p>
       {workspace.businessType === "real_estate" && (
         <InboundEmailCard workspaceId={workspace.id} isAdmin={isAdmin} />
@@ -45,7 +46,12 @@ export default async function IntegrationsPage({
       <div className="grid gap-4 md:grid-cols-2" data-testid="integrations">
         {INTEGRATIONS.map((i) => {
           const row = byProvider.get(i.provider);
-          const status = STATUS[row?.status ?? "not_connected"];
+          // Keys in the hosting settings are Sam's real accounts: the Demo workspace never
+          // shows them as its own connections.
+          const live = workspace.isDemo
+            ? { status: row?.status ?? "not_connected", detail: null }
+            : liveIntegrationStatus(i.provider, row, { smsEnabled: Boolean(sms?.enabled) });
+          const status = STATUS[live.status];
           return (
             <Card key={i.provider}>
               <CardContent className="space-y-3 py-4">
@@ -57,6 +63,14 @@ export default async function IntegrationsPage({
                   <Badge variant={status.variant}>{status.label}</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">{i.purpose}</p>
+                {!workspace.isDemo && live.detail && (
+                  <p
+                    className="text-sm font-medium"
+                    data-testid={`integration-detail-${i.provider}`}
+                  >
+                    {live.detail}
+                  </p>
+                )}
                 <dl className="grid grid-cols-[110px_1fr] gap-y-1 text-sm">
                   <dt className="text-muted-foreground">Account owner</dt>
                   <dd>
@@ -67,8 +81,12 @@ export default async function IntegrationsPage({
                           ? `${ws.owner_email} (planned)`
                           : `${plannedOwner(workspace.businessType, false)} — email TBD`)}
                   </dd>
-                  <dt className="text-muted-foreground">Connects in</dt>
-                  <dd>Phase {i.phase}</dd>
+                  {live.status !== "connected" && (
+                    <>
+                      <dt className="text-muted-foreground">Connects in</dt>
+                      <dd>Phase {i.phase}</dd>
+                    </>
+                  )}
                   {row?.last_error && (
                     <>
                       <dt className="text-muted-foreground">Last error</dt>
