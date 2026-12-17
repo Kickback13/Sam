@@ -4265,6 +4265,7 @@ export type Database = {
       receptionist_calls: {
         Row: {
           activity_id: string | null;
+          ai_call_sid: string | null;
           caller_name: string | null;
           contact_id: string | null;
           created_at: string;
@@ -4291,6 +4292,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           activity_id?: string | null;
+          ai_call_sid?: string | null;
           caller_name?: string | null;
           contact_id?: string | null;
           created_at?: string;
@@ -4316,6 +4318,7 @@ export type Database = {
         };
         Update: {
           activity_id?: string | null;
+          ai_call_sid?: string | null;
           caller_name?: string | null;
           contact_id?: string | null;
           created_at?: string;

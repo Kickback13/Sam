@@ -49,8 +49,70 @@ export type ParsedPostCall = {
   callerText: string;
   summary: string | null;
   callerName: string | null;
+  /** When results were sent but no caller-name field was among them: their ids (for a log line). */
+  missingCallerNameKeys: string[] | null;
   language: "en" | "es" | null;
 };
+
+/** Data-collection ids that hold the caller's name (compared without case, spaces or _ / -). */
+const NAME_IDS = [
+  "callername",
+  "name",
+  "fullname",
+  "customername",
+  "contactname",
+  "callerfullname",
+];
+const norm = (k: string) => k.toLowerCase().replace(/[\s_-]+/g, "");
+
+/**
+ * The caller's name from ElevenLabs' data-collection results. Accepts every shape seen:
+ * an object keyed by id ({ caller_name: { value } }), a list
+ * ([{ data_collection_id: "caller_name", value }]), the `data_collection_results_list`
+ * variant, and a value that is a string, a number, or nested ({ value: "…" }).
+ */
+export function extractCallerName(analysis: Record<string, unknown>): {
+  name: string | null;
+  keys: string[];
+} {
+  const entries: [string, unknown][] = [];
+  for (const field of ["data_collection_results", "data_collection_results_list"]) {
+    const r = analysis[field];
+    if (Array.isArray(r)) {
+      for (const item of r) {
+        if (!item || typeof item !== "object") continue;
+        const it = item as Record<string, unknown>;
+        const id = str(it.data_collection_id) ?? str(it.id) ?? str(it.name) ?? str(it.key);
+        if (id) entries.push([id, it]);
+      }
+    } else if (r && typeof r === "object") {
+      for (const [k, v] of Object.entries(r as Record<string, unknown>)) {
+        const own =
+          v && typeof v === "object"
+            ? str((v as Record<string, unknown>).data_collection_id)
+            : null;
+        entries.push([own ?? k, v]);
+      }
+    }
+  }
+  const valueOf = (v: unknown, depth = 0): string | null => {
+    if (typeof v === "string") return str(v);
+    if (typeof v === "number" && Number.isFinite(v)) return String(v);
+    if (v && typeof v === "object" && depth < 3) {
+      const o = v as Record<string, unknown>;
+      return valueOf(o.value, depth + 1) ?? valueOf(o.result, depth + 1);
+    }
+    return null;
+  };
+  const isBlank = (s: string) => /^(none|null|n\/a|unknown|not provided)$/i.test(s);
+  for (const want of NAME_IDS) {
+    const hit = entries.find(([id]) => norm(id) === want);
+    const value = hit ? valueOf(hit[1]) : null;
+    if (value && !isBlank(value))
+      return { name: value.slice(0, 120), keys: entries.map(([k]) => k) };
+  }
+  return { name: null, keys: entries.map(([k]) => k) };
+}
 
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -65,7 +127,6 @@ export function parsePostCall(payload: unknown): ParsedPostCall | null {
   const meta = (d.metadata ?? {}) as Record<string, unknown>;
   const phone = (meta.phone_call ?? {}) as Record<string, unknown>;
   const analysis = (d.analysis ?? {}) as Record<string, unknown>;
-  const collected = (analysis.data_collection_results ?? {}) as Record<string, { value?: unknown }>;
 
   const transcript: TranscriptTurn[] = (Array.isArray(d.transcript) ? d.transcript : [])
     .map((t: Record<string, unknown>) => ({
@@ -79,7 +140,7 @@ export function parsePostCall(payload: unknown): ParsedPostCall | null {
   const lang = str(meta.main_language) ?? str((d as Record<string, unknown>).language);
   const start = num(meta.start_time_unix_secs);
   const callSid = str(phone.call_sid);
-  const callerName = str(collected.caller_name?.value);
+  const collected = extractCallerName(analysis);
 
   return {
     // When ElevenLabs answered a Twilio call, key it by the Twilio call SID so both merge.
@@ -95,7 +156,8 @@ export function parsePostCall(payload: unknown): ParsedPostCall | null {
       .map((t) => t.text)
       .join(" "),
     summary: str(analysis.transcript_summary)?.slice(0, 5000) ?? null,
-    callerName: callerName ? callerName.slice(0, 120) : null,
+    callerName: collected.name,
+    missingCallerNameKeys: collected.name === null && collected.keys.length ? collected.keys : null,
     language: lang?.startsWith("es") ? "es" : lang?.startsWith("en") ? "en" : null,
   };
 }
