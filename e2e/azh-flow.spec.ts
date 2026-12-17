@@ -126,9 +126,18 @@ test("AZH end to end: public form + photo → inbox → visit → project → es
   await page.getByLabel("Change order amount").fill("650");
   await page.getByTestId("add-change-order").click();
   await expectToast(page, "Change order added");
-  await page.getByTestId("change-order-row").getByRole("button", { name: "Approve" }).click();
-  await expectToast(page, "Change order #1 approved");
+  // The toast fires before the add finishes settling: the form resets and every budget
+  // button stays disabled until it does. A click in that window lands on a disabled button
+  // and is dropped (seen once on a slow CI runner). Wait for the reset, then click.
+  await expect(page.getByLabel("Change order description")).toHaveValue("");
+  const coRow = page.getByTestId("change-order-row");
+  const approve = coRow.getByRole("button", { name: "Approve" });
+  await expect(approve).toBeEnabled();
+  await approve.click();
+  // Check what was saved first, then the confirmation.
+  await expect(coRow).toContainText("approved");
   await expect(page.getByTestId("stat-contract-value")).toHaveText("$12,650.00");
+  await expectToast(page, "Change order #1 approved");
 
   // 9) Budget vs. actual updates.
   await page.getByLabel("Budget category").fill("Tile");

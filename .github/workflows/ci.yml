@@ -71,7 +71,7 @@ jobs:
           path: |
             playwright-report
             test-results
-          retention-days: 7
+          retention-days: 14
       - name: Stop Supabase
         if: always()
         run: pnpm db:stop --no-backup
