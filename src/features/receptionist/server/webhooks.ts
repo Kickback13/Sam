@@ -172,7 +172,13 @@ export async function handleTwilio(
     }
     case "after-ai": {
       if (dialAnswered(params.DialCallStatus)) {
-        await recordCall(token, { ...callBase, outcome: "answered_by_ai" });
+        // DialCallSid is the AI (SIP) leg's own CallSid: the parent remembers it, so the
+        // AI's post-call report, which carries that SID, lands on this same call (ADR-048).
+        await recordCall(token, {
+          ...callBase,
+          outcome: "answered_by_ai",
+          ai_call_sid: params.DialCallSid || undefined,
+        });
         return xml(hangupTwiml());
       }
       // The AI couldn't be reached: don't lose the caller.
@@ -240,9 +246,16 @@ export async function handleElevenLabs(request: Request, token: string): Promise
     `${call.callerText} ${call.summary ?? ""}`,
     language,
   );
+  if (call.missingCallerNameKeys)
+    // Field names only (never values): shows which data-collection ids ElevenLabs sent.
+    console.warn("elevenlabs post-call: no caller name found", {
+      dataCollectionKeys: call.missingCallerNameKeys,
+    });
   await recordCall(token, {
     provider: call.provider,
     provider_call_id: call.providerCallId,
+    // A Twilio phone call: this is the AI's leg, folded into the parent call.
+    ai_leg: call.provider === "twilio",
     from_number: call.fromNumber,
     to_number: call.toNumber,
     started_at: call.startedAt,

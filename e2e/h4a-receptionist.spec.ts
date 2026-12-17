@@ -210,3 +210,78 @@ test("Phase 7A calls: ring → voicemail for a known caller; AI call from a new 
   await voicemail.getByRole("link", { name: "Known Caller" }).click();
   await expect(page.getByText(/Phone call \(voicemail\)/)).toBeVisible();
 });
+
+test("Phase 7A: when the AI answers, its call leg folds into the parent call (one row, one task, named)", async ({
+  request,
+  baseURL,
+}) => {
+  const base = `/api/receptionist/twilio/${token}`;
+  const call = { CallSid: "CA-E2E-PARENT", From: "+16195550188", To: "+16195550000" };
+
+  // The call starts (parent row), Twilio hands it to the AI, and the AI leg ends.
+  expect((await twilio(request, baseURL!, `${base}/voice`, call)).status()).toBe(200);
+  const afterAi = await twilio(request, baseURL!, `${base}/after-ai`, {
+    ...call,
+    DialCallStatus: "completed",
+    DialCallSid: "CA-E2E-AI-LEG",
+  });
+  expect(await afterAi.text()).toContain("<Hangup/>");
+
+  // ElevenLabs reports the AI leg's own SID, with the name in the list shape.
+  const el = await elevenLabs(request, `/api/receptionist/elevenlabs/${token}`, {
+    type: "post_call_transcription",
+    data: {
+      conversation_id: "conv_e2e_leg",
+      transcript: [
+        {
+          role: "agent",
+          message: "Thanks for calling, who am I speaking with?",
+          time_in_call_secs: 0,
+        },
+        {
+          role: "user",
+          message: "This is Michael Test, I want to sell my duplex",
+          time_in_call_secs: 3,
+        },
+      ],
+      metadata: {
+        start_time_unix_secs: Math.floor(Date.now() / 1000),
+        call_duration_secs: 38,
+        main_language: "en",
+        phone_call: {
+          external_number: "+16195550188",
+          agent_number: "+16195550000",
+          call_sid: "CA-E2E-AI-LEG",
+        },
+      },
+      analysis: {
+        transcript_summary: "Owner wants to sell a duplex.",
+        data_collection_results: [{ data_collection_id: "caller_name", value: "Michael Test" }],
+      },
+    },
+  });
+  expect(el.status()).toBe(200);
+
+  const [row] = await sql<{
+    calls: string;
+    caller_name: string;
+    ai_call_sid: string;
+    tasks: string;
+    title: string;
+  }>(
+    `select (select count(*) from public.receptionist_calls k where k.workspace_id = ${WS} and k.from_number = '+16195550188')::text as calls,
+            c.caller_name, c.ai_call_sid,
+            (select count(*) from public.tasks t where t.related_id = c.contact_id)::text as tasks,
+            (select t.title from public.tasks t where t.id = c.task_id) as title
+       from public.receptionist_calls c
+      where c.workspace_id = ${WS} and c.provider_call_id = 'CA-E2E-PARENT'`,
+    [E2E_REALTY],
+  );
+  expect(row).toMatchObject({
+    calls: "1",
+    caller_name: "Michael Test",
+    ai_call_sid: "CA-E2E-AI-LEG",
+    tasks: "1",
+    title: "Call back Michael Test (AI receptionist)",
+  });
+});

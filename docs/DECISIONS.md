@@ -519,3 +519,28 @@ It is **SECURITY INVOKER**, so row-level security decides what is counted. It al
 - **Audit:** adding, changing and removing a video write `audit_log`. Watched marks don't, because the `training_views` row is itself the record and viewers can't write the audit log.
 
 **Consequences:** RLS suite `supabase/tests/h4a_training_rls.sql` (20 checks). Live update: `docs/db-updates/2026-12-training.sql` plus `-verify.sql`. YouTube's own watch analytics stay in Sam's YouTube Studio; "Mark as watched" is a self-report, not proof of viewing.
+
+## ADR-048 — AI receptionist: the AI's call leg folds into its parent call
+
+**Context:** when nobody picks up, Twilio dials the ElevenLabs agent over SIP. That is a child call with its own CallSid. ElevenLabs' post-call webhook reports that child SID (`metadata.phone_call.call_sid`), so `receptionist_record_call` made a second `receptionist_calls` row and a second "Call back…" task for one call.
+
+The report's caller name was also lost. The parser only read `analysis.data_collection_results.caller_name.value`, and production saved `caller_name = null` while ElevenLabs showed "Michael Test". The raw production payload wasn't available when this was fixed.
+
+**Decision:**
+
+- **Learn the child SID from Twilio.** On the after-ai step, Twilio's `<Dial>` result includes `DialCallSid`, the AI leg's SID. The parent row stores it in a new `receptionist_calls.ai_call_sid` column.
+- **Mark the AI's report as an AI leg.** The ElevenLabs webhook sends `ai_leg: true` for phone calls. `receptionist_record_call` then finds the parent:
+  1. by `ai_call_sid`;
+  2. otherwise, by the same caller and line within 3 minutes, on a parent that has no transcript yet. The parent row is always written first, when the call starts.
+- **Fold in a report that arrived early.** If the report came before the after-ai step and made its own row, the after-ai step merges that row into the parent. The leg row and its activity are removed, and its task too, if still open. Result: one row and one task per call.
+- **Keep the parent's numbers.** The AI leg's length never replaces the whole call's length. When the name and summary arrive after the task was created, the still-open task's title ("Call back Michael Test") and notes are updated.
+- **Read the caller name from any payload shape.** `extractCallerName` reads the name:
+  - from an object keyed by id, a list, or the `*_list` variant;
+  - keyed by `caller_name`, a display name like "Caller Name", or other name ids;
+  - with the value as a string, a number, or nested.
+- **Log the id list when no name is found.** The log carries field ids only, never values, so the real shape can be confirmed.
+- **No settings change.** Nothing in Twilio, ElevenLabs or the env changes; the TwiML is unchanged.
+
+**Consequences:** migration `20261217010000_h4a_receptionist_ai_leg_merge.sql`, which is additive: one nullable column, one partial index, and the function replaced. The SQL suite `supabase/tests/h4a_receptionist_merge.sql` covers every arrival order (13 checks). Live update: `docs/db-updates/2026-12-receptionist-ai-leg-merge.sql` plus `-verify.sql`.
+
+Rows duplicated before this fix stay as they are. Merging them is a separate, one-off cleanup.

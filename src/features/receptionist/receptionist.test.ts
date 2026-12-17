@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { receptionistConfig } from "./config";
-import { elevenLabsSignature, parsePostCall, verifyElevenLabs } from "./elevenlabs";
+import {
+  elevenLabsSignature,
+  extractCallerName,
+  parsePostCall,
+  verifyElevenLabs,
+} from "./elevenlabs";
 import { chooseRoute, detectLanguage, isOpen, parseHours, type Route } from "./routing";
 import {
   callStatusOutcome,
@@ -192,6 +197,82 @@ describe("ElevenLabs post-call webhook", () => {
       text: "Tengo una fuga en el baño",
       at_secs: 4,
     });
+  });
+
+  it("reads the caller's name from every data-collection shape ElevenLabs sends", () => {
+    const shapes: Record<string, unknown>[] = [
+      // Object keyed by id, as documented.
+      {
+        data_collection_results: {
+          caller_name: {
+            data_collection_id: "caller_name",
+            value: "Michael Test",
+            rationale: "said so",
+          },
+        },
+      },
+      // List of results.
+      { data_collection_results: [{ data_collection_id: "caller_name", value: "Michael Test" }] },
+      // The *_list variant.
+      {
+        data_collection_results_list: [
+          { data_collection_id: "caller_name", value: "Michael Test" },
+        ],
+      },
+      // Keyed by a display name, value nested one level deeper.
+      { data_collection_results: { "Caller Name": { value: { value: "Michael Test" } } } },
+      // Map key differs from the item's own id.
+      {
+        data_collection_results: {
+          item_1: { data_collection_id: "callerName", value: "Michael Test" },
+        },
+      },
+    ];
+    for (const analysis of shapes) expect(extractCallerName(analysis).name).toBe("Michael Test");
+  });
+
+  it("prefers caller_name over other name fields, skips placeholders, and reports the ids it saw", () => {
+    expect(
+      extractCallerName({
+        data_collection_results: { name: { value: "Other" }, caller_name: { value: "Pat Tenant" } },
+      }).name,
+    ).toBe("Pat Tenant");
+    expect(
+      extractCallerName({ data_collection_results: { caller_name: { value: "None" } } }).name,
+    ).toBeNull();
+    expect(
+      extractCallerName({ data_collection_results: { caller_name: { value: null } } }).name,
+    ).toBeNull();
+    expect(
+      extractCallerName({
+        data_collection_results: { property_address: { value: "1 Sample St" } },
+      }),
+    ).toEqual({ name: null, keys: ["property_address"] });
+    expect(extractCallerName({})).toEqual({ name: null, keys: [] });
+  });
+
+  it("flags a missing name with the result ids only (never their values)", () => {
+    const parsed = parsePostCall({
+      type: "post_call_transcription",
+      data: {
+        conversation_id: "conv_3",
+        metadata: { phone_call: { call_sid: "CA-child", external_number: "+16195550199" } },
+        analysis: { data_collection_results: { reason: { value: "leak at 1 Sample St" } } },
+      },
+    });
+    expect(parsed?.callerName).toBeNull();
+    expect(parsed?.missingCallerNameKeys).toEqual(["reason"]);
+    expect(JSON.stringify(parsed?.missingCallerNameKeys)).not.toContain("Sample");
+    const named = parsePostCall({
+      type: "post_call_transcription",
+      data: {
+        conversation_id: "conv_4",
+        analysis: {
+          data_collection_results: [{ data_collection_id: "caller_name", value: "Michael Test" }],
+        },
+      },
+    });
+    expect(named).toMatchObject({ callerName: "Michael Test", missingCallerNameKeys: null });
   });
 
   it("keys web calls by conversation id, and ignores other events", () => {
