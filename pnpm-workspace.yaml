@@ -18,3 +18,12 @@ overrides:
   # dependency but never loads it (it's for its own build script; gaxios 7.3+ dropped it).
   # Removing it removes the old glob, minimatch and cross-spawn it pulled in.
   "gaxios@7.1.3>rimraf": "-"
+  # Security (pnpm audit, dev tools only, Dec 2026). None of these ship to the live site.
+  # ws: lighthouse > ws (7.x) and lighthouse > puppeteer-core > ws (8.x).
+  "ws@>=7.0.0 <7.5.14": "^7.5.14"
+  "ws@>=8.0.0 <8.23.0": "^8.23.0"
+  # fast-uri: lighthouse > ajv > fast-uri.
+  "fast-uri@<3.1.9": "^3.1.9"
+  # minimatch 10.x: eslint-config-next > @typescript-eslint/typescript-estree. typescript-estree
+  # 8.76+ itself depends on minimatch ^11.0.1; minimatch 3.x (other ESLint plugins) is not affected.
+  "minimatch@>=10.0.0 <11.0.8": "^11.0.8"
