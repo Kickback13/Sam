@@ -139,7 +139,7 @@ Recorded from the Twilio console, Vercel and the app on Dec 17, 2026. No secrets
     These match the app's own keywords (ADR-043), so Twilio and the app agree on who is opted out. The replies have no accents on purpose, so each stays one SMS segment. AYUDA is deliberately not a Twilio keyword: the app answers AYUDA itself with the Spanish HELP reply from Settings, and a Twilio keyword would send a second reply.
 
   - Incoming messages go to the app's receiving link (Settings → Integrations → Texting setup).
-- **App:** AZH Builders → Texting is on, sending from +1 941-219-0121. Tested Dec 16–17: send, reply and STOP all work.
+- **App:** AZH Builders → Texting is on, sending from +1 941-219-0121. Tested Dec 16–17: send, reply and STOP all work. Spanish keywords tested Dec 18 from Michael's phone: ALTO opts out and INICIAR opts back in, each with its Spanish reply.
 
 **AI receptionist:**
 
