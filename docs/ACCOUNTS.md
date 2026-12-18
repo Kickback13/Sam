@@ -101,7 +101,7 @@ Invite links themselves are copied and sent by the team (text or email) until th
 
 ## AI receptionist (Phase 7A): what Sam sets up
 
-1. **Twilio** (account under Sam): buy a local San Diego number (or port Sam's). In the number's **Voice configuration**: "A call comes in" → Webhook, `POST`, the _Twilio · A call comes in_ link from **Receptionist → Setup → Connection links**; "Call status changes" → the _status_ link. Put the account's **Auth Token** in Vercel as `TWILIO_AUTH_TOKEN` (Production only) and the number as `TWILIO_CALLER_ID`. **Texting (Phase 4D, optional, has costs):** also add `TWILIO_ACCOUNT_SID` (the "AC…" Account SID). US business texting needs **A2P 10DLC** brand + campaign registration in Twilio first (one-time and monthly fees; Sam decides). Then, in **Settings → Integrations → Texting**: save the sending number, create the receiving link and paste it into the number's **Messaging → "A message comes in"** (Webhook, `POST`), and switch texting on. **Spanish opt-outs (ADR-043):** the app already treats ALTO / PARA / PARAR / DETENER / CANCELAR / BAJA as STOP. In Twilio → Messaging → the Messaging Service → **Opt-Out Management** (Advanced Opt-Out), add the same words as opt-out keywords with a Spanish confirmation, so Twilio also blocks and confirms them.
+1. **Twilio** (account under Sam): buy a local San Diego number (or port Sam's). In the number's **Voice configuration**: "A call comes in" → Webhook, `POST`, the _Twilio · A call comes in_ link from **Receptionist → Setup → Connection links**; "Call status changes" → the _status_ link. Put the account's **Auth Token** in Vercel as `TWILIO_AUTH_TOKEN` (Production only) and the number as `TWILIO_CALLER_ID`. **Texting (Phase 4D, optional, has costs):** also add `TWILIO_ACCOUNT_SID` (the "AC…" Account SID). US business texting needs **A2P 10DLC** brand + campaign registration in Twilio first (one-time and monthly fees; Sam decides). Then, in **Settings → Integrations → Texting**: save the sending number, create the receiving link and paste it into the number's **Messaging → "A message comes in"** (Webhook, `POST`), and switch texting on. **Spanish opt-outs (ADR-043):** the app already treats ALTO / PARA / PARAR / DETENER / CANCELAR / BAJA as STOP. In Twilio → Messaging → the Messaging Service → **Opt-Out Management** (Advanced Opt-Out), add Spanish as a language with the same words as opt-out keywords and a Spanish confirmation, so Twilio also blocks and confirms them. Twilio requires opt-in and help keywords for a new language too; see "Twilio + ElevenLabs: what's set up" below for what AZH uses.
 2. **ElevenLabs** (account under Sam): create a Conversational AI agent with English and Spanish, a first message that says the call may be recorded, and a data-collection field `caller_name`. Enable its SIP/phone connection and put the SIP address in Vercel as `RECEPTIONIST_AI_SIP_URI`. Add a **post-call webhook** with the _ElevenLabs · Post-call webhook_ link and put its signing secret in Vercel as `ELEVENLABS_WEBHOOK_SECRET`.
 3. In the app: **Receptionist → Setup** — turn it on, set hours, ring time, routes (who's rung first, keywords, who gets follow-ups), then call the number to test.
 
@@ -123,11 +123,21 @@ Recorded from the Twilio console, Vercel and the app on Dec 17, 2026. No secrets
 **Texting (A2P 10DLC), approved:**
 
 - **Brand:** "Sams 4 All", Low Volume Standard. Its business profile carries the legal name **Azh Builders Inc**.
-- **Campaign:** `CM0aca9d589996941292d9c2bf296d7ca6`, Low Volume Mixed, AZH-only wording.
+- **Campaign:** `CM0aca…7ca6`, Low Volume Mixed, AZH-only wording.
   - Opt-in is the AZH request form at sams4all.com/r/azh-builders.
   - Privacy: azhbuilders.com/privacy. Terms: azhbuilders.com/terms#sms.
-- **Messaging Service:** "Sams 4 All texting", `MG0140bb7a09a1ef3b535cc02a56088cdb`, with both numbers in it.
-  - Advanced Opt-Out is on, with AZH's STOP, HELP and START replies.
+- **Messaging Service:** "Sams 4 All texting", `MG0140…8cdb`, with both numbers in it.
+  - Advanced Opt-Out is on, with AZH's STOP, HELP and START replies in English.
+  - Spanish was added as a second language on Dec 18, 2026. Twilio matches whole-message keywords, any case:
+
+    | Spanish | Keywords                                   | Reply                                                                                                                                         |
+    | ------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+    | Opt-out | ALTO, PARA, PARAR, DETENER, CANCELAR, BAJA | AZH Builders: Ya no le enviaremos mensajes. Responda INICIAR para volver a suscribirse.                                                       |
+    | Opt-in  | INICIAR, REANUDAR                          | AZH Builders: Se ha suscrito de nuevo a mensajes sobre su solicitud. Pueden aplicar tarifas de mensajes y datos. Responda ALTO para cancelar. |
+    | Help    | INFORMACION                                | AZH Builders: Llame al (619) 202-0679 (San Diego) o (760) 691-5000 (Fallbrook). Responda ALTO para cancelar.                                  |
+
+    These match the app's own keywords (ADR-043), so Twilio and the app agree on who is opted out. The replies have no accents on purpose, so each stays one SMS segment. AYUDA is deliberately not a Twilio keyword: the app answers AYUDA itself with the Spanish HELP reply from Settings, and a Twilio keyword would send a second reply.
+
   - Incoming messages go to the app's receiving link (Settings → Integrations → Texting setup).
 - **App:** AZH Builders → Texting is on, sending from +1 941-219-0121. Tested Dec 16–17: send, reply and STOP all work.
 
