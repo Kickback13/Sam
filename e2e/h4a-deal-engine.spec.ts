@@ -2,6 +2,7 @@ import path from "node:path";
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { CREXI_NAME_ONLY } from "../src/features/h4a/email/fixtures/crexi-emails";
 import { LOOPNET_DIGEST } from "../src/features/h4a/email/fixtures/placeholder-emails";
 import { E2E_REALTY, resetDealFinder, sql } from "./h4a-helpers";
 import { expectToast, goto, signIn } from "./helpers";
@@ -208,4 +209,76 @@ test("Deal Finder is real-estate only, and the webhook refuses unsigned posts", 
   expect(res?.status()).toBe(404);
   const hook = await request.post("/api/inbound/email", { data: { type: "email.received" } });
   expect(hook.status()).toBe(503);
+});
+
+test("Add this listing: a Crexi email without an address becomes a listing once the address is typed", async ({
+  page,
+}) => {
+  const [row] = await sql<{ id: string }>(
+    `insert into public.h4a_inbound_emails (workspace_id, channel, from_address, subject, html_body, body_status, parse_status, parser_key, parser_label)
+     values ((select id from public.workspaces where slug = $1), 'resend', $2, $3, $4, 'stored', 'no_listings', 'crexi-new-listing', 'Crexi listing email')
+     returning id`,
+    [E2E_REALTY, CREXI_NAME_ONLY.from, CREXI_NAME_ONLY.subject, CREXI_NAME_ONLY.html],
+  );
+  await signIn(page);
+  await goto(page, `${BASE}/deal-finder/emails/${row.id}`);
+  const form = page.getByTestId("add-from-email");
+  await expect(form).toContainText("“Example Terrace”");
+  const facts = form.getByTestId("add-from-email-facts");
+  await expect(facts).toContainText("$13,250,000");
+  await expect(facts).toContainText("999-310-35");
+  await expect(facts).toContainText("Avery Example");
+
+  // The form fits a phone screen.
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(form).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  if (viewport) await page.setViewportSize(viewport);
+
+  // The address is required, and nothing is saved without it.
+  await form.getByRole("button", { name: "Add this listing" }).click();
+  await expect(form.getByText("Street address is required")).toBeVisible();
+
+  await form.getByLabel("Street address").fill("4321 Example Terrace Dr");
+  await form.getByLabel("City").fill("San Diego");
+  await form.getByLabel("ZIP").fill("92104");
+  await form.getByRole("button", { name: "Add this listing" }).click();
+  await expectToast(page, "Listing added");
+  await page.waitForURL(/\/deal-finder\/[0-9a-f-]{36}$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "4321 Example Terrace Dr" }),
+  ).toBeVisible();
+
+  // Each value keeps its real source: the typed address is "Entered by", the rest is the email.
+  const listingFacts = page.getByTestId("listing-facts");
+  await expect(chip(listingFacts.locator("[data-field=price]"), "Crexi alert")).toBeVisible();
+  await expect(chip(listingFacts.locator("[data-field=units]"), "Crexi alert")).toBeVisible();
+  await expect(listingFacts.locator("[data-field=apn]")).toContainText("999-310-35");
+  const [l] = await sql<{
+    address: string;
+    zip: string;
+    sources: Record<string, { label: string }>;
+  }>(
+    `select address, zip, field_sources as sources from public.h4a_listings
+     where workspace_id = (select id from public.workspaces where slug = $1) and address = '4321 Example Terrace Dr'`,
+    [E2E_REALTY],
+  );
+  expect(l.zip).toBe("92104");
+  expect(l.sources.address.label).toMatch(/^Entered by /);
+  expect(l.sources.price.label).toBe("Crexi alert");
+  expect(l.sources.apn.label).toBe("Crexi alert");
+
+  // The email now shows its listing, and the form is gone.
+  await goto(page, `${BASE}/deal-finder/emails/${row.id}`);
+  await expect(page.getByRole("link", { name: "4321 Example Terrace Dr" })).toBeVisible();
+  await expect(page.getByTestId("add-from-email")).toHaveCount(0);
+  const [e] = await sql<{ parse_status: string; listing_count: number }>(
+    `select parse_status, listing_count from public.h4a_inbound_emails where id = $1`,
+    [row.id],
+  );
+  expect(e).toMatchObject({ parse_status: "parsed", listing_count: 1 });
 });

@@ -38,6 +38,8 @@ Listings come in four ways:
 - **Add by hand.**
 - **Forwarded alerts:** once forwarding is set up, they arrive automatically.
 
+**Crexi emails without an address.** Crexi's "You've shared …" emails sometimes leave out the street address. The app never guesses one, so no listing is made at first. Open the email (Deal Finder → Emails), check the details under **Add this listing**, type the street address (and city and ZIP), and press **Add this listing**. Everything else is filled in from the email and marked **Crexi alert**; the address you typed is marked **Entered by** you.
+
 Each listing:
 
 - is scored against your **buy box** (Settings → Buy box: units, ZIPs, price, price per unit, year built);

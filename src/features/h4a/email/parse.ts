@@ -91,7 +91,10 @@ function gmailConfirmation(email: InboundEmail, ctx: EmailContext): string | nul
 }
 
 /** Validate field by field: an unreadable value is dropped (and noted), not fatal. */
-function cleanFields(raw: CandidateFields): { fields: ListingFields | null; notes: string[] } {
+export function cleanFields(raw: CandidateFields): {
+  fields: ListingFields | null;
+  notes: string[];
+} {
   const notes: string[] = [];
   const input: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(raw))
@@ -238,4 +241,44 @@ export function parseEmail(email: InboundEmail): ParseResult {
     notes,
     context: ctx,
   };
+}
+
+export type PartialListing = {
+  parserKey: string;
+  parserLabel: string;
+  sourceLabel: string;
+  /** The property's name from the email, if any. */
+  name: string | null;
+  /** Everything the email states except the street address (never guessed). */
+  fields: CandidateFields;
+  statedPricePerUnit: number | null;
+  notes: string[];
+};
+
+/**
+ * For an email in a known format that left the street address out (Crexi does
+ * this): the facts it does state, so a person can add the listing by typing only
+ * the address. Null when the email has a full listing, or nothing to offer.
+ */
+export function parsePartial(email: InboundEmail): PartialListing | null {
+  const ctx = buildContext(email);
+  if (gmailConfirmation(email, ctx) !== null) return null;
+  for (const p of PARSERS) {
+    if (!p.matches(ctx)) continue;
+    if (p.parse(ctx).length > 0) return null;
+    const c = p.partial?.(ctx);
+    if (!c) return null;
+    const { address: _address, ...fields } = c.fields;
+    void _address;
+    return {
+      parserKey: p.key,
+      parserLabel: p.label,
+      sourceLabel: p.sourceLabel,
+      name: c.name ?? null,
+      fields,
+      statedPricePerUnit: c.statedPricePerUnit ?? null,
+      notes: c.notes ?? [],
+    };
+  }
+  return null;
 }

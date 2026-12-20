@@ -478,7 +478,7 @@ It is **SECURITY INVOKER**, so row-level security decides what is counted. It al
   - the "Property Details" label/value block: asking price, units, year built, cap rate, square footage, lot size in acres × 43,560, APN, property type and price per unit;
   - the first name under "Listing Contacts" as the broker. Other contacts go in a note, and Crexi's footer is never read as a broker.
 - **Address only from a street line:** the address comes only from the subject ("You've shared 1145 4th Ave, Chula Vista, CA 91911") or a header line that starts with a street number. It is never taken from the numeric detail fields. When the city is missing, it comes from a "|" segment that is exactly a San Diego County city ("Just Listed | 37 Units | Escondido").
-- **No address, no listing:** Crexi sometimes leaves the address out entirely (2 of the 4 samples). Then no listing is created, and the email gets a note with the title, units, price and APN, asking a person to add it by hand.
+- **No address, no listing:** Crexi sometimes leaves the address out entirely (2 of the 4 samples). Then no listing is created, and the email gets a note with the title, units, price and APN, asking a person to add it by hand. (ADR-051 adds "Add this listing" for these emails.)
   - A new optional `EmailParser.explainEmpty()` returns that note.
   - Returning a note stops the generic fallback from guessing at the same email.
 - **No tracking links:** Crexi's links are all `email.notifications.crexi.com` tracking redirects tied to Sam's account, so `listing_url` stays empty and a note points to the original email.
@@ -589,3 +589,19 @@ A contact a person created or named is never touched. The name is split on the f
 - SQL suite `supabase/tests/h4a_booking_sms_optin_rls.sql` (22 checks) with its wrapper; the e2e booking spec covers the hidden box, the settings, the phone error, the recorded consent, the calendar badge and 390px.
 - Live update: `docs/db-updates/2026-12-booking-sms-optin.sql` plus `-verify.sql`. It refuses to run before the ADR-049 update.
 - The box stays hidden in production until Sam's real privacy policy and SMS terms links are entered.
+
+## ADR-051 — Crexi emails without an address: "Add this listing"
+
+**Context:** Crexi's "You've shared …" emails often leave out the street address (ADR-046's "no address, no listing"). The first real forward to Housing4All, a 41-unit building at $13.25M, came in this way. The email stated price, units, cap rate, year built, square footage, lot size, APN and broker, but the only way to use it was to retype every number in **Add a listing**. Those numbers were then labelled "Entered by" instead of coming from Crexi. The county lookup that could turn the APN into an address isn't connected (ADR-024), and there's no free source for it.
+
+**Decision:** the email page shows an **Add this listing** card when the email is in a known format but left the address out.
+
+- **The parser offers the facts, never an address.** A new optional `EmailParser.partial()` returns what the email states, without an address, plus the property's name. Crexi implements it with the same field reader as `parse()`. `parsePartial(email)` returns nothing when the email already has a full listing, isn't a known format, or is a Gmail confirmation.
+- **The person types the street address, city and ZIP.** The card shows the facts it will copy and asks them to check the address first.
+- **Every value keeps its true source.** The server action makes two writes through the existing functions, with no schema change:
+  1. the typed address as a manual entry ("Entered by" them; dedupe applies, so a building already in Deal Finder is reused);
+  2. the email's other facts onto that listing, sourced to the email ("Crexi alert", or "(pasted)") and linked to it, then scored against the buy box.
+- **The email is updated:** it is marked parsed with one listing, its notes record that the address was typed in, and the card disappears.
+- Owners, admins and agents (anyone who can add listings) see the card; viewers don't.
+
+**Consequences:** no migration. Unit tests cover `parsePartial` (both no-address layouts, the Gmail forward, and the emails it must refuse). An e2e test covers the card: the required address, the sources on each field, the email's new state, and 390px. The production email from Nov 13 can be added from its page once this is live.

@@ -54,6 +54,8 @@ export type ParsedCandidate = {
   /** Price per unit as written in the email, if any (only used to cross-check). */
   statedPricePerUnit?: number | null;
   notes?: string[];
+  /** The property's name as the email shows it (partial() only), e.g. "Clearbrook Terrace". */
+  name?: string | null;
 };
 
 export interface EmailParser {
@@ -74,4 +76,10 @@ export interface EmailParser {
    * the generic fallback from guessing at the same email.
    */
   explainEmpty?(ctx: EmailContext): string | null;
+  /**
+   * When the email is this sender's format but left the street address out: the
+   * other facts it states, so a person can add the listing by typing only the
+   * address. Never guesses an address. Null when there is nothing to offer.
+   */
+  partial?(ctx: EmailContext): ParsedCandidate | null;
 }
