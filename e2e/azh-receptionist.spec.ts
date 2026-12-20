@@ -141,3 +141,54 @@ test("AZH receptionist: its own line, its own AI agent, calls filed in AZH (ADR-
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("Forwarded line: the phone company rang people first, so the AI answers right away (ADR-055)", async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  await sql(`delete from public.receptionist_tokens where workspace_id = ${WS}`, [E2E_AZH_SLUG]);
+  await sql(`delete from public.receptionist_routes where workspace_id = ${WS}`, [E2E_AZH_SLUG]);
+  // A person to ring first (test-only number).
+  await sql(
+    `insert into public.receptionist_routes (workspace_id, name, forward_to, is_default) values (${WS}, 'Office', '+16195550142', true)`,
+    [E2E_AZH_SLUG],
+  );
+
+  await signIn(page);
+  await goto(page, `/w/${E2E_AZH_SLUG}/receptionist?tab=setup`);
+  await page.getByTestId("receptionist-create-token").click();
+  const voiceUrl =
+    (await page.getByTestId("receptionist-urls").locator("code").first().textContent()) ?? "";
+  const base = `/api/receptionist/twilio/${voiceUrl.match(/twilio\/([0-9a-f]+)\/voice$/)?.[1]}`;
+  const call = async (sid: string, extra: Record<string, string> = {}) => {
+    const r = await twilio(request, baseURL!, `${base}/voice`, {
+      CallSid: sid,
+      From: CALLER,
+      To: "+19155550000",
+      ...extra,
+    });
+    expect(r.status()).toBe(200);
+    return r.text();
+  };
+
+  // Default: the app rings the office first.
+  expect(await call("CA-E2E-FWD-1")).toContain("<Number>+16195550142</Number>");
+  // Twilio says the call was forwarded: no second ring, straight to the AI.
+  expect(await call("CA-E2E-FWD-2", { ForwardedFrom: "+16195550199" })).toContain(
+    `<Sip>${AZH_AGENT}</Sip>`,
+  );
+  // "The phone company rings our staff first": every call goes straight to the AI.
+  await page.getByTestId("receptionist-ai-first").check();
+  await page.getByTestId("receptionist-save").click();
+  await expectToast(page, "Receptionist settings saved");
+  const voice = await call("CA-E2E-FWD-4");
+  expect(voice).toContain(`<Sip>${AZH_AGENT}</Sip>`);
+  expect(voice).not.toContain("<Number>");
+
+  await sql(`delete from public.receptionist_routes where workspace_id = ${WS}`, [E2E_AZH_SLUG]);
+  await sql(
+    `update public.receptionist_settings set ring_first = true where workspace_id = ${WS}`,
+    [E2E_AZH_SLUG],
+  );
+});

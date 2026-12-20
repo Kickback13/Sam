@@ -5,6 +5,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { Badge } from "@/components/ui/badge";
+import { DigestForm } from "@/features/receptionist/components/digest-form";
 import { NewRoute } from "@/features/receptionist/components/new-route";
 import {
   ConnectionLinks,
@@ -12,8 +13,11 @@ import {
   RoutingTester,
   SettingsForm,
 } from "@/features/receptionist/components/setup-forms";
+import { inngestEnabled } from "@/features/h4a/server/config";
 import { aiSipFor, receptionistConfig } from "@/features/receptionist/config";
+import { digestEmailConfig } from "@/features/receptionist/digest";
 import {
+  getDigestSettings,
   getSettings,
   hasActiveToken,
   listCalls,
@@ -210,10 +214,11 @@ async function CallsTab({ workspaceId, slug }: { workspaceId: string; slug: stri
 }
 
 async function SetupTab({ workspaceId, isAdmin }: { workspaceId: string; isAdmin: boolean }) {
-  const [settings, routes, token] = await Promise.all([
+  const [settings, routes, token, digest] = await Promise.all([
     getSettings(workspaceId),
     listRoutes(workspaceId),
     hasActiveToken(workspaceId),
+    getDigestSettings(workspaceId),
   ]);
   return (
     <div className="space-y-4">
@@ -227,12 +232,18 @@ async function SetupTab({ workspaceId, isAdmin }: { workspaceId: string; isAdmin
         initial={{
           enabled: settings.enabled,
           ringSeconds: settings.ringSeconds,
+          ringFirst: settings.ringFirst,
           timeZone: settings.timeZone,
           hours: settings.hours,
           greetingEn: settings.greetingEn ?? "",
           greetingEs: settings.greetingEs ?? "",
           aiSipUri: settings.aiSipUri ?? "",
         }}
+      />
+      <DigestForm
+        initial={digest}
+        emailReady={digestEmailConfig().enabled}
+        scheduleReady={inngestEnabled()}
       />
       <section className="space-y-3" aria-labelledby="routes-h" data-testid="routes">
         <h2 id="routes-h" className="font-sans text-base font-bold">
