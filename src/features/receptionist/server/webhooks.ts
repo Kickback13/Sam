@@ -12,7 +12,7 @@ import { parsePostCall, verifyElevenLabsAny } from "../elevenlabs";
 import {
   chooseRoute,
   defaultRoute,
-  detectLanguage,
+  callLanguage,
   isOpen,
   parseHours,
   type Route,
@@ -242,7 +242,7 @@ export async function handleElevenLabs(request: Request, token: string): Promise
   const settings = await loadConfig(token);
   if (!settings) return json(404, { error: "Unknown receptionist" });
 
-  const language = call.language ?? detectLanguage(call.callerText);
+  const language = callLanguage(call.language, call.callerText, call.agentText);
   const route = chooseRoute(
     settings.routes ?? [],
     `${call.callerText} ${call.summary ?? ""}`,

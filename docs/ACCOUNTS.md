@@ -155,6 +155,8 @@ Recorded from the Twilio console, Vercel and the app on Dec 17, 2026. No secrets
 4. **Twilio, +1 915-336-0730 → Voice configuration:** "A call comes in" → AZH's _Twilio · A call comes in_ link (Webhook, POST); "Call status changes" → AZH's _status_ link.
 5. Call the 915 number to test. The call lands in AZH Builders → Receptionist, never in Housing4All.
 
+**Status (Dec 20, 2026): live.** All five steps are done. The agent "AZH Builders Receptionist" has its own post-call webhook, "AZH Builders app post-call". AZH Receptionist is on, Mon–Fri 8–5 Pacific, with no routes yet, so the AI answers every call. Twilio's 915 voice and status links point to AZH. Test call Dec 20: the AI greeted in English and switched to Spanish when asked. The call was filed once, in AZH only, with its summary, transcript, a contact and a "Call back…" task. That call was logged as English, which is fixed in ADR-054.
+
 Minutes: both agents share the Free plan's 15 minutes a month. If the AZH line gets regular calls, a paid ElevenLabs plan will be needed; check its price before upgrading.
 
 **Vercel env (Production):**
@@ -183,12 +185,17 @@ Minutes: both agents share the Free plan's 15 minutes a month. If the AZH line g
 **Open items:**
 
 1. **Legal name.** The Twilio profile says "Azh Builders Inc"; the contractor license and website say "A Z H Builder Inc". Sam's IRS EIN letter decides. Correct Twilio through support if needed.
-2. **Auto-recharge.** Sam turns it on (owner only), e.g. top up $20 below $10.
+2. **Auto-recharge.** On (checked Dec 20, 2026): below $10 it tops up to $30 on a Visa on file; balance $19.85, pay-as-you-go. No backup card; an expired older card can be deleted.
 3. **Spanish opt-out words (ADR-043).** Done Dec 18, 2026 (see the table above).
 4. **Voice compliance.** The "Voice registration" started Dec 1 for +1 941-219-0121 isn't finished. It's optional and helps calls avoid "Spam Likely" labels.
 5. **Local number.** The 941 (FL) and 915 (TX) numbers may look like spam to San Diego customers. A 619 number added to the same Messaging Service is covered by the approved campaign.
 6. **Housing4All texting.** It isn't covered by the approved campaign, so it needs its own brand and campaign.
 7. **ElevenLabs.** Plan recorded (Free, 15 min a month). Still to record: which login owns the account.
+8. **Emergency address on 915.** Twilio warns that +1 915-336-0730 has no emergency address ($75 per 911 call made from it). The line only receives calls, so the risk is low; adding Sam's office address in Twilio is free.
+
+**Questions for Sam (next meeting):**
+
+1. **AZH callbacks: who gets them?** AZH's receptionist has no routes, so every caller goes straight to the AI and its "Call back…" tasks are unassigned. Pick the person (or people, e.g. by job type or Spanish) whose phone rings first during business hours and who owns the callback tasks.
 
 ## Property data (Phase 3B): RentCast
 

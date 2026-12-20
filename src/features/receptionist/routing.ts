@@ -101,12 +101,36 @@ export function chooseRoute(
   return best?.route ?? defaultRoute(routes);
 }
 
+// Matched against normalize()d text, so no accents here ("español" → "espanol").
 const SPANISH =
-  /\b(hola|gracias|buenos|buenas|por favor|necesito|quiero|tengo|usted|propiedad|casa|renta|alquiler|español)\b/;
+  /\b(hola|gracias|buenos|buenas|por favor|necesito|quiero|tengo|usted|propiedad|casa|renta|alquiler|espanol)\b/;
+const SPANISH_WORDS =
+  /\b(hola|gracias|buenos|buenas|por favor|necesito|quiero|tengo|usted|puede|puedes|hablar|habla|claro|con gusto|ayuda|ayudarle|llamada|numero|nombre|direccion|trabajo|proyecto|cuanto|cuando|donde|propiedad|renta|alquiler)\b/g;
 
 /** Rough language guess from the caller's words when the provider doesn't say. */
 export function detectLanguage(callerText: string): "en" | "es" | null {
   const t = normalize(callerText);
   if (!t.trim()) return null;
   return SPANISH.test(t) ? "es" : "en";
+}
+
+/** Clear evidence of Spanish: the word "español", or two different Spanish words. */
+export function spokeSpanish(text: string): boolean {
+  const t = normalize(text);
+  if (/\bespanol\b/.test(t)) return true;
+  return new Set(t.match(SPANISH_WORDS) ?? []).size >= 2;
+}
+
+/**
+ * The call's language. ElevenLabs reports the language a call STARTED in, so a call
+ * that switched to Spanish (the caller or the agent spoke it) is Spanish.
+ */
+export function callLanguage(
+  reported: "en" | "es" | null,
+  callerText: string,
+  agentText: string,
+): "en" | "es" | null {
+  if (reported === "es") return "es";
+  if (spokeSpanish(callerText) || spokeSpanish(agentText)) return "es";
+  return reported ?? detectLanguage(callerText);
 }
