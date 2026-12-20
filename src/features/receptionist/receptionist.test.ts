@@ -25,6 +25,7 @@ import {
   twilioSignature,
   verifyTwilio,
   voicemailTwiml,
+  shouldRingFirst,
 } from "./twilio";
 
 const routes: Route[] = [
@@ -370,5 +371,30 @@ describe("one AI agent per business (ADR-052)", () => {
     expect(forwardCallerId("+19153360730", "+19412190121")).toBe("+19153360730");
     expect(forwardCallerId(undefined, "+19412190121")).toBe("+19412190121");
     expect(forwardCallerId("anonymous", null)).toBeNull();
+  });
+});
+
+describe("forwarded lines (ADR-055)", () => {
+  const base = {
+    forwardTo: "+16195550142",
+    open: true,
+    aiEnabled: true,
+    ringFirst: true,
+    from: "+17605550621",
+  };
+  it("rings a person first only when the line is set to, during hours", () => {
+    expect(shouldRingFirst(base)).toBe(true);
+    expect(shouldRingFirst({ ...base, open: false })).toBe(false);
+    expect(shouldRingFirst({ ...base, forwardTo: null })).toBe(false);
+    // The phone company already rang people: straight to the AI.
+    expect(shouldRingFirst({ ...base, ringFirst: false })).toBe(false);
+    expect(shouldRingFirst({ ...base, forwardedFrom: "+16198431663" })).toBe(false);
+  });
+  it("never rings the number that forwarded the call, or the caller (no loops)", () => {
+    // Even with the AI off, where ringing a person is otherwise all there is.
+    const off = { ...base, aiEnabled: false };
+    expect(shouldRingFirst(off)).toBe(true);
+    expect(shouldRingFirst({ ...off, forwardedFrom: "+1 (619) 555-0142" })).toBe(false);
+    expect(shouldRingFirst({ ...off, from: "16195550142" })).toBe(false);
   });
 });

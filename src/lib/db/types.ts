@@ -4450,6 +4450,7 @@ export type Database = {
           greeting_en: string | null;
           greeting_es: string | null;
           hours: NonNullable<Json>;
+          ring_first: boolean;
           ring_seconds: number;
           time_zone: string;
           updated_at: string;
@@ -4464,6 +4465,7 @@ export type Database = {
           greeting_en?: string | null;
           greeting_es?: string | null;
           hours?: NonNullable<Json>;
+          ring_first?: boolean;
           ring_seconds?: number;
           time_zone?: string;
           updated_at?: string;
@@ -4477,6 +4479,7 @@ export type Database = {
           greeting_en?: string | null;
           greeting_es?: string | null;
           hours?: NonNullable<Json>;
+          ring_first?: boolean;
           ring_seconds?: number;
           time_zone?: string;
           updated_at?: string;

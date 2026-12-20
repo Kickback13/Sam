@@ -132,6 +132,7 @@ export function ConnectionLinks({ hasToken }: { hasToken: boolean | null }) {
 export type SettingsInitial = {
   enabled: boolean;
   ringSeconds: number;
+  ringFirst: boolean;
   timeZone: string;
   hours: Hours;
   greetingEn: string;
@@ -175,6 +176,7 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
             values: {
               enabled: v.enabled,
               ring_seconds: v.ringSeconds,
+              ring_first: v.ringFirst,
               time_zone: v.timeZone,
               hours: v.hours,
               greeting_en: v.greetingEn,
@@ -204,6 +206,24 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
         />
         AI receptionist on (when off, calls ring the default route, then go to voicemail)
       </label>
+      <div>
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            className="size-4 accent-black"
+            checked={!v.ringFirst}
+            disabled={readOnly}
+            onChange={(e) => setV((s) => ({ ...s, ringFirst: !e.target.checked }))}
+            data-testid="receptionist-ai-first"
+          />
+          The phone company rings our staff first — the AI answers right away
+        </label>
+        <p className="mt-1 pl-6 text-xs text-muted-foreground">
+          Tick this when the business number rings people first (Ooma ring group, cell phone
+          forwarding) and only forwards unanswered calls here. The app then won&apos;t ring anyone
+          again.
+        </p>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field
           id="rc-ring"
