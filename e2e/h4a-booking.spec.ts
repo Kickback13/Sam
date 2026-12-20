@@ -250,7 +250,7 @@ test("Text opt-in: hidden until both policy links are set, then a ticked box rec
   await expect(pub.getByText("Add a phone number to get text messages").first()).toBeVisible();
 
   // With a phone, the booking goes through and consent is on file.
-  await pub.getByLabel("Phone", { exact: true }).fill("(619) 555-0188");
+  await pub.getByLabel("Phone", { exact: true }).fill("(619) 555-0186");
   await pub.getByTestId("confirm-booking").click();
   await pub.waitForURL(/\/b\/e2e-realty\/booked\?/);
   const [c] = await sql<{ sms_consent: string; sms_consent_source: string; consent_text: string }>(
