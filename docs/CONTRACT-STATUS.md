@@ -23,11 +23,12 @@ Contract signed 9/21/2026, 6-month build ending about March 2027. Checked agains
 | M6  | Local text line              | PARTIAL        | AZH: two-way texting with STOP, tested 12/17. A2P brand and campaign are approved; the senders are 941/915 numbers, not local 619 ones. Housing4All: needs its own registration (SMS terms drafted in `docs/legal/`).                                                                                   |
 | M7  | AI receptionist              | PARTIAL        | Live on both businesses' Twilio numbers (941 = Housing4All, 915 = AZH), each with its own agent, in English and Spanish; calls are logged in the app. The 12/17 duplicate-log and caller-name bugs are fixed and verified on live calls. **Not yet on Sam's real numbers** (carrier forwards: Michael). |
 
-**M7 still to do:**
+**M7 progress:**
 
-- The morning digest (item 4).
-- Calendar booking by the AI (item 5).
-- Mid-call transfer (item 6, waiting on a transfer contact).
+- Forwarded calls go straight to the AI, and each call is tagged with the business it came in on: done 12/20.
+- Morning summary of missed calls: built 12/20, switched off until Sam names who gets it (`WAITING-ON-SAM.md` W3).
+- Calendar booking by the AI: built 12/20, switched off until the tools are added to the ElevenLabs agents (`RECEPTIONIST-AGENT-TOOLS.md`).
+- Mid-call transfer: waiting on a transfer contact (W4).
 
 ## Housing4All modules
 
