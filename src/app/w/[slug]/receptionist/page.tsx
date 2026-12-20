@@ -16,6 +16,7 @@ import {
 import { inngestEnabled } from "@/features/h4a/server/config";
 import { aiSipFor, receptionistConfig } from "@/features/receptionist/config";
 import { digestEmailConfig } from "@/features/receptionist/digest";
+import { smsProviderConfig } from "@/features/outreach/sms-provider";
 import { toolSecret } from "@/features/receptionist/tools";
 import {
   bookingPageOn,
@@ -32,6 +33,13 @@ import { cn } from "@/lib/utils";
 import { getWorkspaceContext } from "@/server/workspace";
 
 export const metadata: Metadata = { title: "Receptionist" };
+
+const TRANSFER = {
+  calling: "ringing",
+  answered: "picked up",
+  no_answer: "no answer (callback task kept)",
+  failed: "didn't go through",
+} as const;
 
 const OUTCOME: Record<
   CallRow["outcome"],
@@ -167,6 +175,11 @@ async function CallsTab({ workspaceId, slug }: { workspaceId: string; slug: stri
                   {c.language === "es" ? " · Spanish" : ""}
                   {c.routeName ? ` · ${c.routeName}` : ""}
                 </p>
+                {c.transferStatus && (
+                  <p className="text-xs" data-testid="call-transfer">
+                    Transferred to {formatPhone(c.transferTo)}: {TRANSFER[c.transferStatus]}
+                  </p>
+                )}
               </div>
               <Badge variant={o.variant}>{o.label}</Badge>
             </div>
@@ -243,6 +256,9 @@ async function SetupTab({ workspaceId, isAdmin }: { workspaceId: string; isAdmin
           aiSipUri: settings.aiSipUri ?? "",
           aiBooking: settings.aiBooking,
           bookingReady: { pageOn: bookingOn, toolsConnected: toolSecret() !== null },
+          aiTransfer: settings.aiTransfer,
+          transferTo: settings.transferTo ?? "",
+          transferReady: toolSecret() !== null && smsProviderConfig().connected,
         }}
       />
       <DigestForm

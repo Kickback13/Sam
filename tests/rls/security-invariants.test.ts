@@ -44,10 +44,12 @@ const ANON_DEFINER_ALLOWED = [
   "receptionist_config", // Twilio/ElevenLabs webhooks (workspace token)
   "receptionist_ai_book", // AI agent booking tool (workspace token, ADR-057)
   "receptionist_ai_slots", // AI agent booking tool (workspace token, ADR-057)
+  "receptionist_ai_transfer_start", // AI agent transfer tool (workspace token, ADR-058)
   "receptionist_create_token", // owner/admin check inside
   "receptionist_digest_claim", // morning summary job (per-business key, ADR-056)
   "receptionist_digest_finish", // morning summary job (per-business key, ADR-056)
   "receptionist_record_call",
+  "receptionist_transfer_update", // transfer result from the AI tool and Twilio (workspace token, ADR-058)
   "sms_receive", // Twilio inbound text webhook (workspace token + Twilio signature)
   "sms_status", // Twilio delivery status (message id + Twilio signature; only moves forward)
 ];

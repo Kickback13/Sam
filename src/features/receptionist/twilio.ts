@@ -127,3 +127,66 @@ export function shouldRingFirst(o: {
   if (!o.ringFirst || o.forwardedFrom) return false;
   return o.open;
 }
+
+/**
+ * Mid-call transfer (ADR-058): replaces the call's instructions, which ends the AI leg
+ * and rings the person. `action` must be absolute (no request URL to resolve against).
+ */
+export function transferTwiml(
+  to: string,
+  action: string,
+  callerId: string | null,
+  lang: "en" | "es" = "en",
+): string {
+  const say =
+    lang === "es"
+      ? `<Say language="es-MX">Un momento, le comunico.</Say>`
+      : `<Say language="en-US">One moment while I connect you.</Say>`;
+  const cid = callerId ? ` callerId="${escapeXml(callerId)}"` : "";
+  return doc(
+    `${say}<Dial timeout="20" action="${escapeXml(action)}" method="POST"${cid}><Number>${escapeXml(to)}</Number></Dial>`,
+  );
+}
+
+/** Nobody picked up the transfer: the AI already took the message. */
+export function transferMissedTwiml(lang: "en" | "es" = "en"): string {
+  return lang === "es"
+    ? sayAndHangupTwiml(
+        "Lo siento, nadie pudo contestar en este momento. Ya tenemos su mensaje y le llamaremos pronto. Adiós.",
+        "es-MX",
+      )
+    : sayAndHangupTwiml(
+        "Sorry, nobody could pick up right now. We have your message and will call you back soon. Goodbye.",
+      );
+}
+
+export class TwilioCallError extends Error {}
+
+/** POST /Calls/{sid}.json with new TwiML. One request, no retries (it's a live call). */
+export async function updateTwilioCall(
+  cfg: { connected: boolean; accountSid: string | null; authToken: string | null; baseUrl: string },
+  callSid: string,
+  twiml: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<void> {
+  if (!cfg.connected || !cfg.accountSid || !cfg.authToken)
+    throw new TwilioCallError("Twilio isn't connected.");
+  if (!/^CA[0-9a-f]{32}$/i.test(callSid)) throw new TwilioCallError("Not a Twilio call.");
+  const base = cfg.baseUrl.replace(/\/$/, "");
+  let res: Response;
+  try {
+    res = await fetchImpl(`${base}/2010-04-01/Accounts/${cfg.accountSid}/Calls/${callSid}.json`, {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${cfg.accountSid}:${cfg.authToken}`).toString("base64")}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
+      },
+      body: new URLSearchParams({ Twiml: twiml }).toString(),
+      cache: "no-store",
+    });
+  } catch {
+    throw new TwilioCallError("Couldn't reach Twilio.");
+  }
+  if (!res.ok) throw new TwilioCallError(`Twilio refused the transfer (${res.status}).`);
+}

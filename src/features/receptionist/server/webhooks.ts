@@ -24,6 +24,7 @@ import {
   dialAnswered,
   dialTwiml,
   hangupTwiml,
+  transferMissedTwiml,
   sayAndHangupTwiml,
   shouldRingFirst,
   sipTwiml,
@@ -94,11 +95,13 @@ function candidateUrls(request: Request): string[] {
   return [...out];
 }
 
-export type TwilioStep = "voice" | "after-dial" | "after-ai" | "voicemail" | "status";
+export type TwilioStep =
+  "voice" | "after-dial" | "after-ai" | "after-transfer" | "voicemail" | "status";
 export const TWILIO_STEPS: TwilioStep[] = [
   "voice",
   "after-dial",
   "after-ai",
+  "after-transfer",
   "voicemail",
   "status",
 ];
@@ -197,6 +200,19 @@ export async function handleTwilio(
       }
       // The AI couldn't be reached: don't lose the caller.
       return xml(voicemailTwiml(greetingEn, greetingEs, `${base}/voicemail`));
+    }
+    case "after-transfer": {
+      // The person the AI transferred to (ADR-058) picked up, or didn't.
+      const answered = dialAnswered(params.DialCallStatus);
+      const { error } = await anonClient().rpc("receptionist_transfer_update", {
+        p_token: token,
+        p_call_sid: callSid,
+        p_status: answered ? "answered" : "no_answer",
+      });
+      if (error) console.error("receptionist_transfer_update failed", { code: error.code });
+      if (answered) return xml(hangupTwiml());
+      const lang = new URL(request.url).searchParams.get("lang") === "es" ? "es" : "en";
+      return xml(transferMissedTwiml(lang));
     }
     case "voicemail": {
       const url = params.RecordingUrl?.startsWith("https://") ? params.RecordingUrl : null;
