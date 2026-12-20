@@ -185,6 +185,7 @@ The AI phone receptionist (once Twilio and ElevenLabs are connected):
   - **routes**: who gets which calls, by keywords like "repair" or "tenant", and who gets the follow-up task.
 - **Test routing:** type what a caller might say and see where the call would go.
 - **Calls tab:** every call, with outcome, summary, transcript, contact and follow-up task. A new caller becomes a contact automatically.
+- **Both businesses:** Housing4All and AZH Builders each have their own Receptionist page, number and AI agent. Calls to a business's number only ever land in that business. To give a business its own agent, an owner or admin pastes the agent's SIP address into **Setup → AI agent address**.
 
 ### Settings
 

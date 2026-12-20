@@ -7,8 +7,8 @@ import { toJson } from "@/lib/db/json";
 import type { Database } from "@/lib/db/types";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/env";
 
-import { receptionistConfig } from "../config";
-import { parsePostCall, verifyElevenLabs } from "../elevenlabs";
+import { aiSipFor, forwardCallerId, receptionistConfig } from "../config";
+import { parsePostCall, verifyElevenLabsAny } from "../elevenlabs";
 import {
   chooseRoute,
   defaultRoute,
@@ -53,6 +53,7 @@ type Config = {
   hours: unknown;
   greeting_en: string | null;
   greeting_es: string | null;
+  ai_sip_uri?: string | null;
   routes: Route[];
 };
 
@@ -142,9 +143,10 @@ export async function handleTwilio(
   };
 
   // Unanswered: hand to the AI if it's connected, otherwise take a voicemail.
+  const aiSip = aiSipFor(settings.ai_sip_uri, cfg);
   const aiOrVoicemail = () =>
-    cfg.aiSipUri && settings.enabled
-      ? xml(sipTwiml(cfg.aiSipUri, `${base}/after-ai`))
+    aiSip && settings.enabled
+      ? xml(sipTwiml(aiSip, `${base}/after-ai`))
       : xml(voicemailTwiml(greetingEn, greetingEs, `${base}/voicemail`));
 
   switch (step) {
@@ -158,7 +160,7 @@ export async function handleTwilio(
             first.forward_to,
             settings.ring_seconds,
             `${base}/after-dial`,
-            cfg.twilio.callerId,
+            forwardCallerId(params.To, cfg.twilio.callerId),
           ),
         );
       return aiOrVoicemail();
@@ -215,10 +217,10 @@ export async function handleElevenLabs(request: Request, token: string): Promise
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json(413, { error: "Payload too large" });
   const cfg = receptionistConfig();
-  if (cfg.elevenlabs.webhookSecret) {
+  if (cfg.elevenlabs.webhookSecrets.length > 0) {
     if (
-      !verifyElevenLabs(
-        cfg.elevenlabs.webhookSecret,
+      !verifyElevenLabsAny(
+        cfg.elevenlabs.webhookSecrets,
         request.headers.get("elevenlabs-signature"),
         raw,
       )

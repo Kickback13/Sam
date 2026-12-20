@@ -136,6 +136,7 @@ export type SettingsInitial = {
   hours: Hours;
   greetingEn: string;
   greetingEs: string;
+  aiSipUri: string;
 };
 
 export function SettingsForm({ initial }: { initial: SettingsInitial }) {
@@ -178,6 +179,7 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
               hours: v.hours,
               greeting_en: v.greetingEn,
               greeting_es: v.greetingEs,
+              ai_sip_uri: v.aiSipUri,
             },
           });
           if (!r.ok) {
@@ -312,6 +314,25 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
           onChange={(e) => setV((s) => ({ ...s, greetingEs: e.target.value }))}
         />
       </Field>
+      {!readOnly && (
+        <Field
+          id="rc-ai-sip"
+          label="AI agent address (optional)"
+          help="Only if this business has its own ElevenLabs agent: paste the agent's SIP address (starts with sip:). Leave empty to use the shared agent."
+          error={errors.ai_sip_uri?.[0]}
+        >
+          <Input
+            id="rc-ai-sip"
+            value={v.aiSipUri}
+            placeholder="sip:…"
+            maxLength={300}
+            autoComplete="off"
+            spellCheck={false}
+            aria-invalid={Boolean(errors.ai_sip_uri?.[0])}
+            onChange={(e) => setV((s) => ({ ...s, aiSipUri: e.target.value }))}
+          />
+        </Field>
+      )}
       {!readOnly && (
         <div className="flex justify-end">
           <Button type="submit" disabled={!hydrated || pending} data-testid="receptionist-save">

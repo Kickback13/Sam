@@ -22,7 +22,7 @@ Sam's **app login** (confirmed 2026-10-28): his personal Gmail — invite it as 
 | GoHighLevel                                            | Import of contacts + opportunities (5A one-time, 5B automatic, one-way), then cancelled | Sam (existing) — AZH active; Housing4All to be reactivated                                                                                                  | Sam's plan                                                     | Sam                                   | Sam creates a read-only Private Integration token per sub-account and pastes it in Settings → Integrations → GoHighLevel (stored in Supabase Vault); disconnect + cancel GHL after the import | 5      |
 | Google Workspace (Gmail/Calendar/Business Profile)     | Calendar, email, GBP                                                                    | Sam (existing)                                                                                                                                              | Sam's plan                                                     | Sam                                   | OAuth in Phase 5                                                                                                                                                                              | 5      |
 | Twilio                                                 | Texting (AZH, A2P 10DLC approved) + receptionist calls                                  | Twilio account "My first Twilio account" (`AC6a40…f515`), Sam's card on file; Michael is an admin user (no billing access). Details below                   | Pay as you go — see "Twilio + ElevenLabs: what's set up" below | Sam (account owner)                   | Already Sam's per Michael; Sam to confirm ownership and turn on auto-recharge                                                                                                                 | 4D / 7 |
-| ElevenLabs                                             | Conversational AI receptionist                                                          | Set up — agent "Sams 4 All Receptionist" on SIP trunk number +1 941-219-0121; `RECEPTIONIST_AI_SIP_URI`, `ELEVENLABS_WEBHOOK_SECRET` in Vercel (Production) | Paid plan — amount not recorded yet                            | `SAM_H4A_EMAIL`                       | Confirm which login owns it and the plan; move to Sam if needed                                                                                                                               | 7      |
+| ElevenLabs                                             | Conversational AI receptionist                                                          | Set up — agent "Sams 4 All Receptionist" on SIP trunk number +1 941-219-0121; `RECEPTIONIST_AI_SIP_URI`, `ELEVENLABS_WEBHOOK_SECRET` in Vercel (Production) | Free plan ($0, 15 call minutes a month; checked Dec 20, 2026)  | `SAM_H4A_EMAIL`                       | Confirm which login owns it and the plan; move to Sam if needed                                                                                                                               | 7      |
 
 ## Domains
 
@@ -118,7 +118,7 @@ Recorded from the Twilio console, Vercel and the app on Dec 17, 2026. No secrets
 | Number          | Used for                                                                                               |
 | --------------- | ------------------------------------------------------------------------------------------------------ |
 | +1 941-219-0121 | Texting sender for AZH (`TWILIO_CALLER_ID`) and the AI receptionist line (ElevenLabs SIP trunk number) |
-| +1 915-336-0730 | In the texting service's sender pool; not used by the app yet                                          |
+| +1 915-336-0730 | In the texting service's sender pool; planned as the AZH receptionist line (ADR-052)                   |
 
 **Texting (A2P 10DLC), approved:**
 
@@ -145,6 +145,17 @@ Recorded from the Twilio console, Vercel and the app on Dec 17, 2026. No secrets
 
 - Calls to +1 941-219-0121 ring a person first, then go to the ElevenLabs agent "Sams 4 All Receptionist" over SIP.
 - The post-call webhook writes the call, summary, transcript and follow-up task to Housing4All → Receptionist (ADR-048, ADR-049).
+- **ElevenLabs plan (checked Dec 20, 2026):** Free, $0, with 15 call minutes a month shared by every agent. About 38 seconds were used, by one test call. Each agent's Settings → Security → **Post-call Webhook** can override the workspace default ("Sams 4 All app post-call", HMAC, to sams4all.com).
+
+**AZH receptionist line (ADR-052): setup steps, no new costs.** The app supports a second line with its own agent. To switch it on:
+
+1. **ElevenLabs:** duplicate "Sams 4 All Receptionist" as an AZH agent and rewrite its prompt and first message for AZH Builders (construction, estimates, the San Diego and Fallbrook offices, "this call may be recorded"). Keep the `caller_name` data-collection field. Give it +1 915-336-0730 as its SIP trunk number.
+2. **App, AZH Builders → Receptionist → Setup:** **Create connection links**, paste the AZH agent's SIP address into **AI agent address**, set hours and routes, tick **Receptionist on** and save.
+3. **ElevenLabs, AZH agent → Security → Post-call Webhook:** override it with a new webhook to AZH's _ElevenLabs · Post-call webhook_ link. Add that webhook's signing secret to `ELEVENLABS_WEBHOOK_SECRET` in Vercel, after the existing one and a comma (e.g. `existing,new`), then redeploy.
+4. **Twilio, +1 915-336-0730 → Voice configuration:** "A call comes in" → AZH's _Twilio · A call comes in_ link (Webhook, POST); "Call status changes" → AZH's _status_ link.
+5. Call the 915 number to test. The call lands in AZH Builders → Receptionist, never in Housing4All.
+
+Minutes: both agents share the Free plan's 15 minutes a month. If the AZH line gets regular calls, a paid ElevenLabs plan will be needed; check its price before upgrading.
 
 **Vercel env (Production):**
 
@@ -158,25 +169,25 @@ Recorded from the Twilio console, Vercel and the app on Dec 17, 2026. No secrets
 
 **Costs so far:**
 
-| Item                  | One-time                                | Monthly                  |
-| --------------------- | --------------------------------------- | ------------------------ |
-| Brand                 | about $4.50                             |                          |
-| Campaign vetting      | $15                                     |                          |
-| Campaign              |                                         | $1.50–10                 |
-| Two numbers           |                                         | about $1.15 each         |
-| Per text and per call |                                         | usage-based              |
-| Balance top-up        | after a low-balance suspension (Dec 16) |                          |
-| ElevenLabs            |                                         | plan amount not recorded |
+| Item                  | One-time                                | Monthly                |
+| --------------------- | --------------------------------------- | ---------------------- |
+| Brand                 | about $4.50                             |                        |
+| Campaign vetting      | $15                                     |                        |
+| Campaign              |                                         | $1.50–10               |
+| Two numbers           |                                         | about $1.15 each       |
+| Per text and per call |                                         | usage-based            |
+| Balance top-up        | after a low-balance suspension (Dec 16) |                        |
+| ElevenLabs            |                                         | $0 (Free plan, 15 min) |
 
 **Open items:**
 
 1. **Legal name.** The Twilio profile says "Azh Builders Inc"; the contractor license and website say "A Z H Builder Inc". Sam's IRS EIN letter decides. Correct Twilio through support if needed.
 2. **Auto-recharge.** Sam turns it on (owner only), e.g. top up $20 below $10.
-3. **Spanish opt-out words (ADR-043).** ALTO, PARA, PARAR, DETENER, CANCELAR and BAJA aren't added to the service's opt-out keywords yet. The app already treats them as STOP.
+3. **Spanish opt-out words (ADR-043).** Done Dec 18, 2026 (see the table above).
 4. **Voice compliance.** The "Voice registration" started Dec 1 for +1 941-219-0121 isn't finished. It's optional and helps calls avoid "Spam Likely" labels.
 5. **Local number.** The 941 (FL) and 915 (TX) numbers may look like spam to San Diego customers. A 619 number added to the same Messaging Service is covered by the approved campaign.
 6. **Housing4All texting.** It isn't covered by the approved campaign, so it needs its own brand and campaign.
-7. **ElevenLabs.** Record which login owns the account and the plan's monthly cost.
+7. **ElevenLabs.** Plan recorded (Free, 15 min a month). Still to record: which login owns the account.
 
 ## Property data (Phase 3B): RentCast
 

@@ -4444,6 +4444,7 @@ export type Database = {
       };
       receptionist_settings: {
         Row: {
+          ai_sip_uri: string | null;
           created_at: string;
           enabled: boolean;
           greeting_en: string | null;
@@ -4457,6 +4458,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          ai_sip_uri?: string | null;
           created_at?: string;
           enabled?: boolean;
           greeting_en?: string | null;
@@ -4469,6 +4471,7 @@ export type Database = {
           workspace_id: string;
         };
         Update: {
+          ai_sip_uri?: string | null;
           created_at?: string;
           enabled?: boolean;
           greeting_en?: string | null;
