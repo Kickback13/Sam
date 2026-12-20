@@ -647,6 +647,7 @@ A contact a person created or named is never touched. The name is split on the f
 **Context:** Sam's real numbers will ring people first at the phone company (Ooma's ring group for AZH 619-202-0679; a T-Mobile "forward if no answer after ~10 seconds" for Housing4All 619-843-1663) and only then forward to the Twilio receptionist numbers. If the app also rang a person first, callers would hear a second round of ringing, and if a route's forward-to number were the office line itself, the call could loop back.
 
 **Decision:** a new per-business setting `receptionist_settings.ring_first` (default on, so nothing changes until someone flips it). The receptionist page shows it as "The phone company rings our staff first — the AI answers right away". The voice webhook decides with `shouldRingFirst()`:
+
 - no forward-to number → AI (as before);
 - the forward-to number is the caller's number or the number the call was forwarded from (Twilio `ForwardedFrom`) → AI, never dial it (loop guard);
 - AI receptionist turned off → ring people (as before);
