@@ -6,6 +6,8 @@
  *   ELEVENLABS_WEBHOOK_SECRET   verifies ElevenLabs' post-call webhook. Several secrets may be
  *                               given, comma-separated (one per webhook: each business's
  *                               agent can post to its own webhook, ADR-052).
+ *   ELEVENLABS_WEBHOOK_SECRET_2 optional second webhook's secret (e.g. AZH's agent), so adding
+ *                               one never needs the first (hidden) value re-entered (ADR-053).
  *   RECEPTIONIST_AI_SIP_URI     where Twilio hands unanswered calls to the AI agent (SIP address
  *                               from ElevenLabs), for any workspace without its own address in
  *                               Receptionist → Setup. Neither ⇒ unanswered calls go to voicemail.
@@ -20,7 +22,8 @@ export function receptionistConfig(
   env: Record<string, string | undefined> = process.env,
 ): ReceptionistConfig {
   const authToken = env.TWILIO_AUTH_TOKEN?.trim() || null;
-  const webhookSecrets = (env.ELEVENLABS_WEBHOOK_SECRET ?? "")
+  const webhookSecrets = [env.ELEVENLABS_WEBHOOK_SECRET, env.ELEVENLABS_WEBHOOK_SECRET_2]
+    .join(",")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
