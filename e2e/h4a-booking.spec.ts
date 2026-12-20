@@ -14,7 +14,7 @@ test.beforeAll(async () => {
     E2E_REALTY,
   ]);
   await sql(
-    `delete from public.contacts where workspace_id = ${WS} and (email_keys && array['booker@example.test', 'racer@example.test', 'reserva@example.test'])`,
+    `delete from public.contacts where workspace_id = ${WS} and (email_keys && array['booker@example.test', 'racer@example.test', 'reserva@example.test', 'texter@example.test'])`,
     [E2E_REALTY],
   );
 });
@@ -196,4 +196,90 @@ test("Spanish booking page: picked from the browser, switchable, the new contact
   );
   expect(overflow).toBeLessThanOrEqual(0);
   await es.close();
+});
+
+test("Text opt-in: hidden until both policy links are set, then a ticked box records consent", async ({
+  page,
+  browser,
+}) => {
+  const lead = await browser.newContext({ locale: "en-US" });
+  const pub = await lead.newPage();
+
+  // No links yet: no box.
+  await goto(pub, `/b/${E2E_REALTY}`);
+  await pub.getByTestId("slot-time").first().click();
+  await expect(pub.getByTestId("chosen-slot")).toBeVisible();
+  await expect(pub.getByTestId("sms-optin")).toHaveCount(0);
+
+  // Admin adds the links (a non-https one is refused first).
+  await signIn(page);
+  await goto(page, `/w/${E2E_REALTY}/calendar`);
+  const form = page.getByTestId("booking-settings");
+  await form.getByLabel("Privacy policy link").fill("http://example.com/privacy");
+  await form.getByLabel("SMS terms link").fill("https://example.com/terms#sms");
+  await form.getByTestId("booking-save").click();
+  await expect(form.getByText("Use a full https:// link")).toBeVisible();
+  await form.getByLabel("Privacy policy link").fill("https://example.com/privacy");
+  await form.getByTestId("booking-save").click();
+  await expectToast(page, "Booking page saved");
+
+  // The lead now sees an unticked box with the exact sentence and both links.
+  await goto(pub, `/b/${E2E_REALTY}`);
+  await hydrated(pub);
+  await pub.getByTestId("slot-time").first().click();
+  const optin = pub.getByTestId("sms-optin");
+  await expect(optin).toBeVisible();
+  const box = optin.getByRole("checkbox");
+  await expect(box).not.toBeChecked();
+  await expect(optin).toContainText("may send me text messages");
+  await expect(optin).toContainText("Reply STOP to opt out");
+  await expect(optin.getByRole("link", { name: "Privacy policy" })).toHaveAttribute(
+    "href",
+    "https://example.com/privacy",
+  );
+  await expect(optin.getByRole("link", { name: "SMS terms" })).toHaveAttribute(
+    "href",
+    "https://example.com/terms#sms",
+  );
+
+  // Ticked without a phone: asked for one.
+  await pub.getByLabel("Your name").fill("Tess Texter");
+  await pub.getByLabel("Email").fill("texter@example.test");
+  await box.check();
+  await pub.getByTestId("confirm-booking").click();
+  await expect(pub.getByText("Add a phone number to get text messages").first()).toBeVisible();
+
+  // With a phone, the booking goes through and consent is on file.
+  await pub.getByLabel("Phone", { exact: true }).fill("(619) 555-0188");
+  await pub.getByTestId("confirm-booking").click();
+  await pub.waitForURL(/\/b\/e2e-realty\/booked\?/);
+  const [c] = await sql<{ sms_consent: string; sms_consent_source: string; consent_text: string }>(
+    `select c.sms_consent, c.sms_consent_source,
+       (select b.sms_consent_text from public.bookings b where b.contact_id = c.id) as consent_text
+     from public.contacts c where c.workspace_id = ${WS} and c.email_keys @> array['texter@example.test']`,
+    [E2E_REALTY],
+  );
+  expect(c.sms_consent).toBe("express");
+  expect(c.sms_consent_source).toBe(`Booking page (/b/${E2E_REALTY})`);
+  expect(c.consent_text).toMatch(/^Yes, .+ may send me text messages/);
+
+  // Staff see it on the calendar.
+  await goto(page, `/w/${E2E_REALTY}/calendar`);
+  await expect(
+    page
+      .getByTestId("booking-row")
+      .filter({ hasText: "Tess Texter" })
+      .getByTestId("booking-sms-consent"),
+  ).toHaveText("Agreed to texts");
+
+  // Phone width with the box showing.
+  await pub.setViewportSize({ width: 390, height: 844 });
+  await goto(pub, `/b/${E2E_REALTY}`);
+  await pub.getByTestId("slot-time").first().click();
+  await expect(pub.getByTestId("sms-optin")).toBeVisible();
+  const overflow = await pub.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await lead.close();
 });

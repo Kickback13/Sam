@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   blockSchema,
+  bookingSettingsSchema,
   buildIcs,
   groupSlotsByDay,
   icsEscape,
@@ -80,6 +81,63 @@ describe("booking helpers", () => {
     expect(
       publicBookingSchema.safeParse({ ...base, phone: "6195550100", website: "spam" }).success,
     ).toBe(false);
+  });
+
+  it("text opt-in: off by default, and needs a phone number when ticked", () => {
+    const base = {
+      slug: "housing4all",
+      startsAt: "2026-11-06T17:00:00.000Z",
+      name: "Pat Lead",
+      email: "pat@example.test",
+      phone: "",
+      note: "",
+    };
+    const plain = publicBookingSchema.safeParse(base);
+    expect(plain.success && plain.data.smsConsent).toBe(false);
+    const noPhone = publicBookingSchema.safeParse({ ...base, smsConsent: true });
+    expect(noPhone.success).toBe(false);
+    expect(noPhone.error?.issues[0]).toMatchObject({
+      path: ["phone"],
+      message: "Add a phone number to get text messages",
+    });
+    const ok = publicBookingSchema.safeParse({
+      ...base,
+      phone: "(619) 555-0100",
+      smsConsent: true,
+    });
+    expect(ok.success && ok.data.smsConsent).toBe(true);
+  });
+
+  it("settings: policy links are https, and both or neither", () => {
+    const base = {
+      workspaceId: "00000000-0000-4000-8000-000000000000",
+      enabled: true,
+      hostUserId: null,
+      title: "Book a call",
+      intro: "",
+      location: "Phone call",
+      meetingMinutes: 30,
+      bufferMinutes: 0,
+      minNoticeHours: 24,
+      maxDaysAhead: 30,
+      timeZone: "America/Los_Angeles" as const,
+      hours: {},
+    };
+    const none = bookingSettingsSchema.safeParse(base);
+    expect(none.success && none.data.privacyUrl === "" && none.data.smsTermsUrl === "").toBe(true);
+    const both = {
+      ...base,
+      privacyUrl: "https://example.com/privacy",
+      smsTermsUrl: "https://example.com/terms#sms",
+    };
+    expect(bookingSettingsSchema.safeParse(both).success).toBe(true);
+    expect(
+      bookingSettingsSchema.safeParse({ ...both, smsTermsUrl: "" }).error?.issues[0],
+    ).toMatchObject({
+      path: ["smsTermsUrl"],
+    });
+    for (const bad of ["http://example.com/privacy", "example.com/privacy", "https://exa mple.com"])
+      expect(bookingSettingsSchema.safeParse({ ...both, privacyUrl: bad }).success).toBe(false);
   });
 
   it("validates blocked time", () => {

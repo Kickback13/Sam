@@ -89,6 +89,8 @@ export default async function CalendarPage({ params }: PageProps<"/w/[slug]/cale
               minNoticeHours: settings?.min_notice_hours ?? 24,
               maxDaysAhead: settings?.max_days_ahead ?? 30,
               timeZone,
+              privacyUrl: settings?.privacy_url ?? "",
+              smsTermsUrl: settings?.sms_terms_url ?? "",
               hours: settings?.hours ?? {
                 mon: [["09:00", "17:00"]],
                 tue: [["09:00", "17:00"]],

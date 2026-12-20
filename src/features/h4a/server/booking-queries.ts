@@ -39,6 +39,8 @@ export type BookingItem = {
   note: string | null;
   source: string;
   contactId: string | null;
+  /** The booker ticked the text-message opt-in. */
+  smsConsent: boolean;
 };
 
 /** Bookings and blocks from `from` onward (and a short look back), soonest first. */
@@ -50,7 +52,7 @@ export async function getBookings(
   const { data, error } = await supabase
     .from("bookings")
     .select(
-      "id, kind, status, starts_at, ends_at, title, name, email, phone, note, source, contact_id",
+      "id, kind, status, starts_at, ends_at, title, name, email, phone, note, source, contact_id, sms_consent",
     )
     .eq("workspace_id", workspaceId)
     .gte("starts_at", range.from)
@@ -71,6 +73,7 @@ export async function getBookings(
     note: b.note,
     source: b.source,
     contactId: b.contact_id,
+    smsConsent: b.sms_consent,
   }));
 }
 
@@ -115,6 +118,21 @@ export const getPublicBookingPage = cache(
     };
   },
 );
+
+export type PublicSmsOptin = { privacyUrl: string; smsTermsUrl: string };
+
+/** The policy links for the text opt-in; null (no box) unless the page is on and both are set. */
+export const getPublicSmsOptin = cache(async (slug: string): Promise<PublicSmsOptin | null> => {
+  if (!SLUG.test(slug) || slug.length > 60) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("booking_public_sms_optin", { p_slug: slug });
+  if (error) {
+    console.error("booking_public_sms_optin failed", { code: error.code });
+    return null;
+  }
+  const row = data?.[0];
+  return row ? { privacyUrl: row.privacy_url, smsTermsUrl: row.sms_terms_url } : null;
+});
 
 export async function getPublicSlots(slug: string): Promise<Slot[]> {
   if (!SLUG.test(slug)) return [];
