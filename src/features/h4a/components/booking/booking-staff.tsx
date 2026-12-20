@@ -165,6 +165,7 @@ function BookingRow({ b, timeZone }: { b: BookingItem; timeZone: string }) {
                 </span>
               )}
               {b.source === "booking_page" && <span>Booked online</span>}
+              {b.smsConsent && <span data-testid="booking-sms-consent">Agreed to texts</span>}
             </p>
             {b.note && <p className="mt-1 text-sm whitespace-pre-wrap">{b.note}</p>}
           </>
@@ -408,6 +409,8 @@ export type BookingSettingsInitial = {
   maxDaysAhead: number;
   timeZone: string;
   hours: Hours;
+  privacyUrl: string;
+  smsTermsUrl: string;
 };
 
 export function BookingSettingsForm({
@@ -590,6 +593,40 @@ export function BookingSettingsForm({
           onChange={(e) => setV((s) => ({ ...s, intro: e.target.value }))}
         />
       </Field>
+      <fieldset className="space-y-3 rounded-md border p-3" data-testid="booking-sms-optin">
+        <legend className="px-1 text-sm font-bold">Text message opt-in (optional)</legend>
+        <p className="text-xs text-muted-foreground">
+          Add both links to show an unticked &ldquo;OK to text me&rdquo; box on the booking page.
+          Use your own published pages. A ticked box records consent on the contact; nothing is sent
+          automatically.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field id="bk-privacy" label="Privacy policy link" error={errors.privacyUrl?.[0]}>
+            <Input
+              id="bk-privacy"
+              type="url"
+              inputMode="url"
+              placeholder="https://"
+              value={v.privacyUrl}
+              maxLength={500}
+              disabled={readOnly}
+              onChange={(e) => setV((s) => ({ ...s, privacyUrl: e.target.value }))}
+            />
+          </Field>
+          <Field id="bk-sms-terms" label="SMS terms link" error={errors.smsTermsUrl?.[0]}>
+            <Input
+              id="bk-sms-terms"
+              type="url"
+              inputMode="url"
+              placeholder="https://"
+              value={v.smsTermsUrl}
+              maxLength={500}
+              disabled={readOnly}
+              onChange={(e) => setV((s) => ({ ...s, smsTermsUrl: e.target.value }))}
+            />
+          </Field>
+        </div>
+      </fieldset>
       <fieldset className="rounded-md border p-3">
         <legend className="px-1 text-sm font-bold">Bookable hours</legend>
         <div className="space-y-2" data-testid="booking-hours">

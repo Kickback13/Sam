@@ -23,6 +23,7 @@ const ANON_DEFINER_ALLOWED = [
   "booking_public_book", // public booking page (slug, page on, open slot, rate limits)
   "booking_public_page", // public booking page text (only while on)
   "booking_public_slots", // public booking page open times (only while on)
+  "booking_public_sms_optin", // public booking page policy links (only while on and both set)
   "get_invite", // invite link page
   "get_network_invite", // network invite link page
   "ghl_connection", // owner/admin check inside
