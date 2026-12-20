@@ -633,3 +633,11 @@ A contact a person created or named is never touched. The name is split on the f
 **Decision:** the app also reads `ELEVENLABS_WEBHOOK_SECRET_2` and accepts a post-call request signed with any secret from either variable. AZH's webhook secret goes there; Housing4All's variable is left untouched. The comma-separated form still works.
 
 **Consequences:** one more optional env var; no database change. The e2e suite now signs AZH's post-call with the second variable.
+
+## ADR-054 — Receptionist: a call that switches to Spanish is Spanish
+
+**Context:** AZH's first test call started in English. The caller asked "¿Puedes hablar español?" and the agent switched to Spanish, but the call was saved as English. ElevenLabs' `main_language` is the language the call started in, and the app's fallback word check never matched "español": it compares text with accents removed, but its word list held the accented spelling.
+
+**Decision:** a new `callLanguage(reported, callerText, agentText)` decides the language. A call is Spanish if ElevenLabs says Spanish, or if the caller or the agent clearly spoke Spanish: the word "español", or two different common Spanish words. A single Spanish-looking word, such as a place name like "Casa de Oro", isn't enough. Otherwise ElevenLabs' language is used, then the old guess. The word list is now accent-free.
+
+**Consequences:** routing by language and the Calls list now treat these calls as Spanish, so Spanish speakers are easy to spot for callbacks. No database change. Calls already saved keep their language.

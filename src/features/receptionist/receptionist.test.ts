@@ -8,7 +8,15 @@ import {
   verifyElevenLabs,
   verifyElevenLabsAny,
 } from "./elevenlabs";
-import { chooseRoute, detectLanguage, isOpen, parseHours, type Route } from "./routing";
+import {
+  callLanguage,
+  chooseRoute,
+  detectLanguage,
+  isOpen,
+  parseHours,
+  spokeSpanish,
+  type Route,
+} from "./routing";
 import {
   callStatusOutcome,
   dialAnswered,
@@ -70,6 +78,24 @@ describe("routing", () => {
     expect(detectLanguage("Hola, necesito ayuda con mi renta")).toBe("es");
     expect(detectLanguage("Hi, I'd like to sell")).toBe("en");
     expect(detectLanguage("   ")).toBeNull();
+  });
+
+  it("a call that switched to Spanish is Spanish (ElevenLabs reports the starting language)", () => {
+    expect(detectLanguage("¿Puedes hablar español?")).toBe("es");
+    // The AZH test call: started in English, the caller asked for Spanish, the agent switched.
+    expect(
+      callLanguage(
+        "en",
+        "Puedes hablar español?",
+        "Thanks for calling AZH Builders. Claro que sí, con gusto le atiendo en español",
+      ),
+    ).toBe("es");
+    expect(callLanguage("en", "Hi, I need a drywall repair", "Thanks for calling")).toBe("en");
+    // One stray Spanish-looking word (a place name) isn't enough.
+    expect(spokeSpanish("The house is on Casa de Oro Blvd")).toBe(false);
+    expect(callLanguage("en", "The job is near Casa de Oro", "Sure")).toBe("en");
+    expect(callLanguage(null, "", "")).toBeNull();
+    expect(callLanguage("es", "", "")).toBe("es");
   });
 
   it("business hours in the workspace time zone; no hours = always open", () => {

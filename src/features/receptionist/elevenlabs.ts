@@ -57,6 +57,8 @@ export type ParsedPostCall = {
   durationSecs: number | null;
   transcript: TranscriptTurn[];
   callerText: string;
+  /** Everything the AI agent said (to spot a call that switched language). */
+  agentText: string;
   summary: string | null;
   callerName: string | null;
   /** When results were sent but no caller-name field was among them: their ids (for a log line). */
@@ -163,6 +165,10 @@ export function parsePostCall(payload: unknown): ParsedPostCall | null {
     transcript,
     callerText: transcript
       .filter((t) => t.role === "caller")
+      .map((t) => t.text)
+      .join(" "),
+    agentText: transcript
+      .filter((t) => t.role === "agent")
       .map((t) => t.text)
       .join(" "),
     summary: str(analysis.transcript_summary)?.slice(0, 5000) ?? null,
