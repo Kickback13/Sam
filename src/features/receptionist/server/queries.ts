@@ -7,6 +7,7 @@ import { parseHours, type Hours, type Route } from "../routing";
 export type ReceptionistSettings = {
   enabled: boolean;
   ringSeconds: number;
+  ringFirst: boolean;
   timeZone: string;
   hours: Hours;
   greetingEn: string | null;
@@ -19,13 +20,16 @@ export async function getSettings(workspaceId: string): Promise<ReceptionistSett
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("receptionist_settings")
-    .select("enabled, ring_seconds, time_zone, hours, greeting_en, greeting_es, ai_sip_uri")
+    .select(
+      "enabled, ring_seconds, ring_first, time_zone, hours, greeting_en, greeting_es, ai_sip_uri",
+    )
     .eq("workspace_id", workspaceId)
     .maybeSingle();
   if (error) throw error;
   return {
     enabled: data?.enabled ?? false,
     ringSeconds: data?.ring_seconds ?? 15,
+    ringFirst: data?.ring_first ?? true,
     timeZone: data?.time_zone ?? "America/Los_Angeles",
     hours: parseHours(data?.hours),
     greetingEn: data?.greeting_en ?? null,
