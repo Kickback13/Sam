@@ -2,7 +2,14 @@
 
 Rule: Sam owns everything. Each third-party account ultimately lives under one of Sam's emails — one for **Housing4All** and one for **AZH Builders**. Development may run on Keanu's accounts; every account is listed here with its transfer plan. Never put credentials in this file.
 
-Sam's account emails: **TBD (question open for Sam)** — referred to below as `SAM_H4A_EMAIL` and `SAM_AZH_EMAIL`.
+Sam's account emails: **TBD (question open for Sam, `WAITING-ON-SAM.md` W9)** — referred to below as `SAM_H4A_EMAIL` and `SAM_AZH_EMAIL`. Fill in once Sam picks them (business emails, not his personal Gmail):
+
+| Slot            | Used for                                                                    | Email |
+| --------------- | --------------------------------------------------------------------------- | ----- |
+| `SAM_H4A_EMAIL` | GitHub, Vercel, Supabase, Resend, Inngest, Anthropic, ElevenLabs, data APIs | TBD   |
+| `SAM_AZH_EMAIL` | AZH-only services (AZH Google Business Profile, AZH vendors)                | TBD   |
+
+The move at final payment is in `OWNERSHIP-TRANSFER.md`.
 
 Sam's **app login** (confirmed 2026-10-28): his personal Gmail — invite it as **Owner** in both the Housing4All and AZH Builders workspaces (Settings → Members). Kept out of this file on purpose while the repo isn't private.
 
@@ -27,7 +34,7 @@ Sam's **app login** (confirmed 2026-10-28): his personal Gmail — invite it as 
 ## Domains
 
 - `thehousing4all.com` — marketing site, **separate project, do not touch**.
-- App runs on the Vercel temp domain (`housing4all-platform.vercel.app`) until Sam chooses an app domain (e.g. `app.thehousing4all.com`).
+- The app runs on **sams4all.com** (Vercel), decided 2026-11-17. Sam may move the domain to GoDaddy later (`WAITING-ON-SAM.md` W8).
 
 ## Phase 2A — forwarded alert emails (Resend inbound): what Sam creates
 
