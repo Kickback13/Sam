@@ -25,44 +25,60 @@ const hoursSchema = z
     "Closing time must be after opening time",
   );
 
-const settingsSchema = z.object({
-  enabled: z.boolean(),
-  ring_first: z.boolean().default(true),
-  ai_booking: z.boolean().default(false),
-  ring_seconds: z.coerce.number().int().min(5).max(60),
-  time_zone: z.enum([
-    "America/Los_Angeles",
-    "America/Phoenix",
-    "America/Denver",
-    "America/Chicago",
-    "America/New_York",
-    "America/Anchorage",
-    "Pacific/Honolulu",
-  ]),
-  hours: hoursSchema,
-  greeting_en: z
-    .string()
-    .trim()
-    .max(1000)
-    .nullish()
-    .transform((v) => v || null),
-  greeting_es: z
-    .string()
-    .trim()
-    .max(1000)
-    .nullish()
-    .transform((v) => v || null),
-  ai_sip_uri: z
-    .string()
-    .trim()
-    .max(300)
-    .nullish()
-    .transform((v) => v || null)
-    .refine(
-      (v) => v === null || validSipUri(v) !== null,
-      "Paste the SIP address from ElevenLabs (starts with sip:)",
-    ),
-});
+const settingsSchema = z
+  .object({
+    enabled: z.boolean(),
+    ring_first: z.boolean().default(true),
+    ai_booking: z.boolean().default(false),
+    ai_transfer: z.boolean().default(false),
+    transfer_to: z
+      .string()
+      .trim()
+      .max(40)
+      .nullish()
+      .transform((v) => (v ? normalizePhone(v) : null))
+      .refine(
+        (v) => v === null || /^\+[1-9]\d{7,14}$/.test(v),
+        "Enter a full phone number, e.g. (619) 555-0100",
+      ),
+    ring_seconds: z.coerce.number().int().min(5).max(60),
+    time_zone: z.enum([
+      "America/Los_Angeles",
+      "America/Phoenix",
+      "America/Denver",
+      "America/Chicago",
+      "America/New_York",
+      "America/Anchorage",
+      "Pacific/Honolulu",
+    ]),
+    hours: hoursSchema,
+    greeting_en: z
+      .string()
+      .trim()
+      .max(1000)
+      .nullish()
+      .transform((v) => v || null),
+    greeting_es: z
+      .string()
+      .trim()
+      .max(1000)
+      .nullish()
+      .transform((v) => v || null),
+    ai_sip_uri: z
+      .string()
+      .trim()
+      .max(300)
+      .nullish()
+      .transform((v) => v || null)
+      .refine(
+        (v) => v === null || validSipUri(v) !== null,
+        "Paste the SIP address from ElevenLabs (starts with sip:)",
+      ),
+  })
+  .refine((s) => !s.ai_transfer || s.transfer_to !== null, {
+    path: ["transfer_to"],
+    message: "Add the number to transfer callers to",
+  });
 
 export async function saveReceptionistSettings(input: {
   workspaceId: string;
@@ -96,6 +112,8 @@ export async function saveReceptionistSettings(input: {
       ring_seconds: parsed.data.ring_seconds,
       ring_first: parsed.data.ring_first,
       ai_booking: parsed.data.ai_booking,
+      ai_transfer: parsed.data.ai_transfer,
+      transfer_to_set: parsed.data.transfer_to !== null,
       own_ai_agent: parsed.data.ai_sip_uri !== null,
     },
   });

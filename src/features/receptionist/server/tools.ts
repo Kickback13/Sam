@@ -4,7 +4,11 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/db/types";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/env";
+import { smsProviderConfig } from "@/features/outreach/sms-provider";
 import { normalizePhone } from "@/lib/normalize";
+
+import { forwardCallerId, receptionistConfig } from "../config";
+import { isOpen, parseHours } from "../routing";
 
 import {
   parseDay,
@@ -15,11 +19,13 @@ import {
   toolSecret,
   toolSecretOk,
 } from "../tools";
+import { transferTwiml, updateTwilioCall } from "../twilio";
 
 /**
  * Agent tools (ADR-057). The ElevenLabs agent calls these during a call:
  *   POST /api/receptionist/tools/{token}/availability   { from_date?, language? }
  *   POST /api/receptionist/tools/{token}/book           { start, name, phone?, email?, note?, language?, call_id? }
+ *   POST /api/receptionist/tools/{token}/transfer       { caller?, call_id?, department?, language? }  (ADR-058)
  * Authenticated twice: the workspace's receptionist token in the URL (checked in
  * the database) and RECEPTIONIST_TOOL_SECRET in a header. Answers are short
  * instructions the agent can act on; tool-level problems come back as 200 with
@@ -58,9 +64,14 @@ export async function handleTool(
   request: Request,
   token: string,
   tool: string,
-  deps: { rpc?: ToolRpc; env?: Record<string, string | undefined> } = {},
+  deps: {
+    rpc?: ToolRpc;
+    env?: Record<string, string | undefined>;
+    fetch?: typeof fetch;
+    now?: Date;
+  } = {},
 ): Promise<Response> {
-  if (!TOKEN_RE.test(token) || !["availability", "book"].includes(tool))
+  if (!TOKEN_RE.test(token) || !["availability", "book", "transfer"].includes(tool))
     return json(404, { error: "Not found" });
   const secret = toolSecret(deps.env);
   if (!secret) return json(503, { ok: false, message: TOOL_TEXT.en.notConnected });
@@ -98,6 +109,8 @@ export async function handleTool(
       slots,
     });
   }
+
+  if (tool === "transfer") return transfer(request, token, body, lang, rpc, deps);
 
   // book
   const start = typeof body.start === "string" ? body.start.trim() : "";
@@ -138,4 +151,78 @@ export async function handleTool(
     booking_id: b.booking_id,
     message: t.booked(spokenTime(b.starts_at, b.time_zone, lang), b.meeting_minutes, b.location),
   });
+}
+
+type TransferStart =
+  | { status: "off" | "no_call" | "no_number" | "already" }
+  | {
+      status: "ok";
+      call_sid: string;
+      to: string;
+      line: string | null;
+      department: string | null;
+      time_zone: string;
+      hours: unknown;
+    };
+
+/** Hand the caller to a person (ADR-058): during business hours, to a number set in the app. */
+async function transfer(
+  request: Request,
+  token: string,
+  body: Record<string, unknown>,
+  lang: "en" | "es",
+  rpc: ToolRpc,
+  deps: { env?: Record<string, string | undefined>; fetch?: typeof fetch; now?: Date },
+): Promise<Response> {
+  const t = TOOL_TEXT[lang];
+  const twilio = smsProviderConfig(deps.env);
+  if (!twilio.connected) return json(200, { ok: false, message: t.transferOff });
+  const callerRaw = typeof body.caller === "string" ? body.caller : null;
+  const { data, error } = await rpc("receptionist_ai_transfer_start", {
+    p_token: token,
+    p_caller: callerRaw ? (normalizePhone(callerRaw) ?? callerRaw.slice(0, 40)) : null,
+    p_call_ref: typeof body.call_id === "string" ? body.call_id.slice(0, 200) : null,
+    p_department: typeof body.department === "string" ? body.department.slice(0, 80) : null,
+  });
+  if (error) {
+    if (error.code === "42501") return json(404, { error: "Unknown receptionist" });
+    return json(200, { ok: false, message: t.transferFailed });
+  }
+  const s = data as TransferStart;
+  if (s.status === "no_call") return json(200, { ok: false, message: t.transferNoCall });
+  if (s.status === "already") return json(200, { ok: true, message: t.transferring(null) });
+  if (s.status !== "ok") return json(200, { ok: false, message: t.transferOff });
+  if (!isOpen(parseHours(s.hours), s.time_zone, deps.now ?? new Date()))
+    return json(200, { ok: false, message: t.transferClosed });
+
+  // Claim the transfer first, so a repeated tool call can't ring twice.
+  const claim = await rpc("receptionist_transfer_update", {
+    p_token: token,
+    p_call_sid: s.call_sid,
+    p_status: "calling",
+    p_to: s.to,
+  });
+  if (claim.error) {
+    if (claim.error.code === "PT409") return json(200, { ok: true, message: t.transferring(null) });
+    return json(200, { ok: false, message: t.transferFailed });
+  }
+  const action = `${new URL(request.url).origin}/api/receptionist/twilio/${token}/after-transfer?lang=${lang}`;
+  const callerId = forwardCallerId(s.line, receptionistConfig(deps.env).twilio.callerId);
+  try {
+    await updateTwilioCall(
+      twilio,
+      s.call_sid,
+      transferTwiml(s.to, action, callerId, lang),
+      deps.fetch,
+    );
+  } catch (e) {
+    console.error("receptionist transfer failed", { message: (e as Error).message });
+    await rpc("receptionist_transfer_update", {
+      p_token: token,
+      p_call_sid: s.call_sid,
+      p_status: "failed",
+    });
+    return json(200, { ok: false, message: t.transferFailed });
+  }
+  return json(200, { ok: true, message: t.transferring(s.department) });
 }

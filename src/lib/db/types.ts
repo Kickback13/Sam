@@ -4297,6 +4297,9 @@ export type Database = {
           task_id: string | null;
           to_number: string | null;
           transcript: NonNullable<Json>;
+          transfer_status: string | null;
+          transfer_to: string | null;
+          transferred_at: string | null;
           updated_at: string;
           voicemail_url: string | null;
           workspace_id: string;
@@ -4324,6 +4327,9 @@ export type Database = {
           task_id?: string | null;
           to_number?: string | null;
           transcript?: NonNullable<Json>;
+          transfer_status?: string | null;
+          transfer_to?: string | null;
+          transferred_at?: string | null;
           updated_at?: string;
           voicemail_url?: string | null;
           workspace_id: string;
@@ -4350,6 +4356,9 @@ export type Database = {
           task_id?: string | null;
           to_number?: string | null;
           transcript?: NonNullable<Json>;
+          transfer_status?: string | null;
+          transfer_to?: string | null;
+          transferred_at?: string | null;
           updated_at?: string;
           voicemail_url?: string | null;
           workspace_id?: string;
@@ -4516,6 +4525,7 @@ export type Database = {
         Row: {
           ai_booking: boolean;
           ai_sip_uri: string | null;
+          ai_transfer: boolean;
           created_at: string;
           enabled: boolean;
           greeting_en: string | null;
@@ -4524,6 +4534,7 @@ export type Database = {
           ring_first: boolean;
           ring_seconds: number;
           time_zone: string;
+          transfer_to: string | null;
           updated_at: string;
           updated_by: string | null;
           workspace_id: string;
@@ -4532,6 +4543,7 @@ export type Database = {
         Insert: {
           ai_booking?: boolean;
           ai_sip_uri?: string | null;
+          ai_transfer?: boolean;
           created_at?: string;
           enabled?: boolean;
           greeting_en?: string | null;
@@ -4540,6 +4552,7 @@ export type Database = {
           ring_first?: boolean;
           ring_seconds?: number;
           time_zone?: string;
+          transfer_to?: string | null;
           updated_at?: string;
           updated_by?: string | null;
           workspace_id: string;
@@ -4547,6 +4560,7 @@ export type Database = {
         Update: {
           ai_booking?: boolean;
           ai_sip_uri?: string | null;
+          ai_transfer?: boolean;
           created_at?: string;
           enabled?: boolean;
           greeting_en?: string | null;
@@ -4555,6 +4569,7 @@ export type Database = {
           ring_first?: boolean;
           ring_seconds?: number;
           time_zone?: string;
+          transfer_to?: string | null;
           updated_at?: string;
           updated_by?: string | null;
           workspace_id?: string;
@@ -5455,6 +5470,10 @@ export type Database = {
         Returns: Json;
       };
       receptionist_ai_slots: { Args: { p_from: string; p_token: string }; Returns: Json };
+      receptionist_ai_transfer_start: {
+        Args: { p_call_ref: string; p_caller: string; p_department: string; p_token: string };
+        Returns: Json;
+      };
       receptionist_config: { Args: { p_token: string }; Returns: Json };
       receptionist_create_token: { Args: { p_workspace_id: string }; Returns: string };
       receptionist_digest_claim: { Args: { p_day: string; p_key: string }; Returns: Json };
@@ -5470,6 +5489,10 @@ export type Database = {
         Returns: undefined;
       };
       receptionist_record_call: { Args: { p_call: Json; p_token: string }; Returns: string };
+      receptionist_transfer_update: {
+        Args: { p_call_sid: string; p_status: string; p_to?: string; p_token: string };
+        Returns: undefined;
+      };
       reorder_stages: {
         Args: { p_pipeline_id: string; p_stage_ids: string[] };
         Returns: undefined;

@@ -62,6 +62,16 @@ export const TOOL_TEXT = {
       `Booked for ${when} (${minutes} minutes, ${location}). Confirm the time with the caller.`,
     taken: "That time was just taken. Check availability again and offer another time.",
     failed: (why: string) => `It couldn't be booked: ${why} Take a message instead.`,
+    transferOff:
+      "Transfers aren't available on this line. Take a message and say someone will call back.",
+    transferClosed:
+      "The office is closed right now, so nobody can take the call. Take a message and say someone will call back.",
+    transferNoCall:
+      "The call couldn't be found to transfer. Take a message and say someone will call back.",
+    transferring: (who: string | null) =>
+      `Transferring the caller${who ? ` to ${who}` : ""} now. Don't say anything else.`,
+    transferFailed:
+      "The transfer didn't go through. Apologize, take a message and say someone will call back.",
   },
   es: {
     notConnected:
@@ -74,5 +84,15 @@ export const TOOL_TEXT = {
     taken:
       "Ese horario se acaba de ocupar. Consulte la disponibilidad otra vez y ofrezca otro horario.",
     failed: (why: string) => `No se pudo agendar: ${why} Tome un mensaje.`,
+    transferOff:
+      "No se pueden transferir llamadas en esta línea. Tome un mensaje y diga que alguien le llamará.",
+    transferClosed:
+      "La oficina está cerrada ahora y nadie puede contestar. Tome un mensaje y diga que alguien le llamará.",
+    transferNoCall:
+      "No se encontró la llamada para transferirla. Tome un mensaje y diga que alguien le llamará.",
+    transferring: (who: string | null) =>
+      `Transfiriendo la llamada${who ? ` a ${who}` : ""} ahora. No diga nada más.`,
+    transferFailed:
+      "La transferencia no funcionó. Discúlpese, tome un mensaje y diga que alguien le llamará.",
   },
 } as const;

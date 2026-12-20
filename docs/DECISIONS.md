@@ -698,3 +698,25 @@ Each call is filed under the right business by the webhook link configured on th
 - One new free env var.
 - The ElevenLabs agent setup is a manual step: `docs/RECEPTIONIST-AGENT-TOOLS.md`.
 - The mid-call transfer tool (next) uses the same endpoint and secret.
+
+## ADR-058 — Receptionist: the AI transfers a caller to a person
+
+**Context:** Callers sometimes need a person right away. The AI answers on a SIP leg that Twilio dialed from the caller's call, so only Twilio can move the caller. AZH's office manager left on 12/17, so nobody is named to take transfers yet.
+
+**Decision:**
+
+- A third agent tool, `POST /api/receptionist/tools/<token>/transfer`, with the same two checks as the booking tools (token in the URL, `RECEPTIONIST_TOOL_SECRET` header).
+- Per-business switch `receptionist_settings.ai_transfer` (off by default) and a transfer number `transfer_to`. If the caller names a department (route) that has a number, the call goes there instead.
+- `receptionist_ai_transfer_start` finds the live call: by the AI leg's SID, else the caller's newest unfinished call from the last hour. It never sends a call back to the caller or to the line itself, and it records the AI leg's SID so the AI's report still lands on the same call (ADR-048).
+- Business hours are checked in the app with the same rule as ringing people first. After hours the AI takes a message.
+- The app claims the transfer first (`receptionist_transfer_update` → `calling`, once per call), then replaces the live call's TwiML through Twilio's REST API: a short "One moment" line, then a 20-second `<Dial>` to the person. If Twilio refuses, the transfer is marked `failed` and the AI takes a message.
+- Twilio's result (`after-transfer` step):
+  - answered → `answered`, and the callback task is closed (a trigger also closes one made later);
+  - not answered → `no_answer`, and the caller hears that someone will call back. The task stays open.
+- The call log shows who the call went to and whether they picked up.
+
+**Consequences:**
+
+- Additive: two settings columns, three call columns, two functions, one trigger (migration 20261225010000). No new env var; it uses the Twilio credentials texting already has.
+- Twilio charges the usual per-minute rate for the transferred leg.
+- It stays off until Sam names who takes transfers (`WAITING-ON-SAM.md` W4), and the tool is added to each ElevenLabs agent (`docs/RECEPTIONIST-AGENT-TOOLS.md`).

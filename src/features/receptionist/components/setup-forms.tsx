@@ -136,6 +136,10 @@ export type SettingsInitial = {
   aiBooking: boolean;
   /** Booking page on, and the agent tools connected (RECEPTIONIST_TOOL_SECRET). */
   bookingReady?: { pageOn: boolean; toolsConnected: boolean };
+  aiTransfer: boolean;
+  transferTo: string;
+  /** Twilio REST credentials + agent tools connected (the transfer needs both). */
+  transferReady?: boolean;
   timeZone: string;
   hours: Hours;
   greetingEn: string;
@@ -181,6 +185,8 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
               ring_seconds: v.ringSeconds,
               ring_first: v.ringFirst,
               ai_booking: v.aiBooking,
+              ai_transfer: v.aiTransfer,
+              transfer_to: v.transferTo,
               time_zone: v.timeZone,
               hours: v.hours,
               greeting_en: v.greetingEn,
@@ -250,6 +256,46 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
             ? "Not connected: the AI agent's booking tools aren't set up yet."
             : ""}
         </p>
+      </div>
+      <div className="space-y-2">
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            className="size-4 accent-black"
+            checked={v.aiTransfer}
+            disabled={readOnly}
+            onChange={(e) => setV((s) => ({ ...s, aiTransfer: e.target.checked }))}
+            data-testid="receptionist-ai-transfer"
+          />
+          The AI can transfer callers to a person
+        </label>
+        <p className="pl-6 text-xs text-muted-foreground">
+          Only during business hours. If the caller asks for a department by name and that route has
+          a number, the call goes there; otherwise to the number below. If nobody picks up in about
+          20 seconds, the caller hears that someone will call back, and the callback task stays.{" "}
+          {initial.transferReady === false
+            ? "Not connected: the AI agent's transfer tool isn't set up yet."
+            : ""}
+        </p>
+        <div className="pl-6">
+          <Field
+            id="rc-transfer-to"
+            label="Transfer number"
+            error={errors.transfer_to?.[0]}
+            help="A person's cell or desk phone, e.g. (619) 555-0100. Never the business line itself."
+          >
+            <Input
+              id="rc-transfer-to"
+              type="tel"
+              inputMode="tel"
+              autoComplete="off"
+              value={v.transferTo}
+              disabled={readOnly}
+              onChange={(e) => setV((s) => ({ ...s, transferTo: e.target.value }))}
+              data-testid="receptionist-transfer-to"
+            />
+          </Field>
+        </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field

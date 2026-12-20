@@ -28,7 +28,7 @@ Contract signed 9/21/2026, 6-month build ending about March 2027. Checked agains
 - Forwarded calls go straight to the AI, and each call is tagged with the business it came in on: done 12/20.
 - Morning summary of missed calls: built 12/20, switched off until Sam names who gets it (`WAITING-ON-SAM.md` W3).
 - Calendar booking by the AI: built 12/20, switched off until the tools are added to the ElevenLabs agents (`RECEPTIONIST-AGENT-TOOLS.md`).
-- Mid-call transfer: waiting on a transfer contact (W4).
+- Mid-call transfer to a person: built 12/20, switched off until Sam names who takes transfers (W4) and the tool is added to the ElevenLabs agents.
 
 ## Housing4All modules
 

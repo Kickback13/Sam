@@ -1,6 +1,6 @@
 # Receptionist agent tools (ElevenLabs)
 
-The AI receptionist can call the app during a phone call. Today there are two tools: check the open times on the business's booking page, and book one (ADR-057). Both are **off** until all three of these are done:
+The AI receptionist can call the app during a phone call. There are three tools: check the open times on the business's booking page, book one (ADR-057), and transfer the caller to a person (ADR-058, Tool 3 below). The booking tools are **off** until all three of these are done:
 
 1. **Vercel:** set `RECEPTIONIST_TOOL_SECRET` to a long random value (32+ characters), then redeploy. It's free. Until it's set, the tools answer "not connected" and the Setup page says so.
 2. **The app:**
@@ -38,6 +38,26 @@ The response has `message` (what to do), and `slots` with `start` (an exact time
   - `call_id` (string, optional): the dynamic variable `{{system__call_sid}}`.
 
 It answers `ok: true` with a confirmation `message`, or `ok: false` with what to say instead: the time was just taken, booking is off, or the details were invalid.
+
+## Tool 3 — `transfer_call` (ADR-058)
+
+Off until Receptionist → Setup → **"The AI can transfer callers to a person"** is ticked and a transfer number is saved. It works only during the receptionist's business hours, and needs the same `RECEPTIONIST_TOOL_SECRET` (no other key: it uses the Twilio login texting already has).
+
+- Type: **Webhook**, method **POST**
+- URL: `https://sams4all.com/api/receptionist/tools/<TOKEN>/transfer`
+- Header: `X-Receptionist-Tool-Secret` (the same secret)
+- Description: "Transfer the caller to a person on the team. Only use it when the caller asks for a person or it's urgent."
+- Body parameters:
+  - `caller` (string, required): the dynamic variable `{{system__caller_id}}`.
+  - `call_id` (string, required): the dynamic variable `{{system__call_sid}}`.
+  - `department` (string, optional): a department name the caller asked for, exactly as listed in Receptionist → Routes.
+  - `language` (string, optional): "en" or "es".
+
+On success the caller hears "One moment while I connect you" and the phone rings for about 20 seconds. If nobody picks up, the caller hears that someone will call back, and the callback task stays. If the tool answers `ok: false`, the agent says what `message` tells it (usually: take a message).
+
+Prompt line for transfers:
+
+> If the caller asks for a person, or the matter is urgent, first get their name and a one-line reason, then use transfer_call. If it says transfers aren't available, take a message and say someone will call back.
 
 ## Prompt lines to add (keep the existing first message)
 
