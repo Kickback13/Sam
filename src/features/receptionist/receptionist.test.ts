@@ -319,6 +319,17 @@ describe("one AI agent per business (ADR-052)", () => {
     expect(verifyElevenLabsAny([], header("one"), body)).toBe(false);
   });
 
+  it("reads a second webhook's secret from its own variable (ADR-053)", () => {
+    const both = receptionistConfig({
+      ELEVENLABS_WEBHOOK_SECRET: "h4a",
+      ELEVENLABS_WEBHOOK_SECRET_2: " azh ",
+    });
+    expect(both.elevenlabs.webhookSecrets).toEqual(["h4a", "azh"]);
+    const onlySecond = receptionistConfig({ ELEVENLABS_WEBHOOK_SECRET_2: "azh" });
+    expect(onlySecond.elevenlabs.connected).toBe(true);
+    expect(onlySecond.elevenlabs.webhookSecrets).toEqual(["azh"]);
+  });
+
   it("uses the business's own agent first, else the shared one, and only SIP addresses", () => {
     const shared = receptionistConfig({ RECEPTIONIST_AI_SIP_URI: "sip:shared@sip.example.com" });
     expect(aiSipFor("sip:azh@sip.example.com", shared)).toBe("sip:azh@sip.example.com");

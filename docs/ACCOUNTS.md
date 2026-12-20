@@ -151,7 +151,7 @@ Recorded from the Twilio console, Vercel and the app on Dec 17, 2026. No secrets
 
 1. **ElevenLabs:** duplicate "Sams 4 All Receptionist" as an AZH agent and rewrite its prompt and first message for AZH Builders (construction, estimates, the San Diego and Fallbrook offices, "this call may be recorded"). Keep the `caller_name` data-collection field. Give it +1 915-336-0730 as its SIP trunk number.
 2. **App, AZH Builders → Receptionist → Setup:** **Create connection links**, paste the AZH agent's SIP address into **AI agent address**, set hours and routes, tick **Receptionist on** and save.
-3. **ElevenLabs, AZH agent → Security → Post-call Webhook:** override it with a new webhook to AZH's _ElevenLabs · Post-call webhook_ link. Add that webhook's signing secret to `ELEVENLABS_WEBHOOK_SECRET` in Vercel, after the existing one and a comma (e.g. `existing,new`), then redeploy.
+3. **ElevenLabs, AZH agent → Security → Post-call Webhook:** override it with a new webhook to AZH's _ElevenLabs · Post-call webhook_ link. Add that webhook's signing secret in Vercel as a new Sensitive, Production variable `ELEVENLABS_WEBHOOK_SECRET_2` (leave `ELEVENLABS_WEBHOOK_SECRET` alone), then redeploy.
 4. **Twilio, +1 915-336-0730 → Voice configuration:** "A call comes in" → AZH's _Twilio · A call comes in_ link (Webhook, POST); "Call status changes" → AZH's _status_ link.
 5. Call the 915 number to test. The call lands in AZH Builders → Receptionist, never in Housing4All.
 
@@ -159,13 +159,14 @@ Minutes: both agents share the Free plan's 15 minutes a month. If the AZH line g
 
 **Vercel env (Production):**
 
-| Variable                    | Kind    |
-| --------------------------- | ------- |
-| `TWILIO_ACCOUNT_SID`        | secret  |
-| `TWILIO_AUTH_TOKEN`         | secret  |
-| `TWILIO_CALLER_ID`          | number  |
-| `RECEPTIONIST_AI_SIP_URI`   | address |
-| `ELEVENLABS_WEBHOOK_SECRET` | secret  |
+| Variable                      | Kind                         |
+| ----------------------------- | ---------------------------- |
+| `TWILIO_ACCOUNT_SID`          | secret                       |
+| `TWILIO_AUTH_TOKEN`           | secret                       |
+| `TWILIO_CALLER_ID`            | number                       |
+| `RECEPTIONIST_AI_SIP_URI`     | address                      |
+| `ELEVENLABS_WEBHOOK_SECRET`   | secret                       |
+| `ELEVENLABS_WEBHOOK_SECRET_2` | secret (AZH agent's webhook) |
 
 **Costs so far:**
 

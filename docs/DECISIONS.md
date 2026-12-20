@@ -625,3 +625,11 @@ A contact a person created or named is never touched. The name is split on the f
 - An e2e test: AZH's menu, its own agent, a call routed to it, a post-call signed with AZH's own secret, and the call filed in AZH and not Housing4All.
 - Setup steps are in `docs/ACCOUNTS.md`.
 - Live update: `docs/db-updates/2026-12-azh-receptionist-agent.sql` plus `-verify.sql`.
+
+## ADR-053 — A second ElevenLabs webhook secret in its own variable
+
+**Context:** ADR-052 made `ELEVENLABS_WEBHOOK_SECRET` a comma-separated list. But that variable is Sensitive in Vercel, so its current value (Housing4All's webhook secret) can't be read back to append AZH's. Re-entering it would mean recreating Housing4All's working webhook.
+
+**Decision:** the app also reads `ELEVENLABS_WEBHOOK_SECRET_2` and accepts a post-call request signed with any secret from either variable. AZH's webhook secret goes there; Housing4All's variable is left untouched. The comma-separated form still works.
+
+**Consequences:** one more optional env var; no database change. The e2e suite now signs AZH's post-call with the second variable.
