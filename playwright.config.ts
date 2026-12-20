@@ -65,6 +65,8 @@ export default defineConfig({
       // Two webhooks: Housing4All's, and AZH's own agent's in the second variable (ADR-052, ADR-053).
       ELEVENLABS_WEBHOOK_SECRET: "e2e-elevenlabs-secret",
       ELEVENLABS_WEBHOOK_SECRET_2: "e2e-azh-elevenlabs-secret",
+      // The AI agent's booking tools check this header secret (ADR-057; test-only value).
+      RECEPTIONIST_TOOL_SECRET: "e2e-receptionist-tool-secret-0123456789",
     },
   },
 });

@@ -16,7 +16,9 @@ import {
 import { inngestEnabled } from "@/features/h4a/server/config";
 import { aiSipFor, receptionistConfig } from "@/features/receptionist/config";
 import { digestEmailConfig } from "@/features/receptionist/digest";
+import { toolSecret } from "@/features/receptionist/tools";
 import {
+  bookingPageOn,
   getDigestSettings,
   getSettings,
   hasActiveToken,
@@ -214,11 +216,12 @@ async function CallsTab({ workspaceId, slug }: { workspaceId: string; slug: stri
 }
 
 async function SetupTab({ workspaceId, isAdmin }: { workspaceId: string; isAdmin: boolean }) {
-  const [settings, routes, token, digest] = await Promise.all([
+  const [settings, routes, token, digest, bookingOn] = await Promise.all([
     getSettings(workspaceId),
     listRoutes(workspaceId),
     hasActiveToken(workspaceId),
     getDigestSettings(workspaceId),
+    bookingPageOn(workspaceId),
   ]);
   return (
     <div className="space-y-4">
@@ -238,6 +241,8 @@ async function SetupTab({ workspaceId, isAdmin }: { workspaceId: string; isAdmin
           greetingEn: settings.greetingEn ?? "",
           greetingEs: settings.greetingEs ?? "",
           aiSipUri: settings.aiSipUri ?? "",
+          aiBooking: settings.aiBooking,
+          bookingReady: { pageOn: bookingOn, toolsConnected: toolSecret() !== null },
         }}
       />
       <DigestForm

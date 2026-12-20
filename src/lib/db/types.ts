@@ -4514,6 +4514,7 @@ export type Database = {
       };
       receptionist_settings: {
         Row: {
+          ai_booking: boolean;
           ai_sip_uri: string | null;
           created_at: string;
           enabled: boolean;
@@ -4529,6 +4530,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          ai_booking?: boolean;
           ai_sip_uri?: string | null;
           created_at?: string;
           enabled?: boolean;
@@ -4543,6 +4545,7 @@ export type Database = {
           workspace_id: string;
         };
         Update: {
+          ai_booking?: boolean;
           ai_sip_uri?: string | null;
           created_at?: string;
           enabled?: boolean;
@@ -5438,6 +5441,20 @@ export type Database = {
           total_value: number;
         }[];
       };
+      receptionist_ai_book: {
+        Args: {
+          p_call_ref: string;
+          p_email: string;
+          p_language: string;
+          p_name: string;
+          p_note: string;
+          p_phone: string;
+          p_starts_at: string;
+          p_token: string;
+        };
+        Returns: Json;
+      };
+      receptionist_ai_slots: { Args: { p_from: string; p_token: string }; Returns: Json };
       receptionist_config: { Args: { p_token: string }; Returns: Json };
       receptionist_create_token: { Args: { p_workspace_id: string }; Returns: string };
       receptionist_digest_claim: { Args: { p_day: string; p_key: string }; Returns: Json };
