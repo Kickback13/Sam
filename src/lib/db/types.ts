@@ -4378,6 +4378,76 @@ export type Database = {
           },
         ];
       };
+      receptionist_digest_settings: {
+        Row: {
+          created_at: string;
+          email_recipients: string[];
+          enabled: boolean;
+          key_created_at: string | null;
+          key_hash: string | null;
+          last_call_count: number | null;
+          last_day: string | null;
+          last_error: string | null;
+          last_run_at: string | null;
+          last_status: string | null;
+          send_when_empty: boolean;
+          sms_recipients: string[];
+          updated_at: string;
+          updated_by: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email_recipients?: string[];
+          enabled?: boolean;
+          key_created_at?: string | null;
+          key_hash?: string | null;
+          last_call_count?: number | null;
+          last_day?: string | null;
+          last_error?: string | null;
+          last_run_at?: string | null;
+          last_status?: string | null;
+          send_when_empty?: boolean;
+          sms_recipients?: string[];
+          updated_at?: string;
+          updated_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          email_recipients?: string[];
+          enabled?: boolean;
+          key_created_at?: string | null;
+          key_hash?: string | null;
+          last_call_count?: number | null;
+          last_day?: string | null;
+          last_error?: string | null;
+          last_run_at?: string | null;
+          last_status?: string | null;
+          send_when_empty?: boolean;
+          sms_recipients?: string[];
+          updated_at?: string;
+          updated_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "receptionist_digest_settings_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "receptionist_digest_settings_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: true;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       receptionist_routes: {
         Row: {
           active: boolean;
@@ -5367,6 +5437,18 @@ export type Database = {
       };
       receptionist_config: { Args: { p_token: string }; Returns: Json };
       receptionist_create_token: { Args: { p_workspace_id: string }; Returns: string };
+      receptionist_digest_claim: { Args: { p_day: string; p_key: string }; Returns: Json };
+      receptionist_digest_create_key: { Args: { p_workspace_id: string }; Returns: string };
+      receptionist_digest_finish: {
+        Args: {
+          p_call_count: number;
+          p_day: string;
+          p_error: string;
+          p_key: string;
+          p_status: string;
+        };
+        Returns: undefined;
+      };
       receptionist_record_call: { Args: { p_call: Json; p_token: string }; Returns: string };
       reorder_stages: {
         Args: { p_pipeline_id: string; p_stage_ids: string[] };
