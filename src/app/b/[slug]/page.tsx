@@ -3,10 +3,19 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { groupSlotsByDay } from "@/features/h4a/booking/booking";
-import { BOOKING_LOCALE, BOOKING_TEXT, pickBookingLang } from "@/features/h4a/booking/i18n";
+import {
+  BOOKING_LOCALE,
+  BOOKING_TEXT,
+  bookingConsentText,
+  pickBookingLang,
+} from "@/features/h4a/booking/i18n";
 import { BookingPicker } from "@/features/h4a/components/booking/booking-picker";
 import { BookingFacts, BookingShell } from "@/features/h4a/components/booking/public-booking";
-import { getPublicBookingPage, getPublicSlots } from "@/features/h4a/server/booking-queries";
+import {
+  getPublicBookingPage,
+  getPublicSlots,
+  getPublicSmsOptin,
+} from "@/features/h4a/server/booking-queries";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +39,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
   const t = BOOKING_TEXT[lang];
   const page = await getPublicBookingPage(slug);
   if (!page) notFound();
-  const slots = await getPublicSlots(slug);
+  const [slots, optin] = await Promise.all([getPublicSlots(slug), getPublicSmsOptin(slug)]);
   return (
     <BookingShell page={page} lang={lang} switchHref={`/b/${slug}?lang=${t.switchLang}`}>
       <h1 className="text-2xl font-bold">{page.title}</h1>
@@ -43,6 +52,12 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           days={groupSlotsByDay(slots, page.timeZone, BOOKING_LOCALE[lang])}
           timeZone={page.timeZone}
           lang={lang}
+          smsOptin={
+            optin && {
+              ...optin,
+              consentText: bookingConsentText(lang, page.workspaceName),
+            }
+          }
         />
       </div>
     </BookingShell>

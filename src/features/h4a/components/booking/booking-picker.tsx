@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,16 +22,20 @@ export function BookingPicker({
   days,
   timeZone,
   lang,
+  smsOptin,
 }: {
   slug: string;
   days: SlotDay[];
   timeZone: string;
   lang: BookingLang;
+  /** Policy links + the exact opt-in sentence; null hides the box (links not set). */
+  smsOptin?: { privacyUrl: string; smsTermsUrl: string; consentText: string } | null;
 }) {
   const t = BOOKING_TEXT[lang];
   const router = useRouter();
   const [dayKey, setDayKey] = useState(days[0]?.key ?? "");
   const [startsAt, setStartsAt] = useState<string | null>(null);
+  const [smsConsent, setSmsConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [pending, start] = useTransition();
@@ -62,6 +67,7 @@ export function BookingPicker({
               note: String(f.get("note") ?? ""),
               website: String(f.get("website") ?? ""),
               language: lang,
+              smsConsent: Boolean(smsOptin) && smsConsent,
             });
             if (!r.ok) {
               setError(r.error);
@@ -109,6 +115,41 @@ export function BookingPicker({
           </div>
         </div>
         <p className="-mt-2 text-xs text-muted-foreground">{t.reachHint}</p>
+        {smsOptin && (
+          <fieldset className="rounded-md border bg-background p-3" data-testid="sms-optin">
+            <legend className="px-1 text-sm font-medium">{t.smsConsentLabel}</legend>
+            <div className="flex items-start gap-3">
+              <Checkbox
+                id="b-sms-consent"
+                checked={smsConsent}
+                onCheckedChange={(on) => setSmsConsent(on === true)}
+                className="mt-0.5"
+              />
+              <Label htmlFor="b-sms-consent" className="text-sm leading-snug font-normal">
+                {smsOptin.consentText}
+              </Label>
+            </div>
+            <p className="mt-2 pl-7 text-sm" data-testid="sms-optin-links">
+              <a
+                href={smsOptin.privacyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-brand-accent-text underline underline-offset-2"
+              >
+                {t.privacyLink}
+              </a>
+              {" · "}
+              <a
+                href={smsOptin.smsTermsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-brand-accent-text underline underline-offset-2"
+              >
+                {t.smsTermsLink}
+              </a>
+            </p>
+          </fieldset>
+        )}
         <div className="space-y-1.5">
           <Label htmlFor="b-note">{t.note}</Label>
           <Textarea id="b-note" name="note" rows={3} maxLength={2000} />

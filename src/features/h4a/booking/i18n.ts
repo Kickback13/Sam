@@ -49,6 +49,9 @@ export const BOOKING_TEXT = {
     phone: "Phone",
     reachHint: "Email or phone — at least one, so we can reach you.",
     note: "What would you like to talk about? (optional)",
+    smsConsentLabel: "Text messages (optional)",
+    privacyLink: "Privacy policy",
+    smsTermsLink: "SMS terms",
     book: "Book this time",
     footer: "We only use your details to reach you about this call. Nothing is sent automatically.",
     bookedTitle: "You're booked",
@@ -75,6 +78,9 @@ export const BOOKING_TEXT = {
     phone: "Teléfono",
     reachHint: "Correo o teléfono: al menos uno, para poder comunicarnos con usted.",
     note: "¿De qué le gustaría hablar? (opcional)",
+    smsConsentLabel: "Mensajes de texto (opcional)",
+    privacyLink: "Política de privacidad",
+    smsTermsLink: "Términos de SMS",
     book: "Reservar esta hora",
     footer:
       "Solo usamos sus datos para comunicarnos con usted sobre esta llamada. No se envía nada automáticamente.",
@@ -87,6 +93,18 @@ export const BOOKING_TEXT = {
     genericError: "Algo salió mal. Inténtelo de nuevo o llámenos.",
   },
 } as const;
+
+/**
+ * The text-message opt-in sentence, exactly as shown next to the box and stored with the
+ * booking as TCPA evidence. It names the business, the purpose, frequency, rates, STOP and
+ * HELP, and says consent isn't required to book.
+ */
+export function bookingConsentText(lang: BookingLang, business: string): string {
+  const name = business.trim() || (lang === "es" ? "Esta empresa" : "This business");
+  return lang === "es"
+    ? `Sí, ${name} puede enviarme mensajes de texto al número de teléfono indicado sobre esta llamada y mi consulta de bienes raíces, incluyendo citas y seguimiento. La frecuencia de los mensajes varía. Pueden aplicarse tarifas de mensajes y datos. Responda STOP para cancelar o HELP para obtener ayuda. El consentimiento no es necesario para reservar.`
+    : `Yes, ${name} may send me text messages at the phone number above about this call and my real estate inquiry, including scheduling and follow-ups. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not required to book.`;
+}
 
 /**
  * Spanish for the messages the booking checks can return (the form's checks and the
@@ -110,6 +128,8 @@ const ES_ERRORS: Record<string, string> = {
     "Esa hora se acaba de ocupar. Por favor elija otra.",
   "Something went wrong. Please try again or call us.":
     "Algo salió mal. Inténtelo de nuevo o llámenos.",
+  "Add a phone number to get text messages":
+    "Escriba un número de teléfono para recibir mensajes de texto",
   "Check the form": "Revise el formulario",
   "Invalid request": "Solicitud no válida",
 };

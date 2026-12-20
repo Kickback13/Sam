@@ -183,28 +183,51 @@ export const publicBookingSchema = z
     note: z.string().trim().max(2000, "Keep the note under 2,000 characters"),
     website: z.string().max(0).optional(), // honeypot: people never fill it
     language: z.enum(["en", "es"]).default("en"),
+    /** The optional text-message opt-in box (shown only when both policy links are set). */
+    smsConsent: z.boolean().default(false),
   })
   .refine((v) => v.email !== "" || v.phone !== "", {
     message: "Enter an email or a phone number so we can reach you",
     path: ["email"],
+  })
+  .refine((v) => !v.smsConsent || v.phone !== "", {
+    message: "Add a phone number to get text messages",
+    path: ["phone"],
   });
 
-export const bookingSettingsSchema = z.object({
-  workspaceId: z.uuid(),
-  enabled: z.boolean(),
-  hostUserId: z.uuid().nullable(),
-  title: z.string().trim().min(1, "Add a title").max(120),
-  intro: z.string().trim().max(1000),
-  location: z.string().trim().min(1, "Say where the call happens").max(200),
-  meetingMinutes: z.coerce
-    .number()
-    .refine((n) => (MEETING_LENGTHS as readonly number[]).includes(n), "Pick a meeting length"),
-  bufferMinutes: z.coerce.number().int().min(0).max(60),
-  minNoticeHours: z.coerce.number().int().min(0).max(336),
-  maxDaysAhead: z.coerce.number().int().min(1).max(90),
-  timeZone: z.enum(BOOKING_TIME_ZONES),
-  hours: z.record(z.string(), z.array(z.tuple([z.string(), z.string()]))),
-});
+/** A published policy page: https only, or empty for "not set". */
+const policyUrl = z
+  .string()
+  .trim()
+  .max(500, "Keep the link under 500 characters")
+  .refine(
+    (v) => v === "" || (/^https:\/\/\S+$/.test(v) && URL.canParse(v)),
+    "Use a full https:// link",
+  );
+
+export const bookingSettingsSchema = z
+  .object({
+    workspaceId: z.uuid(),
+    enabled: z.boolean(),
+    hostUserId: z.uuid().nullable(),
+    title: z.string().trim().min(1, "Add a title").max(120),
+    intro: z.string().trim().max(1000),
+    location: z.string().trim().min(1, "Say where the call happens").max(200),
+    meetingMinutes: z.coerce
+      .number()
+      .refine((n) => (MEETING_LENGTHS as readonly number[]).includes(n), "Pick a meeting length"),
+    bufferMinutes: z.coerce.number().int().min(0).max(60),
+    minNoticeHours: z.coerce.number().int().min(0).max(336),
+    maxDaysAhead: z.coerce.number().int().min(1).max(90),
+    timeZone: z.enum(BOOKING_TIME_ZONES),
+    hours: z.record(z.string(), z.array(z.tuple([z.string(), z.string()]))),
+    privacyUrl: policyUrl.default(""),
+    smsTermsUrl: policyUrl.default(""),
+  })
+  .refine((v) => (v.privacyUrl === "") === (v.smsTermsUrl === ""), {
+    message: "Add both links to show the text opt-in, or leave both empty",
+    path: ["smsTermsUrl"],
+  });
 
 export const blockSchema = z
   .object({

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { formatSlotLong, groupSlotsByDay } from "./booking";
-import { BOOKING_LOCALE, BOOKING_TEXT, bookingError, isSlotTaken, pickBookingLang } from "./i18n";
+import {
+  BOOKING_LOCALE,
+  BOOKING_TEXT,
+  bookingConsentText,
+  bookingError,
+  isSlotTaken,
+  pickBookingLang,
+} from "./i18n";
 
 describe("pickBookingLang", () => {
   it("uses ?lang= first", () => {
@@ -54,5 +61,31 @@ describe("Spanish text", () => {
     );
     expect(day.label.toLowerCase()).toContain("nov");
     expect(day.slots[0].label).toMatch(/10:00/);
+  });
+});
+
+describe("bookingConsentText", () => {
+  it("names the business, frequency, rates, STOP/HELP and 'not required', in both languages", () => {
+    const en = bookingConsentText("en", "Housing4All Premier Solutions");
+    expect(en).toMatch(/^Yes, Housing4All Premier Solutions may send me text messages/);
+    for (const part of ["frequency varies", "data rates may apply", "STOP", "HELP", "not required"])
+      expect(en).toContain(part);
+    const es = bookingConsentText("es", "Housing4All Premier Solutions");
+    expect(es).toMatch(/^Sí, Housing4All Premier Solutions puede enviarme mensajes de texto/);
+    for (const part of ["frecuencia", "tarifas", "STOP", "HELP", "no es necesario"])
+      expect(es).toContain(part);
+  });
+  it("fits the database's evidence limits", () => {
+    for (const lang of ["en", "es"] as const) {
+      const t = bookingConsentText(lang, "x".repeat(120));
+      expect(t.length).toBeGreaterThanOrEqual(20);
+      expect(t.length).toBeLessThanOrEqual(1000);
+    }
+    expect(bookingConsentText("en", "  ")).toMatch(/^Yes, This business may/);
+  });
+  it("has a Spanish version of the new phone error", () => {
+    expect(bookingError("Add a phone number to get text messages", "es")).toBe(
+      "Escriba un número de teléfono para recibir mensajes de texto",
+    );
   });
 });

@@ -1136,6 +1136,8 @@ export type Database = {
           max_days_ahead: number;
           meeting_minutes: number;
           min_notice_hours: number;
+          privacy_url: string | null;
+          sms_terms_url: string | null;
           time_zone: string;
           title: string;
           updated_at: string;
@@ -1155,6 +1157,8 @@ export type Database = {
           max_days_ahead?: number;
           meeting_minutes?: number;
           min_notice_hours?: number;
+          privacy_url?: string | null;
+          sms_terms_url?: string | null;
           time_zone?: string;
           title?: string;
           updated_at?: string;
@@ -1173,6 +1177,8 @@ export type Database = {
           max_days_ahead?: number;
           meeting_minutes?: number;
           min_notice_hours?: number;
+          privacy_url?: string | null;
+          sms_terms_url?: string | null;
           time_zone?: string;
           title?: string;
           updated_at?: string;
@@ -1218,6 +1224,8 @@ export type Database = {
           name: string | null;
           note: string | null;
           phone: string | null;
+          sms_consent: boolean;
+          sms_consent_text: string | null;
           source: string;
           starts_at: string;
           status: string;
@@ -1240,6 +1248,8 @@ export type Database = {
           name?: string | null;
           note?: string | null;
           phone?: string | null;
+          sms_consent?: boolean;
+          sms_consent_text?: string | null;
           source?: string;
           starts_at: string;
           status?: string;
@@ -1261,6 +1271,8 @@ export type Database = {
           name?: string | null;
           note?: string | null;
           phone?: string | null;
+          sms_consent?: boolean;
+          sms_consent_text?: string | null;
           source?: string;
           starts_at?: string;
           status?: string;
@@ -5075,6 +5087,25 @@ export type Database = {
               ends_at: string;
               starts_at: string;
             }[];
+          }
+        | {
+            Args: {
+              p_client_key: string;
+              p_email: string;
+              p_language: string;
+              p_name: string;
+              p_note: string;
+              p_phone: string;
+              p_slug: string;
+              p_sms_consent: boolean;
+              p_sms_consent_text: string;
+              p_starts_at: string;
+            };
+            Returns: {
+              booking_id: string;
+              ends_at: string;
+              starts_at: string;
+            }[];
           };
       booking_public_page: {
         Args: { p_slug: string };
@@ -5094,6 +5125,13 @@ export type Database = {
         Returns: {
           ends_at: string;
           starts_at: string;
+        }[];
+      };
+      booking_public_sms_optin: {
+        Args: { p_slug: string };
+        Returns: {
+          privacy_url: string;
+          sms_terms_url: string;
         }[];
       };
       booking_rotate_feed: { Args: { p_workspace_id: string }; Returns: string };

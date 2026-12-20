@@ -565,3 +565,27 @@ A contact a person created or named is never touched. The name is split on the f
 - The merge suite adds two checks: the placeholder is renamed, and a contact a person named keeps its name.
 - The e2e production-sequence test checks the contact's name.
 - Live update: `docs/db-updates/2026-12-receptionist-contact-name.sql` plus `-verify.sql`. It refuses to run before the ADR-048 update.
+
+## ADR-050 — Booking page: optional SMS opt-in, recorded as express consent
+
+**Context:** a lead who books a call is a warm lead Sam will want to text. The booking page collected a phone number but no consent, so the compliance gate (`contacts.sms_consent`) stayed at `none`, and the lead could only be texted after consent was collected some other way.
+
+**Decision:** the booking page shows an optional, unticked "Text messages (optional)" box under the phone field.
+
+- **Shown only when both policy links are set.** An owner or admin adds a privacy policy link and an SMS terms link in Calendar → Booking page settings. Both must be full `https://` links. With either missing, the box is hidden and the database refuses consent, so no lead agrees to terms that aren't published. The links come from settings because the policies live on Sam's website, a separate project.
+- **The sentence is built on the server**, in English or Spanish, naming the business. It covers the purpose, the varying frequency, message and data rates, STOP and HELP, and says consent isn't required to book. The browser sends only ticked or not.
+- **Consent needs a phone number.** Ticking the box without one shows "Add a phone number to get text messages".
+- **What is recorded** (new 10-argument `booking_public_book`):
+  - the booking stores `sms_consent` and the exact sentence the lead saw;
+  - the contact moves from `none` to `express`, with the time and source "Booking page (/b/{slug})";
+  - a note on the contact's timeline records the agreement.
+- **Stronger consent is never downgraded.** A contact already at `express` or `written` keeps it. A STOP in `outreach_suppressions` stays in force: ticking the box never lifts it.
+- **Only the public page can record consent.** A check constraint ties `bookings.sms_consent` to `source = 'booking_page'`, and staff can't update the consent columns.
+- **Sends nothing.** No text or email goes out on booking. Outbound texts still go through the Phase 4 gates (STOP, quiet hours, DNC).
+
+**Consequences:**
+
+- Migration `20261220010000_h4a_booking_sms_optin.sql`, additive only: two link columns on `booking_settings`, two consent columns on `bookings`, `booking_public_sms_optin(slug)` and the new overload. The 7- and 8-argument functions are unchanged.
+- SQL suite `supabase/tests/h4a_booking_sms_optin_rls.sql` (22 checks) with its wrapper; the e2e booking spec covers the hidden box, the settings, the phone error, the recorded consent, the calendar badge and 390px.
+- Live update: `docs/db-updates/2026-12-booking-sms-optin.sql` plus `-verify.sql`. It refuses to run before the ADR-049 update.
+- The box stays hidden in production until Sam's real privacy policy and SMS terms links are entered.

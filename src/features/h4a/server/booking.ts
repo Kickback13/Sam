@@ -19,7 +19,8 @@ import {
   parseHours,
   publicBookingSchema,
 } from "../booking/booking";
-import { BOOKING_TEXT, bookingError, type BookingLang } from "../booking/i18n";
+import { BOOKING_TEXT, bookingConsentText, bookingError, type BookingLang } from "../booking/i18n";
+import { getPublicBookingPage } from "./booking-queries";
 
 const ADMIN_ONLY = "Only an owner or admin can change the booking page.";
 
@@ -67,6 +68,8 @@ export async function saveBookingSettings(
       max_days_ahead: v.maxDaysAhead,
       time_zone: v.timeZone,
       hours: toJson(hours),
+      privacy_url: v.privacyUrl || null,
+      sms_terms_url: v.smsTermsUrl || null,
       updated_by: ctx.user.id,
     })
     .eq("workspace_id", v.workspaceId)
@@ -79,7 +82,11 @@ export async function saveBookingSettings(
     actorId: ctx.user.id,
     action: "booking.settings_saved",
     entityType: "booking",
-    diff: { enabled: v.enabled, meeting_minutes: v.meetingMinutes },
+    diff: {
+      enabled: v.enabled,
+      meeting_minutes: v.meetingMinutes,
+      sms_optin: Boolean(v.privacyUrl && v.smsTermsUrl),
+    },
   });
   revalidateWorkspace();
   return { ok: true, data: undefined };
@@ -219,6 +226,14 @@ export async function bookPublicSlot(
     };
   }
   const v = parsed.data;
+  // The consent sentence is built here, from the business name, never taken from the browser.
+  let consentText = "";
+  if (v.smsConsent) {
+    const page = await getPublicBookingPage(v.slug);
+    if (!page)
+      return { ok: false, error: bookingError("This booking page isn't open right now", lang) };
+    consentText = bookingConsentText(v.language, page.workspaceName);
+  }
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("booking_public_book", {
     p_slug: v.slug,
@@ -229,6 +244,8 @@ export async function bookPublicSlot(
     p_note: v.note,
     p_client_key: (await clientKey(v.slug)) as string,
     p_language: v.language,
+    p_sms_consent: v.smsConsent,
+    p_sms_consent_text: consentText,
   });
   if (error) {
     // Our own messages (validation, taken slot, limits) are safe to show.
