@@ -133,6 +133,9 @@ export type SettingsInitial = {
   enabled: boolean;
   ringSeconds: number;
   ringFirst: boolean;
+  aiBooking: boolean;
+  /** Booking page on, and the agent tools connected (RECEPTIONIST_TOOL_SECRET). */
+  bookingReady?: { pageOn: boolean; toolsConnected: boolean };
   timeZone: string;
   hours: Hours;
   greetingEn: string;
@@ -177,6 +180,7 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
               enabled: v.enabled,
               ring_seconds: v.ringSeconds,
               ring_first: v.ringFirst,
+              ai_booking: v.aiBooking,
               time_zone: v.timeZone,
               hours: v.hours,
               greeting_en: v.greetingEn,
@@ -222,6 +226,29 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
           Tick this when the business number rings people first (Ooma ring group, cell phone
           forwarding) and only forwards unanswered calls here. The app then won&apos;t ring anyone
           again.
+        </p>
+      </div>
+      <div>
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            className="size-4 accent-black"
+            checked={v.aiBooking}
+            disabled={readOnly}
+            onChange={(e) => setV((s) => ({ ...s, aiBooking: e.target.checked }))}
+            data-testid="receptionist-ai-booking"
+          />
+          The AI can book calls on our booking page
+        </label>
+        <p className="mt-1 pl-6 text-xs text-muted-foreground">
+          During a call the AI offers open times from Calendar → Booking page settings and books the
+          one the caller picks (contact, task and calendar entry, like a booking from the page).{" "}
+          {initial.bookingReady && !initial.bookingReady.pageOn
+            ? "The booking page is off, so the AI won't book until it's turned on. "
+            : ""}
+          {initial.bookingReady && !initial.bookingReady.toolsConnected
+            ? "Not connected: the AI agent's booking tools aren't set up yet."
+            : ""}
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">

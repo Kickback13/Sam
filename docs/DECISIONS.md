@@ -674,3 +674,27 @@ Each call is filed under the right business by the webhook link configured on th
 - "Send a test now" sends yesterday's summary, marked [TEST], to the saved recipients under the admin's own session. It doesn't count as the day's real summary.
 
 **Consequences:** one new table and three functions (migration 20261223010000). To switch it on: make a key for each business, put both keys in Vercel, add the recipients and tick "Send". Recipients are data, never code: no phone numbers are in the code or migrations. Each text costs about a cent.
+
+## ADR-057 — Receptionist: the AI books calls on the booking page
+
+**Context:** Sam wants callers to be able to book a call with the team while they're talking to the AI receptionist. The app already has its own booking page (`/b/<slug>`), with hours, notice, meeting length, conflicts, rate limits, contact matching and a task for the host. Google Calendar sync comes later.
+
+**Decision:**
+
+- Two ElevenLabs "webhook" tools call `POST /api/receptionist/tools/<token>/availability` and `/book`. Each request is checked twice:
+  - the business's receptionist token in the URL (only its SHA-256 is stored, the same as the call webhooks);
+  - the `RECEPTIONIST_TOOL_SECRET` header.
+    Unset secret ⇒ "not connected".
+- The database functions `receptionist_ai_slots` and `receptionist_ai_book` answer only when both are on:
+  - the new per-business switch `receptionist_settings.ai_booking` (off by default);
+  - that business's booking page.
+- Booking goes through `booking_public_book`, so every booking-page rule applies. The booking's note says the AI made it, a Spanish-speaking caller's new contact is marked Spanish, and there's an audit entry.
+- Answers are short instructions the agent can say. A refusal returns `ok: false` with what to say instead, never an internal error.
+- Only Housing4All has a booking page, so AZH's agent gets "take a message".
+
+**Consequences:**
+
+- One additive column and two functions (migration 20261224010000).
+- One new free env var.
+- The ElevenLabs agent setup is a manual step: `docs/RECEPTIONIST-AGENT-TOOLS.md`.
+- The mid-call transfer tool (next) uses the same endpoint and secret.

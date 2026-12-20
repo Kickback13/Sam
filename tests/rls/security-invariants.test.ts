@@ -42,6 +42,8 @@ const ANON_DEFINER_ALLOWED = [
   "outreach_unsubscribe", // unsubscribe link (random token)
   "outreach_unsubscribe_info",
   "receptionist_config", // Twilio/ElevenLabs webhooks (workspace token)
+  "receptionist_ai_book", // AI agent booking tool (workspace token, ADR-057)
+  "receptionist_ai_slots", // AI agent booking tool (workspace token, ADR-057)
   "receptionist_create_token", // owner/admin check inside
   "receptionist_digest_claim", // morning summary job (per-business key, ADR-056)
   "receptionist_digest_finish", // morning summary job (per-business key, ADR-056)

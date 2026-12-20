@@ -8,6 +8,7 @@ export type ReceptionistSettings = {
   enabled: boolean;
   ringSeconds: number;
   ringFirst: boolean;
+  aiBooking: boolean;
   timeZone: string;
   hours: Hours;
   greetingEn: string | null;
@@ -21,7 +22,7 @@ export async function getSettings(workspaceId: string): Promise<ReceptionistSett
   const { data, error } = await supabase
     .from("receptionist_settings")
     .select(
-      "enabled, ring_seconds, ring_first, time_zone, hours, greeting_en, greeting_es, ai_sip_uri",
+      "enabled, ring_seconds, ring_first, ai_booking, time_zone, hours, greeting_en, greeting_es, ai_sip_uri",
     )
     .eq("workspace_id", workspaceId)
     .maybeSingle();
@@ -30,6 +31,7 @@ export async function getSettings(workspaceId: string): Promise<ReceptionistSett
     enabled: data?.enabled ?? false,
     ringSeconds: data?.ring_seconds ?? 15,
     ringFirst: data?.ring_first ?? true,
+    aiBooking: data?.ai_booking ?? false,
     timeZone: data?.time_zone ?? "America/Los_Angeles",
     hours: parseHours(data?.hours),
     greetingEn: data?.greeting_en ?? null,
@@ -165,4 +167,18 @@ export async function getDigestSettings(workspaceId: string): Promise<DigestSett
     lastRunAt: data?.last_run_at ?? null,
     lastCallCount: data?.last_call_count ?? null,
   };
+}
+
+/** The business's public booking page is on (and it's a business that has one). */
+export async function bookingPageOn(workspaceId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const [{ data: s }, { data: w }] = await Promise.all([
+    supabase
+      .from("booking_settings")
+      .select("enabled")
+      .eq("workspace_id", workspaceId)
+      .maybeSingle(),
+    supabase.from("workspaces").select("business_type").eq("id", workspaceId).maybeSingle(),
+  ]);
+  return Boolean(s?.enabled) && w?.business_type === "real_estate";
 }
