@@ -232,6 +232,7 @@ async function SetupTab({ workspaceId, isAdmin }: { workspaceId: string; isAdmin
         initial={{
           enabled: settings.enabled,
           ringSeconds: settings.ringSeconds,
+          ringFirst: settings.ringFirst,
           timeZone: settings.timeZone,
           hours: settings.hours,
           greetingEn: settings.greetingEn ?? "",

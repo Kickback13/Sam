@@ -100,3 +100,30 @@ export function dialAnswered(status: string | undefined): boolean {
 export function callStatusOutcome(status: string | undefined): "missed" | null {
   return status && ["no-answer", "busy", "failed", "canceled"].includes(status) ? "missed" : null;
 }
+
+const digits = (n: string | null | undefined) =>
+  (n ?? "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+
+/**
+ * Should the app ring a person before the AI? (ADR-055)
+ * - Only with a route number, during business hours (or always when the AI is off).
+ * - Never when the line is set to "AI answers right away" (the phone company rang people
+ *   first), or when Twilio says the call was forwarded to us: ringing again would
+ *   double-ring staff and keep the caller waiting.
+ * - Never back to the number that forwarded the call, or to the caller: that loops.
+ */
+export function shouldRingFirst(o: {
+  forwardTo: string | null;
+  open: boolean;
+  aiEnabled: boolean;
+  ringFirst: boolean;
+  from?: string | null;
+  forwardedFrom?: string | null;
+}): boolean {
+  if (!o.forwardTo) return false;
+  const target = digits(o.forwardTo);
+  if (target && (target === digits(o.forwardedFrom) || target === digits(o.from))) return false;
+  if (!o.aiEnabled) return true; // no AI to answer: a person (then voicemail) is all there is
+  if (!o.ringFirst || o.forwardedFrom) return false;
+  return o.open;
+}

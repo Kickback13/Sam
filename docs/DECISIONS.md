@@ -642,6 +642,22 @@ A contact a person created or named is never touched. The name is split on the f
 
 **Consequences:** routing by language and the Calls list now treat these calls as Spanish, so Spanish speakers are easy to spot for callbacks. No database change. Calls already saved keep their language.
 
+## ADR-055 — Receptionist: forwarded lines go straight to the AI
+
+**Context:** Sam's real numbers will ring people first at the phone company (Ooma's ring group for AZH 619-202-0679; a T-Mobile "forward if no answer after ~10 seconds" for Housing4All 619-843-1663) and only then forward to the Twilio receptionist numbers. If the app also rang a person first, callers would hear a second round of ringing, and if a route's forward-to number were the office line itself, the call could loop back.
+
+**Decision:** a new per-business setting `receptionist_settings.ring_first` (default on, so nothing changes until someone flips it). The receptionist page shows it as "The phone company rings our staff first — the AI answers right away". The voice webhook decides with `shouldRingFirst()`:
+
+- no forward-to number → AI (as before);
+- the forward-to number is the caller's number or the number the call was forwarded from (Twilio `ForwardedFrom`) → AI, never dial it (loop guard);
+- AI receptionist turned off → ring people (as before);
+- the setting is off, or Twilio says the call was forwarded → AI right away;
+- otherwise → ring people while open, as before.
+
+Each call is filed under the right business by the webhook link configured on the Twilio number that was dialed (one link per workspace, ADR-052), so forwarding doesn't change which business a call belongs to.
+
+**Consequences:** one additive column (migration 20261222010000); `receptionist_config()` returns it. Today neither live line has a forward-to number, so calls already go straight to the AI; this setting keeps it that way once routes are added.
+
 ## ADR-056 — Receptionist morning summary
 
 **Context:** Sam decided on 11/17 that each business gets a morning summary of yesterday's calls that no person picked up, replacing GoHighLevel's missed-call text-back. The app has no server master key (ADR-007, ADR-022), so a scheduled job can't simply read every workspace.

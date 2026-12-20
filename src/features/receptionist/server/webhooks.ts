@@ -25,6 +25,7 @@ import {
   dialTwiml,
   hangupTwiml,
   sayAndHangupTwiml,
+  shouldRingFirst,
   sipTwiml,
   verifyTwilio,
   voicemailTwiml,
@@ -54,6 +55,7 @@ type Config = {
   greeting_en: string | null;
   greeting_es: string | null;
   ai_sip_uri?: string | null;
+  ring_first?: boolean;
   routes: Route[];
 };
 
@@ -153,11 +155,21 @@ export async function handleTwilio(
     case "voice": {
       await recordCall(token, { ...callBase, outcome: "in_progress", route_id: first?.id });
       const open = isOpen(parseHours(settings.hours), settings.time_zone, new Date());
-      // Ring the default route first during business hours (or always, when the AI is off).
-      if (first?.forward_to && (open || !settings.enabled))
+      // Ring the default route first during business hours (or always, when the AI is off),
+      // unless the phone company already rang people and forwarded the call (ADR-055).
+      if (
+        shouldRingFirst({
+          forwardTo: first?.forward_to ?? null,
+          open,
+          aiEnabled: settings.enabled,
+          ringFirst: settings.ring_first !== false,
+          from: params.From,
+          forwardedFrom: params.ForwardedFrom,
+        })
+      )
         return xml(
           dialTwiml(
-            first.forward_to,
+            first!.forward_to!,
             settings.ring_seconds,
             `${base}/after-dial`,
             forwardCallerId(params.To, cfg.twilio.callerId),

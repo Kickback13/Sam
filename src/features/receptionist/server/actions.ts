@@ -27,6 +27,7 @@ const hoursSchema = z
 
 const settingsSchema = z.object({
   enabled: z.boolean(),
+  ring_first: z.boolean().default(true),
   ring_seconds: z.coerce.number().int().min(5).max(60),
   time_zone: z.enum([
     "America/Los_Angeles",
@@ -92,6 +93,7 @@ export async function saveReceptionistSettings(input: {
     diff: {
       enabled: parsed.data.enabled,
       ring_seconds: parsed.data.ring_seconds,
+      ring_first: parsed.data.ring_first,
       own_ai_agent: parsed.data.ai_sip_uri !== null,
     },
   });
