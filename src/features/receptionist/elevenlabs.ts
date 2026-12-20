@@ -36,6 +36,16 @@ export function verifyElevenLabs(
   return want.length === got.length && timingSafeEqual(want, got);
 }
 
+/** True when the signature matches any of the webhook secrets (one per webhook). */
+export function verifyElevenLabsAny(
+  secrets: string[],
+  header: string | null,
+  body: string,
+  now: Date = new Date(),
+): boolean {
+  return secrets.some((secret) => verifyElevenLabs(secret, header, body, now));
+}
+
 export type TranscriptTurn = { role: "agent" | "caller"; text: string; at_secs: number | null };
 
 export type ParsedPostCall = {

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { receptionistConfig } from "./config";
+import { aiSipFor, forwardCallerId, receptionistConfig, validSipUri } from "./config";
 import {
   elevenLabsSignature,
   extractCallerName,
   parsePostCall,
   verifyElevenLabs,
+  verifyElevenLabsAny,
 } from "./elevenlabs";
 import { chooseRoute, detectLanguage, isOpen, parseHours, type Route } from "./routing";
 import {
@@ -303,5 +304,34 @@ describe("receptionistConfig", () => {
     expect(on.twilio.connected && on.elevenlabs.connected).toBe(true);
     expect(on.aiSipUri).toBe("sip:agent@sip.example.com");
     expect(receptionistConfig({ RECEPTIONIST_AI_SIP_URI: "https://evil" }).aiSipUri).toBeNull();
+  });
+});
+
+describe("one AI agent per business (ADR-052)", () => {
+  it("accepts several ElevenLabs webhook secrets, comma-separated", () => {
+    const cfg = receptionistConfig({ ELEVENLABS_WEBHOOK_SECRET: " one , two ,," });
+    expect(cfg.elevenlabs.webhookSecrets).toEqual(["one", "two"]);
+    const body = '{"type":"post_call_transcription"}';
+    const t = String(Math.floor(Date.now() / 1000));
+    const header = (secret: string) => `t=${t},v0=${elevenLabsSignature(secret, t, body)}`;
+    expect(verifyElevenLabsAny(cfg.elevenlabs.webhookSecrets, header("two"), body)).toBe(true);
+    expect(verifyElevenLabsAny(cfg.elevenlabs.webhookSecrets, header("three"), body)).toBe(false);
+    expect(verifyElevenLabsAny([], header("one"), body)).toBe(false);
+  });
+
+  it("uses the business's own agent first, else the shared one, and only SIP addresses", () => {
+    const shared = receptionistConfig({ RECEPTIONIST_AI_SIP_URI: "sip:shared@sip.example.com" });
+    expect(aiSipFor("sip:azh@sip.example.com", shared)).toBe("sip:azh@sip.example.com");
+    expect(aiSipFor(null, shared)).toBe("sip:shared@sip.example.com");
+    expect(aiSipFor("https://evil.example", shared)).toBe("sip:shared@sip.example.com");
+    expect(aiSipFor("  ", receptionistConfig({}))).toBeNull();
+    expect(validSipUri("sips:agent@sip.example.com")).toBe("sips:agent@sip.example.com");
+    expect(validSipUri('sip:a"b@x')).toBeNull();
+  });
+
+  it("shows the number that was called when forwarding, so AZH calls show AZH's number", () => {
+    expect(forwardCallerId("+19153360730", "+19412190121")).toBe("+19153360730");
+    expect(forwardCallerId(undefined, "+19412190121")).toBe("+19412190121");
+    expect(forwardCallerId("anonymous", null)).toBeNull();
   });
 });

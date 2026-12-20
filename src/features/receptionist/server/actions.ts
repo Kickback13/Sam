@@ -9,6 +9,7 @@ import { actionContext, NOT_SIGNED_IN, revalidateWorkspace } from "@/server/acti
 import { writeAudit } from "@/server/audit";
 import { friendlyDbError } from "@/server/errors";
 
+import { validSipUri } from "../config";
 import { DAYS } from "../routing";
 
 const ADMIN_ONLY = "Only an owner or admin can change the receptionist.";
@@ -49,6 +50,16 @@ const settingsSchema = z.object({
     .max(1000)
     .nullish()
     .transform((v) => v || null),
+  ai_sip_uri: z
+    .string()
+    .trim()
+    .max(300)
+    .nullish()
+    .transform((v) => v || null)
+    .refine(
+      (v) => v === null || validSipUri(v) !== null,
+      "Paste the SIP address from ElevenLabs (starts with sip:)",
+    ),
 });
 
 export async function saveReceptionistSettings(input: {
@@ -78,7 +89,11 @@ export async function saveReceptionistSettings(input: {
     actorId: ctx.user.id,
     action: "receptionist.settings_updated",
     entityType: "receptionist",
-    diff: { enabled: parsed.data.enabled, ring_seconds: parsed.data.ring_seconds },
+    diff: {
+      enabled: parsed.data.enabled,
+      ring_seconds: parsed.data.ring_seconds,
+      own_ai_agent: parsed.data.ai_sip_uri !== null,
+    },
   });
   revalidateWorkspace();
   return { ok: true, data: undefined };

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { Badge } from "@/components/ui/badge";
-import { getRealEstateContext } from "@/features/h4a/server/context";
 import { NewRoute } from "@/features/receptionist/components/new-route";
 import {
   ConnectionLinks,
@@ -13,7 +12,7 @@ import {
   RoutingTester,
   SettingsForm,
 } from "@/features/receptionist/components/setup-forms";
-import { receptionistConfig } from "@/features/receptionist/config";
+import { aiSipFor, receptionistConfig } from "@/features/receptionist/config";
 import {
   getSettings,
   hasActiveToken,
@@ -24,6 +23,7 @@ import {
 import { formatDateTime } from "@/lib/format";
 import { formatPhone } from "@/lib/normalize";
 import { cn } from "@/lib/utils";
+import { getWorkspaceContext } from "@/server/workspace";
 
 export const metadata: Metadata = { title: "Receptionist" };
 
@@ -48,8 +48,9 @@ export default async function ReceptionistPage({
   const { slug } = await params;
   const { tab: rawTab } = await searchParams;
   const tab = rawTab === "setup" ? "setup" : "calls";
-  const { workspace, isAdmin } = await getRealEstateContext(slug);
+  const { workspace, isAdmin } = await getWorkspaceContext(slug);
   const cfg = receptionistConfig();
+  const settings = await getSettings(workspace.id);
 
   return (
     <>
@@ -90,8 +91,10 @@ export default async function ReceptionistPage({
           ],
           [
             "AI answers calls",
-            Boolean(cfg.aiSipUri),
-            "Without it, unanswered calls go to voicemail.",
+            Boolean(aiSipFor(settings.aiSipUri, cfg)),
+            settings.aiSipUri
+              ? "This business's own AI agent (Setup → AI agent)."
+              : "Without it, unanswered calls go to voicemail.",
           ],
         ].map(([label, on, help]) => (
           <div key={label as string} className="rounded-xl border bg-card p-3 text-sm">
@@ -228,6 +231,7 @@ async function SetupTab({ workspaceId, isAdmin }: { workspaceId: string; isAdmin
           hours: settings.hours,
           greetingEn: settings.greetingEn ?? "",
           greetingEs: settings.greetingEs ?? "",
+          aiSipUri: settings.aiSipUri ?? "",
         }}
       />
       <section className="space-y-3" aria-labelledby="routes-h" data-testid="routes">

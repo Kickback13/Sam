@@ -208,6 +208,13 @@ const CONSTRUCTION_NAV: NavItem[] = [
     icon: "messages",
     group: "Engage",
   },
+  {
+    key: "receptionist",
+    label: "Receptionist",
+    path: "receptionist",
+    icon: "receptionist",
+    group: "Engage",
+  },
   { key: "reports", label: "Reports", path: "reports", icon: "reports", group: "Admin" },
   { key: "training", label: "Training", path: "training", icon: "training", group: "Admin" },
   { key: "settings", label: "Settings", path: "settings", icon: "settings", group: "Admin" },

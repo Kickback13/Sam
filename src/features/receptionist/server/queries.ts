@@ -11,13 +11,15 @@ export type ReceptionistSettings = {
   hours: Hours;
   greetingEn: string | null;
   greetingEs: string | null;
+  /** This workspace's own AI agent address (null = the app-wide one). */
+  aiSipUri: string | null;
 };
 
 export async function getSettings(workspaceId: string): Promise<ReceptionistSettings> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("receptionist_settings")
-    .select("enabled, ring_seconds, time_zone, hours, greeting_en, greeting_es")
+    .select("enabled, ring_seconds, time_zone, hours, greeting_en, greeting_es, ai_sip_uri")
     .eq("workspace_id", workspaceId)
     .maybeSingle();
   if (error) throw error;
@@ -28,6 +30,7 @@ export async function getSettings(workspaceId: string): Promise<ReceptionistSett
     hours: parseHours(data?.hours),
     greetingEn: data?.greeting_en ?? null,
     greetingEs: data?.greeting_es ?? null,
+    aiSipUri: data?.ai_sip_uri ?? null,
   };
 }
 

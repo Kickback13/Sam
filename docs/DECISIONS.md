@@ -605,3 +605,23 @@ A contact a person created or named is never touched. The name is split on the f
 - Owners, admins and agents (anyone who can add listings) see the card; viewers don't.
 
 **Consequences:** no migration. Unit tests cover `parsePartial` (both no-address layouts, the Gmail forward, and the emails it must refuse). An e2e test covers the card: the required address, the sources on each field, the email's new state, and 390px. The production email from Nov 13 can be added from its page once this is live.
+
+## ADR-052 — Receptionist: one line and one AI agent per business
+
+**Context:** the AI receptionist (Phase 7A) served Housing4All only. Its page sat behind the real-estate check, and the AI agent's SIP address was one app-wide setting (`RECEPTIONIST_AI_SIP_URI`). AZH Builders wants its own line. Calls are already filed per workspace by the token in each webhook URL, and the tables carry `workspace_id` with RLS. Two things were shared: the agent address, and the ElevenLabs webhook secret. ElevenLabs lets each agent override the post-call webhook (Settings → Security), and each webhook has its own signing secret.
+
+**Decision:**
+
+- **Receptionist in both menus.** The page works for any business type, and AZH's menu has it.
+- **Each business can have its own agent.** A new optional column, `receptionist_settings.ai_sip_uri`, is set by owners and admins in Setup. Only `sip:` and `sips:` addresses are allowed. Unanswered calls go to the workspace's own agent, else to the app-wide one, else to voicemail. Housing4All keeps working unchanged with the env value.
+- **Several ElevenLabs webhook secrets.** `ELEVENLABS_WEBHOOK_SECRET` takes a comma-separated list, and a post-call request is accepted if it matches any of them. AZH's agent posts to AZH's own token URL with its own secret, so its calls are filed in AZH.
+- **Forwarded calls show the number that was called.** Forwarding now uses the business number the caller dialled as the caller ID, falling back to `TWILIO_CALLER_ID`. AZH staff then see AZH's number, not Housing4All's.
+- **Costs:** none new. It uses AZH's existing +1 915-336-0730 and the ElevenLabs Free plan's 15 shared minutes a month. A paid ElevenLabs plan is only needed if the calls outgrow that.
+
+**Consequences:**
+
+- Migration `20261221010000_azh_receptionist_ai_agent.sql`, additive: one nullable column with a check, and `receptionist_config` returns it.
+- SQL suite `supabase/tests/azh_receptionist_agent_rls.sql` (11 checks) with its wrapper.
+- An e2e test: AZH's menu, its own agent, a call routed to it, a post-call signed with AZH's own secret, and the call filed in AZH and not Housing4All.
+- Setup steps are in `docs/ACCOUNTS.md`.
+- Live update: `docs/db-updates/2026-12-azh-receptionist-agent.sql` plus `-verify.sql`.
