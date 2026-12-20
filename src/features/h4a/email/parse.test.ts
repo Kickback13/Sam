@@ -14,7 +14,7 @@ import {
   CREXI_NO_ADDRESS,
   CREXI_STREET_AND_CITY,
 } from "./fixtures/crexi-emails";
-import { buildContext, parseEmail, PARSERS } from "./parse";
+import { buildContext, parseEmail, parsePartial, PARSERS } from "./parse";
 import { parseGeneric } from "./parsers/generic";
 
 describe("parser registry", () => {
@@ -125,7 +125,7 @@ describe("Crexi listing email (real layout, verified)", () => {
     expect(r.listings).toEqual([]);
     expect(r.kind).toBe("none");
     expect(r.notes.join(" ")).toMatch(note);
-    expect(r.notes.join(" ")).toMatch(/add it by hand/);
+    expect(r.notes.join(" ")).toMatch(/type the street address/);
     // Never handed to the generic reader, which would guess at numbers like "27,026".
     expect(r.notes.join(" ")).not.toMatch(/generic reader/);
   });
@@ -281,5 +281,46 @@ describe("emails without listings", () => {
     });
     expect(r.listings).toHaveLength(1);
     expect(r.listings[0].fields.year_built).toBeNull();
+  });
+});
+
+describe("parsePartial (Add this listing)", () => {
+  it("offers the facts of a Crexi email that left the address out, never an address", () => {
+    const p = parsePartial(CREXI_NAME_ONLY);
+    expect(p).not.toBeNull();
+    expect(p!.sourceLabel).toBe("Crexi alert");
+    expect(p!.name).toBe("Example Terrace");
+    expect(p!.fields).not.toHaveProperty("address");
+    expect(p!.fields).toMatchObject({
+      price: 13_250_000,
+      units: 41,
+      year_built: 1978,
+      apn: "999-310-35",
+      broker_name: "Avery Example",
+      listing_url: null,
+    });
+  });
+
+  it("does the same for the title-only layout and the Gmail forward", () => {
+    expect(parsePartial(CREXI_NO_ADDRESS)?.fields).toMatchObject({ units: 81, price: 15_000_000 });
+    const forward = parsePartial({
+      ...CREXI_GMAIL_FORWARD,
+      text: CREXI_GMAIL_FORWARD.text!.replace("700 North Sample Avenue\n", "Example Gardens\n"),
+      subject: "Fwd: You've shared Multifamily | 22 Units | $250,000/unit",
+    });
+    expect(forward?.name).toBe("Example Gardens");
+    expect(forward?.fields).toMatchObject({ units: 22, apn: "999-120-44-00" });
+  });
+
+  it("offers nothing when the email already has a listing, or isn't a known format", () => {
+    expect(parsePartial(CREXI_FULL_ADDRESS)).toBeNull();
+    expect(parsePartial(CREXI_STREET_AND_CITY)).toBeNull();
+    expect(parsePartial(BROKER_FORWARD)).toBeNull();
+    expect(parsePartial(NEWSLETTER)).toBeNull();
+    expect(parsePartial(GMAIL_CONFIRMATION)).toBeNull();
+  });
+
+  it("points the empty-email note at the new button", () => {
+    expect(parseEmail(CREXI_NAME_ONLY).notes[0]).toMatch(/Use “Add this listing” on this page/);
   });
 });

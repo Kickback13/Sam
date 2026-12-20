@@ -13,8 +13,9 @@
  *   Crexi's own footer (support@crexi.com, its Los Angeles office, unsubscribe)
  *
  * Crexi sometimes leaves the street address out of the email entirely. Then we
- * create no listing (and never invent one from other numbers); a note asks a
- * person to add it by hand.
+ * create no listing (and never invent one from other numbers). partial() hands
+ * the other facts to "Add this listing" on the email page, where a person types
+ * the address.
  */
 import {
   addressFromLine,
@@ -24,7 +25,7 @@ import {
   parsePercent,
   findPropertyType,
 } from "../extract";
-import type { EmailContext, EmailParser } from "../types";
+import type { EmailContext, EmailParser, ParsedCandidate } from "../types";
 
 const SAN_DIEGO_COUNTY_CITIES = [
   "San Diego",
@@ -202,6 +203,42 @@ function title(s: Sections, subject: string): string {
   return s.header[0] ?? sharedSubject(subject) ?? "this property";
 }
 
+/** The listing's facts from the email; the address only when the email has one. */
+function candidate(s: Sections, ctx: EmailContext, street: FoundAddress | null): ParsedCandidate {
+  const d = s.details;
+  const units = parseInteger(d.get("units") ?? null);
+  const typeText = [d.get("property type"), d.get("sub type")]
+    .filter(Boolean)
+    .map((v) => `Property Type: ${v}`)
+    .join("\n");
+  const [broker, ...otherBrokers] = s.contacts;
+  const notes = [
+    "The Crexi link in the email is a tracking link, so it isn't saved. Open the original email to reach the listing.",
+  ];
+  if (otherBrokers.length) notes.push(`Other listing contacts: ${otherBrokers.join(", ")}`);
+
+  return {
+    fields: {
+      address: street?.address ?? null,
+      city: street?.city ?? findCity(s.header, ctx.subject),
+      state: "CA",
+      zip: street?.zip ?? null,
+      price: parseMoney(d.get("asking price") ?? null),
+      units,
+      property_type: findPropertyType(typeText, units),
+      cap_rate: parsePercent(d.get("cap rate") ?? null),
+      year_built: parseInteger(d.get("year built") ?? null),
+      building_sqft: parseInteger(d.get("square footage") ?? d.get("net rentable (sqft)") ?? null),
+      lot_sqft: lotSqft(d),
+      apn: d.get("apn") ?? null,
+      broker_name: broker ?? null,
+      listing_url: null,
+    },
+    statedPricePerUnit: parseMoney(d.get("price/unit") ?? null),
+    notes,
+  };
+}
+
 export const crexiParser: EmailParser = {
   key: "crexi-new-listing",
   label: "Crexi listing email",
@@ -220,42 +257,15 @@ export const crexiParser: EmailParser = {
     if (!s) return [];
     const street = findStreet(s.header, ctx.subject);
     if (!street) return [];
-    const d = s.details;
-    const units = parseInteger(d.get("units") ?? null);
-    const typeText = [d.get("property type"), d.get("sub type")]
-      .filter(Boolean)
-      .map((v) => `Property Type: ${v}`)
-      .join("\n");
-    const [broker, ...otherBrokers] = s.contacts;
-    const notes = [
-      "The Crexi link in the email is a tracking link, so it isn't saved. Open the original email to reach the listing.",
-    ];
-    if (otherBrokers.length) notes.push(`Other listing contacts: ${otherBrokers.join(", ")}`);
+    return [candidate(s, ctx, street)];
+  },
 
-    return [
-      {
-        fields: {
-          address: street.address,
-          city: street.city ?? findCity(s.header, ctx.subject),
-          state: "CA",
-          zip: street.zip,
-          price: parseMoney(d.get("asking price") ?? null),
-          units,
-          property_type: findPropertyType(typeText, units),
-          cap_rate: parsePercent(d.get("cap rate") ?? null),
-          year_built: parseInteger(d.get("year built") ?? null),
-          building_sqft: parseInteger(
-            d.get("square footage") ?? d.get("net rentable (sqft)") ?? null,
-          ),
-          lot_sqft: lotSqft(d),
-          apn: d.get("apn") ?? null,
-          broker_name: broker ?? null,
-          listing_url: null,
-        },
-        statedPricePerUnit: parseMoney(d.get("price/unit") ?? null),
-        notes,
-      },
-    ];
+  partial(ctx) {
+    const s = sections(ctx);
+    if (!s || findStreet(s.header, ctx.subject)) return null;
+    const c = candidate(s, ctx, null);
+    const facts = Object.entries(c.fields).filter(([k, v]) => k !== "state" && v != null);
+    return facts.length ? { ...c, name: title(s, ctx.subject) } : null;
   },
 
   explainEmpty(ctx) {
@@ -269,6 +279,6 @@ export const crexiParser: EmailParser = {
     ].filter(Boolean);
     return `Crexi left the street address out of this email ("${title(s, ctx.subject)}"${
       facts.length ? `: ${facts.join(", ")}` : ""
-    }). No listing was created. Open the listing on Crexi and add it by hand in Deal Finder.`;
+    }). No listing was created. Use “Add this listing” on this page and type the street address.`;
   },
 };
