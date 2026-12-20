@@ -128,3 +128,41 @@ export async function listCalls(workspaceId: string): Promise<CallRow[]> {
     taskId: c.task_id,
   }));
 }
+
+export type DigestSettings = {
+  enabled: boolean;
+  sendWhenEmpty: boolean;
+  smsRecipients: string[];
+  emailRecipients: string[];
+  hasKey: boolean;
+  lastDay: string | null;
+  lastStatus: "sending" | "sent" | "skipped" | "failed" | null;
+  lastError: string | null;
+  lastRunAt: string | null;
+  lastCallCount: number | null;
+};
+
+/** Morning summary settings (ADR-056). The key itself is never readable. */
+export async function getDigestSettings(workspaceId: string): Promise<DigestSettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("receptionist_digest_settings")
+    .select(
+      "enabled, send_when_empty, sms_recipients, email_recipients, key_created_at, last_day, last_status, last_error, last_run_at, last_call_count",
+    )
+    .eq("workspace_id", workspaceId)
+    .maybeSingle();
+  if (error) throw error;
+  return {
+    enabled: data?.enabled ?? false,
+    sendWhenEmpty: data?.send_when_empty ?? false,
+    smsRecipients: data?.sms_recipients ?? [],
+    emailRecipients: data?.email_recipients ?? [],
+    hasKey: Boolean(data?.key_created_at),
+    lastDay: data?.last_day ?? null,
+    lastStatus: (data?.last_status as DigestSettings["lastStatus"]) ?? null,
+    lastError: data?.last_error ?? null,
+    lastRunAt: data?.last_run_at ?? null,
+    lastCallCount: data?.last_call_count ?? null,
+  };
+}

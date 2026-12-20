@@ -657,3 +657,20 @@ A contact a person created or named is never touched. The name is split on the f
 Each call is filed under the right business by the webhook link configured on the Twilio number that was dialed (one link per workspace, ADR-052), so forwarding doesn't change which business a call belongs to.
 
 **Consequences:** one additive column (migration 20261222010000); `receptionist_config()` returns it. Today neither live line has a forward-to number, so calls already go straight to the AI; this setting keeps it that way once routes are added.
+
+## ADR-056 — Receptionist morning summary
+
+**Context:** Sam decided on 11/17 that each business gets a morning summary of yesterday's calls that no person picked up, replacing GoHighLevel's missed-call text-back. The app has no server master key (ADR-007, ADR-022), so a scheduled job can't simply read every workspace.
+
+**Decision:**
+
+- A new table `receptionist_digest_settings` per business: on/off (off by default), up to 5 phone numbers and 5 email addresses, and what to do on a day with no missed calls (skip, or send "no missed calls"). Owners and admins change it; members can read it.
+- An Inngest job runs at 7:30 AM Pacific. It reads `RECEPTIONIST_DIGEST_KEYS`, one key per business. An admin makes each key on Receptionist → Setup → Morning summary; only its SHA-256 is stored. With a key, the job can do two things for that business only:
+  - claim one day's summary with `receptionist_digest_claim`, which hands out each day once and allows a retry after a failure or a stuck run;
+  - record the result with `receptionist_digest_finish`.
+- The summary lists calls the AI answered, voicemails and missed calls between midnight and midnight in the business's time zone. Each call shows the time, caller name and number, the AI summary, a "possibly urgent" keyword flag (English and Spanish), and whether a callback task was made.
+- Texts go out through the business's texting settings (its messaging service or number). Email is a second channel that turns on only when `RESEND_API_KEY` and `RECEPTIONIST_DIGEST_EMAIL_FROM` are set.
+- Nothing is ever sent from a Vercel preview, because previews share the production database.
+- "Send a test now" sends yesterday's summary, marked [TEST], to the saved recipients under the admin's own session. It doesn't count as the day's real summary.
+
+**Consequences:** one new table and three functions (migration 20261223010000). To switch it on: make a key for each business, put both keys in Vercel, add the recipients and tick "Send". Recipients are data, never code: no phone numbers are in the code or migrations. Each text costs about a cent.
