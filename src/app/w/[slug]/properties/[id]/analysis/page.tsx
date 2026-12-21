@@ -74,7 +74,18 @@ export default async function AnalysisPage({
               propertyId={p.id}
               scenarioId={initialScenarioId}
             />
-            <PropertyDataPanel propertyId={p.id} state={dataState} pulls={pulls} />
+            <PropertyDataPanel
+              propertyId={p.id}
+              state={dataState}
+              pulls={pulls}
+              owner={
+                p.owner
+                  ? { kind: "contact", id: p.owner.id, name: p.owner.full_name ?? "Owner" }
+                  : p.owner_company
+                    ? { kind: "company", id: p.owner_company.id, name: p.owner_company.name }
+                    : null
+              }
+            />
             <HudRentCard zip={p.zip} county={p.county} />
           </div>
         </div>

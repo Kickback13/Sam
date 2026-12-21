@@ -23,6 +23,10 @@ test.beforeAll(async () => {
     `delete from public.properties where workspace_id = ${WS} and address = '100 Rentcast Way'`,
     [E2E_REALTY],
   );
+  await sql(
+    `delete from public.companies where workspace_id = ${WS} and name = 'Example Family Trust'`,
+    [E2E_REALTY],
+  );
   // year_built is already known (entered by hand): RentCast must not overwrite it.
   [{ id: propertyId }] = await sql<{ id: string }>(
     `insert into public.properties (workspace_id, address, city, zip, units, year_built)
@@ -139,4 +143,43 @@ test("Phase 3B: connect RentCast (Vault), fetch record + value with sources, mon
     [E2E_REALTY],
   );
   expect(Number(keys)).toBe(0);
+});
+
+test("ADR-073: add the owner of record to Companies from the saved record, no new request", async ({
+  page,
+}) => {
+  await signIn(page);
+  const before = mock.requests.length;
+  await goto(page, `/w/${E2E_REALTY}/properties/${propertyId}/analysis`);
+  const owner = page.getByTestId("record-owner");
+  await owner.getByTestId("link-record-owner").click();
+  await expectToast(page, "Example Family Trust added to Companies as the owner");
+  await expect(owner.getByRole("link", { name: "Example Family Trust" })).toBeVisible();
+  await expect(owner.getByTestId("link-record-owner")).toHaveCount(0);
+  expect(mock.requests.length).toBe(before);
+
+  const [row] = await sql<{
+    name: string;
+    address: string;
+    city: string;
+    zip: string;
+    notes: string;
+    label: string;
+  }>(
+    `select c.name, c.address, c.city, c.zip, c.notes, p.field_sources -> 'owner_company_id' ->> 'label' as label
+     from public.properties p join public.companies c on c.id = p.owner_company_id where p.id = $1`,
+    [propertyId],
+  );
+  expect(row).toMatchObject({
+    name: "Example Family Trust",
+    address: "PO Box 100",
+    city: "La Jolla",
+    zip: "92037",
+    label: "RentCast property record",
+  });
+  expect(row.notes).toContain("Owner of record per the RentCast property record");
+
+  // The link goes to the company page.
+  await owner.getByRole("link", { name: "Example Family Trust" }).click();
+  await page.waitForURL(/\/companies\/[0-9a-f-]+$/);
 });
