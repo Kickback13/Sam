@@ -50,6 +50,7 @@ export const VERIFICATION_SOURCES = [
   "SanGIS parcel map",
   "Title company report",
   "Broker-provided documents",
+  "RentCast property record (from county assessor data)",
 ] as const;
 
 export function labelOf<T extends readonly { value: string; label: string }[]>(

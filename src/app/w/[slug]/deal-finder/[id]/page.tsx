@@ -13,7 +13,9 @@ import { ListingHistory } from "@/features/h4a/components/listing-history";
 import { ScoreBreakdown } from "@/features/h4a/components/score-breakdown";
 import { VerifyButtons } from "@/features/h4a/components/verify-panel";
 import { labelOf, LISTING_ORIGINS } from "@/features/h4a/constants";
-import { countyRecordsAdapter } from "@/features/h4a/county/adapter";
+import { ListingRecordPanel } from "@/features/h4a/components/listing-record-panel";
+import { getListingRecordCheck } from "@/features/h4a/server/listing-record-queries";
+import { getDataApiState } from "@/features/h4a/server/property-data-queries";
 import { formatApn } from "@/features/h4a/listing/normalize";
 import { isBuyBoxEmpty } from "@/features/h4a/scoring/score";
 import { getRealEstateContext } from "@/features/h4a/server/context";
@@ -69,10 +71,12 @@ export default async function ListingPage({ params }: PageProps<"/w/[slug]/deal-
   await ensureFreshScores(workspace.id, canWrite);
   const listing = await getListing(workspace.id, id);
   if (!listing) notFound();
-  const [events, alert, buyBox] = await Promise.all([
+  const [events, alert, buyBox, dataApi, recordCheck] = await Promise.all([
     getListingEvents(workspace.id, id),
     getListingAlert(workspace.id, id),
     loadBuyBox(await createClient(), workspace.id),
+    getDataApiState(workspace.id),
+    getListingRecordCheck(workspace.id, id),
   ]);
   const emails = await getListingEmails(
     workspace.id,
@@ -81,7 +85,6 @@ export default async function ListingPage({ params }: PageProps<"/w/[slug]/deal-
   const sources = parseFieldSources(listing.field_sources);
   const ppu = listing.price_per_unit === null ? null : Number(listing.price_per_unit);
   const base = `/w/${slug}`;
-  const county = countyRecordsAdapter();
   const latestEmail = emails[0] ?? null;
   const reviewing = listing.status === "needs_review";
 
@@ -282,19 +285,19 @@ export default async function ListingPage({ params }: PageProps<"/w/[slug]/deal-
                 <p className="text-muted-foreground">Not checked against public records yet.</p>
               )}
               <VerifyButtons listingId={listing.id} status={listing.verification_status} />
-              <div
-                className="rounded-md border border-dashed px-3 py-2 text-xs"
-                data-testid="county-status"
-              >
-                <p className="font-semibold">
-                  County lookup: {county.connected ? "Connected" : "Not connected"}
-                </p>
-                <p className="text-muted-foreground">
-                  {county.connected
-                    ? county.name
-                    : "Automatic San Diego County record checks arrive in Phase 2B. Verify by hand for now."}
-                </p>
-              </div>
+              <ListingRecordPanel
+                listingId={listing.id}
+                listing={{
+                  apn: listing.apn,
+                  units: listing.units,
+                  year_built: listing.year_built,
+                }}
+                connected={dataApi.connected}
+                used={dataApi.used}
+                limit={dataApi.monthlyLimit}
+                check={recordCheck}
+                settingsHref={`${base}/settings/integrations`}
+              />
             </CardContent>
           </Card>
 

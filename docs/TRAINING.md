@@ -44,7 +44,7 @@ Each listing:
 
 - is scored against your **buy box** (Settings → Buy box: units, ZIPs, price, price per unit, year built);
 - shows every field with its source;
-- has **Verify**, which checks it against San Diego County records;
+- has **Verify**: check it against public records and mark it **verified** or **mismatch**, with a note and where you checked. Once RentCast is connected (it has a free plan), **Check the property record (1 request)** compares the listing's APN, units and year built with the record built from county assessor data, and shows the owner of record and last sale. It doesn't change the listing; you still mark it yourself;
 - can be **promoted** to a deal in the Pipeline when it's worth pursuing.
 
 Duplicates are merged automatically.
