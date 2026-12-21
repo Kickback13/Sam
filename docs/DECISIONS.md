@@ -754,3 +754,17 @@ Each call is filed under the right business by the webhook link configured on th
 - Built in pure functions (`src/features/outreach/letters.ts`): every value is HTML-escaped, so a contact's name or address can't inject markup.
 
 **Consequences:** free, works for both businesses now, and needs no account. Saved letter templates come with the templates library. A mail vendor (Lob, PostGrid, etc.) could later take the same rendered letters, once Sam picks one and approves the cost.
+
+## ADR-061 — LinkedIn drafts: write and copy in the app, send on LinkedIn
+
+**Context:** Sam reaches owners, brokers and GCs on LinkedIn. LinkedIn's API doesn't allow sending messages for this use, and automating or scraping LinkedIn is against its terms (and our no-scraping rule).
+
+**Decision:**
+
+- A **LinkedIn** card on each contact: a starter **connection note** or **message** for the business (Housing4All or AZH), filled in for this person with the same merge fields as sequences, editable.
+- A live character count against LinkedIn's limits (300 for a connection note, 8,000 for a message). Over the limit, Copy and Log are disabled.
+- **Copy** puts it on the clipboard. **Find on LinkedIn** opens LinkedIn's own people search for the name and company in a new tab. The app never signs in to, reads or sends anything on LinkedIn.
+- **I sent it: log it** adds "LinkedIn message sent: …" to the contact's timeline (a note with `metadata.channel = linkedin`) and the audit log.
+- Hidden for do-not-contact contacts (the server refuses too) and for viewers. No database change.
+
+**Consequences:** free and allowed by LinkedIn. Saved custom drafts come with the templates library.
