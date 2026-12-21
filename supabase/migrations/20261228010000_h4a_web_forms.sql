@@ -121,10 +121,15 @@ create policy "writers update" on public.web_form_submissions for update to auth
   with check (workspace_id in (select app_private.writer_workspace_ids()));
 
 -- ---------------------------------------------------------------------------
--- Public: what the page needs to render (only while the form is on).
+-- Public: what the page needs to render (only while the form is on). The texting
+-- opt-in reuses the privacy and SMS-terms links saved in the booking settings; the
+-- page shows the opt-in only when both are set.
 -- ---------------------------------------------------------------------------
 create or replace function public.web_form_public(p_slug text)
-returns table (workspace_id uuid, name text, brand jsonb, form text, intro text, positions text[])
+returns table (
+  workspace_id uuid, name text, brand jsonb, form text, intro text, positions text[],
+  privacy_url text, sms_terms_url text
+)
 language sql
 stable
 security definer
@@ -132,9 +137,10 @@ set search_path = ''
 as $$
   select w.id, w.name, w.brand,
          case w.business_type when 'real_estate' then 'seller' else 'job_application' end,
-         s.intro, s.positions
+         s.intro, s.positions, b.privacy_url, b.sms_terms_url
   from public.workspaces w
   join public.web_form_settings s on s.workspace_id = w.id
+  left join public.booking_settings b on b.workspace_id = w.id
   where w.slug = p_slug and s.enabled;
 $$;
 revoke all on function public.web_form_public(text) from public;
