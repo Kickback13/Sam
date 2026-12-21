@@ -768,3 +768,17 @@ Each call is filed under the right business by the webhook link configured on th
 - Hidden for do-not-contact contacts (the server refuses too) and for viewers. No database change.
 
 **Consequences:** free and allowed by LinkedIn. Saved custom drafts come with the templates library.
+
+## ADR-063 — Text broadcast, built switched off
+
+**Context:** GoHighLevel lets Sam text a group at once. Leaving GHL needs the same, but a group text is marketing under the TCPA: it needs written consent, opt-out, quiet hours and do-not-contact checks. Rule 4 of CLAUDE.md keeps sending behind those gates.
+
+**Decision:**
+
+- **Outreach → Text broadcast**: write one text, pick the audience (tags, roles, Network/Community members), **Check who gets it**, then **Send to N** after confirming. Sending happens only when a person clicks Send; nothing is scheduled.
+- **Who gets it:** only contacts with **written** texting consent, a mobile number, no STOP, not do-not-contact, and only inside texting hours. People sharing a number are texted once. The check shows who is skipped and why.
+- **Opt-out:** "Reply STOP to opt out." is added unless the message already mentions STOP. The words are the same for everyone (only `{my_name}` is filled in), within 1,600 characters.
+- **Same path as one-to-one texts:** the delivery code was moved into one shared helper (`server/sms-deliver.ts`) used by both. Each text is queued through the database guard, which re-checks every gate and the daily limits (300 per workspace, 10 per contact). Then Twilio is called and the result is recorded, and the text goes on the contact's timeline. A broadcast sends at most 100 texts and stops at the first daily-limit refusal. It is refused if the audience changed since the check. An audit entry (`sms.broadcast`) records the counts.
+- **Off by default:** the page says "Off" until `H4A_TEXT_BROADCAST=on` is set. Texting (Twilio + the workspace's texting switch) must also be on. No database change.
+
+**Consequences:** ready for when Sam approves group texting. Each text costs Twilio's per-message rate on Sam's account. Contacts need written consent recorded first, so imported GHL contacts without it are skipped.
