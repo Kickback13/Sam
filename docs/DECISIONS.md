@@ -782,3 +782,31 @@ Each call is filed under the right business by the webhook link configured on th
 - **Off until connected:** the button shows only when `ANTHROPIC_API_KEY` is set (the same key as AI deal summaries, ADR-027); otherwise the card says "Not connected". Templates work without it.
 
 **Consequences:** free except AI improve, which bills Sam's Anthropic account per use (a few cents at most per suggestion) once he adds the key. Sequences and newsletters keep their own text for now; a template picker there is a small follow-up.
+
+## ADR-063 — Text broadcast, built switched off
+
+**Context:** GoHighLevel lets Sam text a group at once. Leaving GHL needs the same, but a group text is marketing under the TCPA: it needs written consent, opt-out, quiet hours and do-not-contact checks. Rule 4 of CLAUDE.md keeps sending behind those gates.
+
+**Decision:**
+
+- **Outreach → Text broadcast**: write one text, pick the audience (tags, roles, Network/Community members), **Check who gets it**, then **Send to N** after confirming. Sending happens only when a person clicks Send; nothing is scheduled.
+- **Who gets it:** only contacts with **written** texting consent, a mobile number, no STOP, not do-not-contact, and only inside texting hours. People sharing a number are texted once. The check shows who is skipped and why.
+- **Opt-out:** "Reply STOP to opt out." is added unless the message already mentions STOP. The words are the same for everyone (only `{my_name}` is filled in), within 1,600 characters.
+- **Same path as one-to-one texts:** the delivery code was moved into one shared helper (`server/sms-deliver.ts`) used by both. Each text is queued through the database guard, which re-checks every gate and the daily limits (300 per workspace, 10 per contact). Then Twilio is called and the result is recorded, and the text goes on the contact's timeline. A broadcast sends at most 100 texts and stops at the first daily-limit refusal. It is refused if the audience changed since the check. An audit entry (`sms.broadcast`) records the counts.
+- **Off by default:** the page says "Off" until `H4A_TEXT_BROADCAST=on` is set. Texting (Twilio + the workspace's texting switch) must also be on. No database change.
+
+**Consequences:** ready for when Sam approves group texting. Each text costs Twilio's per-message rate on Sam's account. Contacts need written consent recorded first, so imported GHL contacts without it are skipped.
+
+## ADR-064 — GoHighLevel exit: notes come across too
+
+**Context:** Before Sam leaves GoHighLevel, everything he relies on there must be in the app. A check of the import (work item 9) found tags (on every contact) and pipeline stages (through the stage-mapping screen) already come across. Contact **notes** did not, because GHL keeps them behind a separate call per contact.
+
+**Decision:** a third import step, **3. Notes**, on Settings → Integrations → GoHighLevel.
+
+- It reads each GHL contact's notes (`GET /contacts/{id}/notes`, covered by the existing `contacts.readonly` permission).
+- It finds the contact here by GHL id, then by email or phone, and adds each note to that contact's timeline as a note, dated when it was written in GHL.
+- HTML is stripped to plain text.
+- Each GHL note is copied once (`metadata.ghl_note_id`), so re-running is safe. It pages 25 contacts at a time and waits out GHL's rate limit.
+- No database change.
+
+**Consequences:** contacts, tags, DND/opt-outs, opportunities, stages and notes all move over. Not moved: GHL conversations (texts/emails) and calendars, which Sam keeps in GHL until he switches messaging over (see the replacement forms work in item 9).

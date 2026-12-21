@@ -17,13 +17,14 @@ export function OutreachTabs({
   active,
 }: {
   slug: string;
-  active: "newsletters" | "sequences" | "letters" | "templates" | "do-not-send";
+  active: "newsletters" | "sequences" | "letters" | "templates" | "broadcast" | "do-not-send";
 }) {
   const tabs = [
     { key: "newsletters", href: `/w/${slug}/outreach`, label: "Newsletters" },
     { key: "sequences", href: `/w/${slug}/outreach/sequences`, label: "Sequences" },
     { key: "letters", href: `/w/${slug}/outreach/letters`, label: "Letters" },
     { key: "templates", href: `/w/${slug}/outreach/templates`, label: "Templates" },
+    { key: "broadcast", href: `/w/${slug}/outreach/broadcast`, label: "Text broadcast" },
     { key: "do-not-send", href: `/w/${slug}/outreach/do-not-send`, label: "Do-not-send list" },
   ] as const;
   return (

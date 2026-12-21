@@ -19,6 +19,7 @@ import { defaultStageMap, type LocalStage, type StageMap } from "../map";
 import {
   finishGhlContactImport,
   importGhlContactsPage,
+  importGhlNotesPage,
   importGhlOpportunitiesPage,
   startGhlContactImport,
 } from "../server/actions";
@@ -364,6 +365,77 @@ export function GhlOpportunityImport({
       >
         {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Download aria-hidden />}
         Import opportunities
+      </Button>
+    </section>
+  );
+}
+
+type NotesTotals = { contacts: number; matched: number; added: number; already: number };
+
+/** Step 3: copy each contact's GoHighLevel notes onto its timeline here (safe to re-run). */
+export function GhlNotesImport() {
+  const ws = useWorkspace();
+  const router = useRouter();
+  const hydrated = useHydrated();
+  const [pending, start] = useTransition();
+  const [totals, setTotals] = useState<NotesTotals | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <section
+      className="space-y-3 rounded-xl border bg-card p-4"
+      aria-labelledby="ghl-n-h"
+      data-testid="ghl-notes"
+    >
+      <h2 id="ghl-n-h" className="font-sans text-base font-bold">
+        3. Notes
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        After the contacts: each contact&apos;s notes in GoHighLevel are added to its timeline here,
+        with the date they were written. Notes already copied are skipped, so it&apos;s safe to run
+        again. It reads every contact one by one, so a large account takes a few minutes.
+      </p>
+      {totals && (
+        <p className="text-sm" data-testid="ghl-notes-result" aria-live="polite">
+          {formatNumber(totals.contacts)} GoHighLevel contacts checked ·{" "}
+          {formatNumber(totals.matched)} found here · <strong>{formatNumber(totals.added)}</strong>{" "}
+          notes added · {formatNumber(totals.already)} already copied
+        </p>
+      )}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900"
+        >
+          {error}
+        </p>
+      )}
+      <Button
+        disabled={!hydrated || pending}
+        data-testid="ghl-import-notes"
+        onClick={() =>
+          start(async () => {
+            setError(null);
+            const acc: NotesTotals = { contacts: 0, matched: 0, added: 0, already: 0 };
+            setTotals({ ...acc });
+            const err = await runPages(
+              (cursor) => importGhlNotesPage({ workspaceId: ws.id, cursor }),
+              (d) => {
+                acc.contacts += d.contacts;
+                acc.matched += d.matched;
+                acc.added += d.added;
+                acc.already += d.already;
+                setTotals({ ...acc });
+              },
+            );
+            if (err)
+              setError(`Stopped: ${err} Notes added so far are kept; run it again to continue.`);
+            else toast.success(`${acc.added} notes added from GoHighLevel`);
+            router.refresh();
+          })
+        }
+      >
+        {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Download aria-hidden />}
+        Import notes
       </Button>
     </section>
   );
