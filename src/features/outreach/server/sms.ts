@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { z } from "zod";
 
 import { toJson } from "@/lib/db/json";
@@ -10,13 +9,14 @@ import { writeAudit } from "@/server/audit";
 import { friendlyDbError } from "@/server/errors";
 
 import { checkSms } from "../compliance";
-import { sendTwilioSms, SmsSendError, smsProviderConfig } from "../sms-provider";
+import { smsProviderConfig } from "../sms-provider";
 import {
   gateSettings,
   getOutreachSettings,
   suppressionsForContact,
   toGateContact,
 } from "./queries";
+import { deliverGatedSms, requestOrigin } from "./sms-deliver";
 
 const ADMIN_ONLY = "Only an owner or admin can change texting.";
 
@@ -126,13 +126,6 @@ export async function createSmsWebhookToken(input: {
   return { ok: true, data: { token: data } };
 }
 
-async function origin(): Promise<string> {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (/^(localhost|127\.)/.test(host) ? "http" : "https");
-  return `${proto}://${host}`;
-}
-
 const sendSchema = z.object({
   workspaceId: z.uuid(),
   contactId: z.uuid(),
@@ -203,64 +196,27 @@ export async function sendSms(
     return { ok: false, error: `Not sent: ${gate.blocks.map((b) => b.message).join("; ")}.` };
   }
 
-  const { data: queued, error: qErr } = await ctx.supabase
-    .from("sms_messages")
-    .insert({
-      workspace_id: workspaceId,
-      contact_id: contactId,
-      direction: "out",
-      status: "queued",
-      to_number: gate.to!,
-      body,
-      sent_by: ctx.user.id,
-    })
-    .select("id, from_number")
-    .single();
-  if (qErr)
-    return {
-      ok: false,
-      error: ["PT403", "PT429"].includes(qErr.code ?? "") ? qErr.message : friendlyDbError(qErr),
-    };
-
-  try {
-    const r = await sendTwilioSms(cfg, {
-      to: gate.to!,
-      body,
-      from: queued.from_number,
-      messagingServiceSid: settings.messaging_service_sid,
-      statusCallback: `${await origin()}/api/sms/status`,
-    });
-    await ctx.supabase
-      .from("sms_messages")
-      .update({ status: "sent", provider_sid: r.sid })
-      .eq("id", queued.id);
-  } catch (err) {
-    const message = err instanceof SmsSendError ? err.message : "Twilio couldn't send it.";
-    await ctx.supabase
-      .from("sms_messages")
-      .update({ status: "failed", error: message.slice(0, 500) })
-      .eq("id", queued.id);
-    revalidateWorkspace();
-    return { ok: false, error: message };
-  }
-
-  const { error: aErr } = await ctx.supabase.from("activities").insert({
-    workspace_id: workspaceId,
-    type: "sms",
-    subject_type: "contact",
-    subject_id: contactId,
-    body: `Text sent: ${body}`,
-    metadata: toJson({ direction: "out", message_id: queued.id }),
-    created_by: ctx.user.id,
+  const sent = await deliverGatedSms(ctx.supabase, {
+    workspaceId,
+    contactId,
+    to: gate.to!,
+    body,
+    userId: ctx.user.id,
+    cfg,
+    messagingServiceSid: settings.messaging_service_sid,
+    statusCallback: `${await requestOrigin()}/api/sms/status`,
   });
-  if (aErr) console.error("sms activity insert failed", { code: aErr.code });
+  if (!sent.ok) {
+    if (sent.stage === "provider") revalidateWorkspace();
+    return { ok: false, error: sent.error };
+  }
   await writeAudit(ctx.supabase, {
     workspaceId,
     actorId: ctx.user.id,
     action: "sms.sent",
     entityType: "contact",
     entityId: contactId,
-    diff: { message_id: queued.id },
+    diff: { message_id: sent.messageId },
   });
   revalidateWorkspace();
   return { ok: true, data: { status: "sent" } };

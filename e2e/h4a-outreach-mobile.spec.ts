@@ -21,6 +21,7 @@ test("Outreach works at 390px: list, editor, audience check, letters, do-not-sen
     `/w/${E2E_REALTY}/outreach`,
     `/w/${E2E_REALTY}/outreach/newsletters/${nl.id}`,
     `/w/${E2E_REALTY}/outreach/letters`,
+    `/w/${E2E_REALTY}/outreach/broadcast`,
     `/w/${E2E_REALTY}/outreach/do-not-send`,
     `/w/${E2E_REALTY}/settings/outreach`,
   ]) {
