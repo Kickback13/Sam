@@ -5,7 +5,11 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { GhlAutoImportCard } from "@/features/ghl/components/ghl-auto-import";
 import { GhlConnectForm, GhlDisconnectButton } from "@/features/ghl/components/ghl-connect-form";
-import { GhlContactImport, GhlOpportunityImport } from "@/features/ghl/components/ghl-import-panel";
+import {
+  GhlContactImport,
+  GhlNotesImport,
+  GhlOpportunityImport,
+} from "@/features/ghl/components/ghl-import-panel";
 import {
   countGhlLinkedDeals,
   defaultPipelineId,
@@ -108,6 +112,7 @@ export default async function GhlPage({
               alreadyLinked={linked}
             />
           )}
+          <GhlNotesImport />
         </>
       )}
 

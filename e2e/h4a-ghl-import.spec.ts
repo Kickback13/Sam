@@ -25,6 +25,10 @@ async function reset() {
   ]);
   await sql(`delete from public.ghl_links where workspace_id = ${WS}`, [AZH]);
   await sql(
+    `delete from public.activities where workspace_id = ${WS} and metadata ->> 'source' = 'ghl'`,
+    [AZH],
+  );
+  await sql(
     `delete from public.contacts where workspace_id = ${WS}
        and (ghl_contact_id is not null or 'ghl-e2e' = any(tags) or email_keys && array['existing.person@example.test'])`,
     [AZH],
@@ -159,6 +163,30 @@ test("Phase 5A: connect GHL (token in Vault) → import 101 contacts (merge, DND
   await page.getByTestId("ghl-import-opps").click();
   await expectToast(page, "0 deals created from GoHighLevel");
   await expect(page.getByTestId("ghl-opps-result")).toContainText("2 already imported");
+
+  // Notes: each contact's GHL notes go on its timeline, once.
+  await page.getByTestId("ghl-import-notes").click();
+  await expectToast(page, "2 notes added from GoHighLevel");
+  await expect(page.getByTestId("ghl-notes-result")).toContainText(
+    "101 GoHighLevel contacts checked",
+  );
+  const notes = await sql<{ body: string; occurred: string; ghl: string }>(
+    `select a.body, to_char(a.occurred_at at time zone 'UTC', 'YYYY-MM-DD') as occurred, c.ghl_contact_id as ghl
+     from public.activities a join public.contacts c on c.id = a.subject_id
+     where a.workspace_id = ${WS} and a.metadata ->> 'source' = 'ghl' order by a.occurred_at`,
+    [AZH],
+  );
+  expect(notes).toEqual([
+    { body: "From GoHighLevel: Wants a kitchen quote", occurred: "2026-03-01", ghl: "ghl_merge" },
+    {
+      body: "From GoHighLevel: Call back after 5 & send photos",
+      occurred: "2026-03-02",
+      ghl: "ghl_merge",
+    },
+  ]);
+  await page.getByTestId("ghl-import-notes").click();
+  await expectToast(page, "0 notes added from GoHighLevel");
+  await expect(page.getByTestId("ghl-notes-result")).toContainText("2 already copied");
 
   // Disconnect deletes the token.
   page.once("dialog", (d) => d.accept());

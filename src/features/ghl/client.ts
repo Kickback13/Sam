@@ -17,6 +17,8 @@ export const GHL_PAGE_SIZE = 100;
 
 export type GhlDndChannel = { status?: string };
 
+export type GhlNote = { id: string; body?: string | null; dateAdded?: string | null };
+
 export type GhlContact = {
   id: string;
   firstName?: string | null;
@@ -146,6 +148,15 @@ export class GhlClient {
       next: nextCursor(body.meta, items.length, limit),
       total: body.meta?.total ?? null,
     };
+  }
+
+  /** A contact's notes (GET /contacts/{id}/notes; needs contacts.readonly). */
+  async listContactNotes(contactId: string): Promise<GhlNote[]> {
+    const body = await this.get<{ notes?: GhlNote[] }>(
+      `/contacts/${encodeURIComponent(contactId)}/notes`,
+      {},
+    );
+    return (body.notes ?? []).filter((n) => typeof n?.id === "string");
   }
 
   async getPipelines(): Promise<GhlPipeline[]> {
