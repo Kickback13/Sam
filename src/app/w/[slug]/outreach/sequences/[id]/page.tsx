@@ -10,6 +10,7 @@ import {
   SequenceEditor,
   StopEnrollmentButton,
 } from "@/features/outreach/components/sequence-components";
+import { loadTemplates } from "@/features/outreach/server/queries";
 import { getSequence } from "@/features/outreach/server/sequence-queries";
 import { formatRelative } from "@/lib/format";
 import { getWorkspaceContext } from "@/server/workspace";
@@ -22,10 +23,13 @@ export default async function SequencePage({
   params,
 }: PageProps<"/w/[slug]/outreach/sequences/[id]">) {
   const { slug, id } = await params;
-  const { workspace } = await getWorkspaceContext(slug);
+  const { workspace, canWrite } = await getWorkspaceContext(slug);
   const isNew = id === "new";
   if (!isNew && !UUID.test(id)) notFound();
-  const seq = isNew ? null : await getSequence(workspace.id, id);
+  const [seq, templates] = await Promise.all([
+    isNew ? null : getSequence(workspace.id, id),
+    canWrite ? loadTemplates(workspace.id) : Promise.resolve([]),
+  ]);
   if (!isNew && !seq) notFound();
   return (
     <>
@@ -46,6 +50,8 @@ export default async function SequencePage({
               active: seq?.active ?? false,
               steps: seq?.steps ?? [],
             }}
+            templates={templates}
+            templatesHref={`/w/${slug}/outreach/templates`}
           />
         </div>
         {seq && (
