@@ -24,8 +24,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Everything except the embeddable AZH request form (/r/<slug>/embed…).
-        source: "/((?!r/[a-z0-9-]+/embed).*)",
+        // Everything except the embeddable forms (/r/<slug>/embed…, /f/<slug>/embed…).
+        source: "/((?!r/[a-z0-9-]+/embed|f/[a-z0-9-]+/embed).*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -41,6 +41,16 @@ const nextConfig: NextConfig = {
       {
         // AZH request form iframe: may be embedded on AZH's website (AZH-012).
         source: "/r/:slug/embed/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Content-Security-Policy", value: "frame-ancestors *" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      {
+        // Seller lead form / job application iframe: may be embedded on Sam's websites (ADR-065).
+        source: "/f/:slug/embed/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

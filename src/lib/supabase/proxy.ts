@@ -23,6 +23,8 @@ const PUBLIC_PATHS = [
   "/api/calendar",
   // Texting (Phase 4D): Twilio inbound + delivery-status webhooks (token/signature, no login).
   "/api/sms",
+  // Web forms that replace the GoHighLevel forms (ADR-065): seller leads, job applications.
+  "/f",
 ];
 
 // Network (Phase 6): the invite page and the install files (manifest, icons) open without a login;
