@@ -5046,6 +5046,153 @@ export type Database = {
           },
         ];
       };
+      web_form_settings: {
+        Row: {
+          created_at: string;
+          enabled: boolean;
+          intro: string | null;
+          positions: string[];
+          updated_at: string;
+          updated_by: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          enabled?: boolean;
+          intro?: string | null;
+          positions?: string[];
+          updated_at?: string;
+          updated_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          enabled?: boolean;
+          intro?: string | null;
+          positions?: string[];
+          updated_at?: string;
+          updated_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "web_form_settings_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "web_form_settings_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: true;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      web_form_submissions: {
+        Row: {
+          client_key: string | null;
+          contact_id: string | null;
+          created_at: string;
+          email: string | null;
+          experience_years: number | null;
+          form: string;
+          id: string;
+          message: string | null;
+          name: string;
+          page_url: string | null;
+          phone: string;
+          position: string | null;
+          property_address: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          sms_consent: boolean;
+          sms_consent_text: string | null;
+          status: string;
+          task_id: string | null;
+          timeline: string | null;
+          units: number | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_key?: string | null;
+          contact_id?: string | null;
+          created_at?: string;
+          email?: string | null;
+          experience_years?: number | null;
+          form: string;
+          id?: string;
+          message?: string | null;
+          name: string;
+          page_url?: string | null;
+          phone: string;
+          position?: string | null;
+          property_address?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          sms_consent?: boolean;
+          sms_consent_text?: string | null;
+          status?: string;
+          task_id?: string | null;
+          timeline?: string | null;
+          units?: number | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          client_key?: string | null;
+          contact_id?: string | null;
+          created_at?: string;
+          email?: string | null;
+          experience_years?: number | null;
+          form?: string;
+          id?: string;
+          message?: string | null;
+          name?: string;
+          page_url?: string | null;
+          phone?: string;
+          position?: string | null;
+          property_address?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          sms_consent?: boolean;
+          sms_consent_text?: string | null;
+          status?: string;
+          task_id?: string | null;
+          timeline?: string | null;
+          units?: number | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "web_form_submissions_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "web_form_submissions_workspace_id_contact_id_fkey";
+            columns: ["workspace_id", "contact_id"];
+            isOneToOne: false;
+            referencedRelation: "contacts";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "web_form_submissions_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       workspace_members: {
         Row: {
           created_at: string;
@@ -5641,6 +5788,36 @@ export type Database = {
       sms_status: {
         Args: { p_error: string; p_sid: string; p_status: string };
         Returns: undefined;
+      };
+      web_form_public: {
+        Args: { p_slug: string };
+        Returns: {
+          brand: Json;
+          form: string;
+          intro: string;
+          name: string;
+          positions: string[];
+          workspace_id: string;
+        }[];
+      };
+      web_form_submit: {
+        Args: {
+          p_client_key: string;
+          p_email: string;
+          p_experience_years: number;
+          p_message: string;
+          p_name: string;
+          p_page_url: string;
+          p_phone: string;
+          p_position: string;
+          p_property_address: string;
+          p_slug: string;
+          p_sms_consent: boolean;
+          p_sms_consent_text: string;
+          p_timeline: string;
+          p_units: number;
+        };
+        Returns: string;
       };
       workspace_counts: { Args: { p_workspace_id: string }; Returns: Json };
     };

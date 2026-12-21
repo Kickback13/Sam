@@ -54,6 +54,8 @@ const ANON_DEFINER_ALLOWED = [
   "receptionist_transfer_update", // transfer result from the AI tool and Twilio (workspace token, ADR-058)
   "sms_receive", // Twilio inbound text webhook (workspace token + Twilio signature)
   "sms_status", // Twilio delivery status (message id + Twilio signature; only moves forward)
+  "web_form_public", // public seller / job form (only while on, display data only, ADR-065)
+  "web_form_submit", // public seller / job form (only while on, validated + rate limited, ADR-065)
 ];
 
 async function rows<T>(sql: string): Promise<T[]> {
