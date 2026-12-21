@@ -14,6 +14,8 @@ import { actionContext, NOT_SIGNED_IN, revalidateWorkspace } from "@/server/acti
 import { diffFields, writeAudit } from "@/server/audit";
 import { friendlyDbError } from "@/server/errors";
 
+import { GEOCODE_MISS_KEY } from "@/features/h4a/geocode/patch";
+
 const saveSchema = z.object({
   workspaceId: z.uuid(),
   propertyId: z.uuid().optional(),
@@ -54,6 +56,11 @@ export async function saveProperty(
       SOURCED_PROPERTY_FIELDS,
       user,
     );
+    // A new address gets a fresh try at the Census lookup (ADR-069).
+    const moved = (["address", "city", "state", "zip"] as const).some(
+      (f) => (before[f] ?? "") !== ((row as Record<string, unknown>)[f] ?? ""),
+    );
+    if (moved) delete field_sources[GEOCODE_MISS_KEY];
     const { data, error } = await ctx.supabase
       .from("properties")
       .update({ ...row, field_sources: toJson(field_sources) })
