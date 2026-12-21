@@ -80,6 +80,26 @@ export function sessionStore(
         }),
       );
     },
+    async alertTextTargets(alertIds: string[]) {
+      return unwrap(
+        await supabase.rpc("h4a_alert_text_targets", {
+          p_workspace_id: workspaceId,
+          p_alert_ids: alertIds,
+        }),
+      );
+    },
+    async logAlertText(userId, alertCount, status, detail, sid) {
+      unwrap(
+        await supabase.rpc("h4a_alert_text_log", {
+          p_workspace_id: workspaceId,
+          p_user_id: userId,
+          p_alert_count: alertCount,
+          p_status: status,
+          p_detail: detail ?? undefined,
+          p_sid: sid ?? undefined,
+        }),
+      );
+    },
   };
 }
 
@@ -132,6 +152,26 @@ export function inboundStore(client: Client, token: string, emailId: string): De
           p_alert_id: alertId,
           p_status: status,
           p_error: error ?? undefined,
+        }),
+      );
+    },
+    async alertTextTargets(alertIds: string[]) {
+      return unwrap(
+        await client.rpc("h4a_inbound_alert_text_targets", {
+          p_token: token,
+          p_alert_ids: alertIds,
+        }),
+      );
+    },
+    async logAlertText(userId, alertCount, status, detail, sid) {
+      unwrap(
+        await client.rpc("h4a_inbound_alert_text_log", {
+          p_token: token,
+          p_user_id: userId,
+          p_alert_count: alertCount,
+          p_status: status,
+          p_detail: detail ?? undefined,
+          p_sid: sid ?? undefined,
         }),
       );
     },

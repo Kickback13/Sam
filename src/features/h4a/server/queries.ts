@@ -281,3 +281,41 @@ export async function getDealFinderToday(
     verification: { count: verify.count ?? 0, top: verify.data ?? [] },
   };
 }
+
+export type AlertTextPrefs = {
+  enabled: boolean;
+  phone: string | null;
+  quietHours: boolean;
+  consentAt: string | null;
+  last: { status: string; detail: string | null; createdAt: string } | null;
+};
+
+/** The signed-in person's own alert-text settings (RLS: own row only). */
+export async function getMyAlertTextPrefs(workspaceId: string): Promise<AlertTextPrefs> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const [{ data }, { data: last }] = await Promise.all([
+    supabase
+      .from("h4a_alert_text_prefs")
+      .select("enabled, phone, quiet_hours, consent_at")
+      .eq("workspace_id", workspaceId)
+      .maybeSingle(),
+    supabase
+      .from("h4a_alert_texts")
+      .select("status, detail, created_at")
+      .eq("workspace_id", workspaceId)
+      .eq("user_id", user?.id ?? "00000000-0000-0000-0000-000000000000")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  return {
+    enabled: data?.enabled ?? false,
+    phone: data?.phone ?? null,
+    quietHours: data?.quiet_hours ?? true,
+    consentAt: data?.consent_at ?? null,
+    last: last ? { status: last.status, detail: last.detail, createdAt: last.created_at } : null,
+  };
+}

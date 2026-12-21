@@ -1,4 +1,4 @@
-import { Bell, MailX, MessageSquareOff } from "lucide-react";
+import { Bell, MailX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -12,9 +12,16 @@ import {
   VerificationBadge,
 } from "@/features/h4a/components/badges";
 import { alertEmailConfig } from "@/features/h4a/alerts/email";
+import { alertTextConfig } from "@/features/h4a/alerts/sms";
+import { AlertTextForm } from "@/features/h4a/components/alert-text-form";
 import { getRealEstateContext } from "@/features/h4a/server/context";
 import { ensureFreshScores } from "@/features/h4a/server/fresh-scores";
-import { listAlerts, LISTINGS_PAGE_SIZE, unreadAlertCount } from "@/features/h4a/server/queries";
+import {
+  getMyAlertTextPrefs,
+  listAlerts,
+  LISTINGS_PAGE_SIZE,
+  unreadAlertCount,
+} from "@/features/h4a/server/queries";
 import { loadBuyBox } from "@/features/h4a/server/rescore";
 import { formatCurrency, formatNumber, formatRelative } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -29,12 +36,25 @@ export default async function AlertsPage({ params, searchParams }: PageProps<"/w
   await ensureFreshScores(workspace.id, canWrite);
   const unreadOnly = sp.view === "unread";
   const page = Number(sp.page ?? 1) || 1;
-  const [{ rows, total }, unread, buyBox] = await Promise.all([
+  const supabase = await createClient();
+  const [{ rows, total }, unread, buyBox, textPrefs, { data: sender }] = await Promise.all([
     listAlerts(workspace.id, { unread: unreadOnly, page }),
     unreadAlertCount(workspace.id),
-    loadBuyBox(await createClient(), workspace.id),
+    loadBuyBox(supabase, workspace.id),
+    getMyAlertTextPrefs(workspace.id),
+    supabase
+      .from("sms_settings")
+      .select("from_number, messaging_service_sid")
+      .eq("workspace_id", workspace.id)
+      .maybeSingle(),
   ]);
   const email = alertEmailConfig();
+  const text = alertTextConfig();
+  const textOff =
+    text.reason ??
+    (sender?.from_number || sender?.messaging_service_sid
+      ? null
+      : "No texting number is set in Settings → Texting.");
   const base = `/w/${slug}`;
 
   return (
@@ -45,7 +65,7 @@ export default async function AlertsPage({ params, searchParams }: PageProps<"/w
         actions={<MarkAllReadButton disabled={unread === 0} />}
       />
 
-      <div className="mb-4 grid gap-2 sm:grid-cols-2" data-testid="alert-channels">
+      <div className="mb-4 grid items-start gap-2 sm:grid-cols-2" data-testid="alert-channels">
         <div className="flex items-start gap-2 rounded-xl border bg-card px-3 py-2.5 text-sm">
           <MailX className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
           <p>
@@ -57,13 +77,7 @@ export default async function AlertsPage({ params, searchParams }: PageProps<"/w
             </span>
           </p>
         </div>
-        <div className="flex items-start gap-2 rounded-xl border bg-card px-3 py-2.5 text-sm">
-          <MessageSquareOff className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-          <p>
-            <strong>Text messages: off.</strong>{" "}
-            <span className="text-muted-foreground">No SMS alerts in this phase.</span>
-          </p>
-        </div>
+        <AlertTextForm initial={textPrefs} offReason={textOff} />
       </div>
 
       <nav aria-label="Alert views" className="mb-3 flex gap-1">

@@ -62,6 +62,8 @@ export default defineConfig({
       // Texting e2e sends to a local mock (e2e/twilio-sms-mock.ts), never to Twilio.
       TWILIO_ACCOUNT_SID: `AC${"e2e0".repeat(8)}`,
       TWILIO_API_BASE: `http://127.0.0.1:${TWILIO_MOCK_PORT}`,
+      // Deal alert texts (H3, ADR-059) go to the same local mock; people still have to opt in.
+      H4A_ALERT_TEXTS: "on",
       // Two webhooks: Housing4All's, and AZH's own agent's in the second variable (ADR-052, ADR-053).
       ELEVENLABS_WEBHOOK_SECRET: "e2e-elevenlabs-secret",
       ELEVENLABS_WEBHOOK_SECRET_2: "e2e-azh-elevenlabs-secret",

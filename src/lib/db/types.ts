@@ -1920,6 +1920,107 @@ export type Database = {
           },
         ];
       };
+      h4a_alert_text_prefs: {
+        Row: {
+          consent_at: string | null;
+          created_at: string;
+          enabled: boolean;
+          phone: string | null;
+          quiet_hours: boolean;
+          updated_at: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          consent_at?: string | null;
+          created_at?: string;
+          enabled?: boolean;
+          phone?: string | null;
+          quiet_hours?: boolean;
+          updated_at?: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          consent_at?: string | null;
+          created_at?: string;
+          enabled?: boolean;
+          phone?: string | null;
+          quiet_hours?: boolean;
+          updated_at?: string;
+          user_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "h4a_alert_text_prefs_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "h4a_alert_text_prefs_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      h4a_alert_texts: {
+        Row: {
+          alert_count: number;
+          created_at: string;
+          detail: string | null;
+          id: string;
+          provider_sid: string | null;
+          status: string;
+          to_number: string;
+          user_id: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alert_count: number;
+          created_at?: string;
+          detail?: string | null;
+          id?: string;
+          provider_sid?: string | null;
+          status: string;
+          to_number: string;
+          user_id?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          alert_count?: number;
+          created_at?: string;
+          detail?: string | null;
+          id?: string;
+          provider_sid?: string | null;
+          status?: string;
+          to_number?: string;
+          user_id?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "h4a_alert_texts_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "h4a_alert_texts_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       h4a_alerts: {
         Row: {
           created_at: string;
@@ -5328,7 +5429,37 @@ export type Database = {
           title: string;
         }[];
       };
+      h4a_alert_text_log: {
+        Args: {
+          p_alert_count: number;
+          p_detail?: string;
+          p_sid?: string;
+          p_status: string;
+          p_user_id: string;
+          p_workspace_id: string;
+        };
+        Returns: undefined;
+      };
+      h4a_alert_text_targets: {
+        Args: { p_alert_ids: string[]; p_workspace_id: string };
+        Returns: Json;
+      };
       h4a_create_email: { Args: { p_email: Json; p_workspace_id: string }; Returns: string };
+      h4a_inbound_alert_text_log: {
+        Args: {
+          p_alert_count: number;
+          p_detail?: string;
+          p_sid?: string;
+          p_status: string;
+          p_token: string;
+          p_user_id: string;
+        };
+        Returns: undefined;
+      };
+      h4a_inbound_alert_text_targets: {
+        Args: { p_alert_ids: string[]; p_token: string };
+        Returns: Json;
+      };
       h4a_inbound_ingest: {
         Args: { p_email_id: string; p_items: Json; p_token: string };
         Returns: Json;
