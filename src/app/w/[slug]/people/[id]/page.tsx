@@ -12,6 +12,8 @@ import { NewTaskDialog } from "@/components/tasks/new-task-dialog";
 import { ContactHub } from "@/features/azh/components/contact-hub";
 import { getContactHub } from "@/features/azh/server/hub";
 import { ContactLinkedIn } from "@/features/outreach/components/contact-linkedin";
+import { loadTemplates } from "@/features/outreach/server/queries";
+import { templatesFor } from "@/features/outreach/templates";
 import { ContactSequences } from "@/features/outreach/components/contact-sequences";
 import { ContactTexts } from "@/features/outreach/components/contact-texts";
 import { getSmsState, smsOffReason } from "@/features/outreach/server/sms-queries";
@@ -56,10 +58,11 @@ export default async function ContactPage({ params }: PageProps<"/w/[slug]/peopl
   if (!c || c.deleted_at) notFound();
 
   const isAzh = workspace.businessType === "construction";
-  const [links, activity, tasks] = await Promise.all([
+  const [links, activity, tasks, templates] = await Promise.all([
     getContactLinks(workspace.id, id),
     isAzh ? Promise.resolve([]) : getSubjectActivity(workspace.id, [{ type: "contact", id }]),
     getTasks(workspace.id, { related: [{ type: "contact", id }], status: "open" }),
+    canWrite ? loadTemplates(workspace.id) : Promise.resolve([]),
   ]);
   // AZH: one communication hub per contact (calls, notes, requests, visits, estimates, projects).
   const [hub, sms] = await Promise.all([
@@ -322,6 +325,8 @@ export default async function ContactPage({ params }: PageProps<"/w/[slug]/peopl
           <ContactLinkedIn
             contactId={c.id}
             dnc={c.dnc}
+            templates={templatesFor(templates, "linkedin")}
+            templatesHref={`/w/${slug}/outreach/templates`}
             vars={{
               first_name: c.first_name,
               last_name: c.last_name,

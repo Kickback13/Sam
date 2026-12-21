@@ -20,6 +20,8 @@ import {
 } from "../linkedin";
 import { renderTemplate, type MergeVars } from "../sequences";
 import { logLinkedInMessage } from "../server/linkedin-actions";
+import type { OutreachTemplate } from "../templates";
+import { TemplatePicker } from "./template-picker";
 
 /**
  * Write a LinkedIn connection note or message for this person, copy it, find them on
@@ -29,10 +31,15 @@ export function ContactLinkedIn({
   contactId,
   vars,
   dnc,
+  templates = [],
+  templatesHref = "",
 }: {
   contactId: string;
   vars: MergeVars;
   dnc: boolean;
+  /** Saved LinkedIn templates (ADR-062). */
+  templates?: OutreachTemplate[];
+  templatesHref?: string;
 }) {
   const ws = useWorkspace();
   const router = useRouter();
@@ -74,6 +81,16 @@ export function ContactLinkedIn({
                 </Button>
               ))}
             </div>
+            <TemplatePicker
+              id="linkedin-template"
+              templates={templates}
+              hasText={text.trim().length > 0 && text !== draft(kind)}
+              manageHref={templatesHref}
+              onPick={(t) => {
+                setText(renderTemplate(t.body, vars));
+                setCopied(false);
+              }}
+            />
             <label htmlFor="linkedin-text" className="sr-only">
               {LINKEDIN_KIND_LABEL[kind]}
             </label>
