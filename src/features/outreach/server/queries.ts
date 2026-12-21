@@ -424,3 +424,27 @@ export async function loadLetterContacts(
   }
   return out;
 }
+
+/** The workspace's outreach templates (ADR-062), archived ones last. */
+export async function loadTemplates(
+  workspaceId: string,
+): Promise<import("../templates").OutreachTemplate[]> {
+  const db = await createClient();
+  const { data, error } = await db
+    .from("outreach_templates")
+    .select("id, name, channel, subject, body, archived_at, updated_at")
+    .eq("workspace_id", workspaceId)
+    .order("archived_at", { ascending: true, nullsFirst: true })
+    .order("name")
+    .limit(1000);
+  if (error) throw error;
+  return (data ?? []).map((t) => ({
+    id: t.id,
+    name: t.name,
+    channel: t.channel as import("../templates").TemplateChannel,
+    subject: t.subject,
+    body: t.body,
+    archivedAt: t.archived_at,
+    updatedAt: t.updated_at,
+  }));
+}
