@@ -8,6 +8,7 @@ import {
   loadLetterContacts,
   loadTemplates,
 } from "@/features/outreach/server/queries";
+import { mailVendorConfig } from "@/features/outreach/mail-vendor";
 import { templatesFor } from "@/features/outreach/templates";
 import { getWorkspaceContext } from "@/server/workspace";
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: "Letters" };
 
 export default async function LettersPage({ params }: PageProps<"/w/[slug]/outreach/letters">) {
   const { slug } = await params;
-  const { workspace } = await getWorkspaceContext(slug);
+  const { workspace, isAdmin } = await getWorkspaceContext(slug);
   const [contacts, settings, templates] = await Promise.all([
     loadLetterContacts(workspace.id),
     getOutreachSettings(workspace.id),
@@ -35,6 +36,8 @@ export default async function LettersPage({ params }: PageProps<"/w/[slug]/outre
         settingsHref={`/w/${slug}/settings/outreach`}
         templates={templatesFor(templates, "letter")}
         templatesHref={`/w/${slug}/outreach/templates`}
+        mailVendor={mailVendorConfig().mode}
+        isAdmin={isAdmin}
       />
     </>
   );
