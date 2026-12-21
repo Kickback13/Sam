@@ -47,6 +47,8 @@ import {
   saveSequence,
   stopEnrollment,
 } from "../server/sequences";
+import { templatesFitting, type OutreachTemplate } from "../templates";
+import { TemplatePicker } from "./template-picker";
 
 // ---------------------------------------------------------------------------
 // Editor
@@ -64,6 +66,8 @@ type DraftStep = {
 
 export function SequenceEditor({
   initial,
+  templates = [],
+  templatesHref = "",
 }: {
   initial: {
     id: string | null;
@@ -72,6 +76,9 @@ export function SequenceEditor({
     active: boolean;
     steps: SequenceStep[];
   };
+  /** Saved email and text templates (ADR-062), offered per step. */
+  templates?: OutreachTemplate[];
+  templatesHref?: string;
 }) {
   const ws = useWorkspace();
   const router = useRouter();
@@ -234,6 +241,24 @@ export function SequenceEditor({
                 </div>
               )}
             </div>
+            {!readOnly && (
+              <TemplatePicker
+                id={`seq-template-${i}`}
+                templates={templatesFitting(
+                  templates,
+                  s.channel,
+                  s.channel === "sms" ? 1600 : 5000,
+                )}
+                hasText={s.body.trim().length > 0 || s.subject.trim().length > 0}
+                manageHref={templatesHref}
+                onPick={(t) =>
+                  set(i, {
+                    body: t.body,
+                    subject: s.channel === "email" ? (t.subject ?? s.subject) : s.subject,
+                  })
+                }
+              />
+            )}
             {s.channel === "email" && (
               <Field id={`subj-${i}`} label="Subject">
                 <Input

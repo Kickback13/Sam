@@ -18,7 +18,9 @@ import {
   listSends,
   loadAudienceContacts,
   loadSuppressions,
+  loadTemplates,
 } from "@/features/outreach/server/queries";
+import { templatesFitting, templatesWithoutFields } from "@/features/outreach/templates";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { getWorkspaceContext } from "@/server/workspace";
 
@@ -109,9 +111,10 @@ export default async function NewsletterPage({
     );
   }
 
-  const [contacts, suppressions] = await Promise.all([
+  const [contacts, suppressions, templates] = await Promise.all([
     loadAudienceContacts(workspace.id),
     loadSuppressions(workspace.id),
+    loadTemplates(workspace.id),
   ]);
   const plan = planNewsletter(contacts, newsletter.audience, gateSettings(settings), suppressions);
   const blocked = plan.recipients.filter((r) => !r.duplicate && !r.gate.allowed);
@@ -147,6 +150,8 @@ export default async function NewsletterPage({
           })),
         }}
         email={{ enabled: email.enabled, reason: email.reason }}
+        templates={templatesWithoutFields(templatesFitting(templates, "email", 50000))}
+        templatesHref={`/w/${slug}/outreach/templates`}
         copyTargets={copyTargets(workspaces, workspace.id).map((w) => ({
           id: w.id,
           name: w.name,

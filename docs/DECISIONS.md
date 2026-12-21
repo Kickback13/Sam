@@ -783,6 +783,8 @@ Each call is filed under the right business by the webhook link configured on th
 
 **Consequences:** free except AI improve, which bills Sam's Anthropic account per use (a few cents at most per suggestion) once he adds the key. Sequences and newsletters keep their own text for now; a template picker there is a small follow-up.
 
+**Follow-up (12/21):** **Start from a template** is also on each sequence step (email or text templates that fit the step) and on newsletters. Newsletters are the same for everyone, so only email templates with no merge fields are offered there. Picking one copies the wording in; the sequence or newsletter keeps its own copy, so editing the template later doesn't change it.
+
 ## ADR-063 — Text broadcast, built switched off
 
 **Context:** GoHighLevel lets Sam text a group at once. Leaving GHL needs the same, but a group text is marketing under the TCPA: it needs written consent, opt-out, quiet hours and do-not-contact checks. Rule 4 of CLAUDE.md keeps sending behind those gates.
@@ -838,6 +840,7 @@ Each call is filed under the right business by the webhook link configured on th
 - Without a link, the card points to Settings → Outreach.
 
 **Consequences:** free, no account needed, nothing is sent by the app. Needs a database update (`docs/db-updates/2026-12-h4a-review-requests.sql`); until it's applied on production, saving Settings → Outreach would fail, so the PR merges only after the update.
+<<<<<<< HEAD
 
 ## ADR-067 — Reviews to ask: a list built from won deals
 
@@ -850,3 +853,5 @@ Each call is filed under the right business by the webhook link configured on th
 - "Asked" means an activity with `metadata.channel = 'review_request'`, the one written by **I asked: log it** (ADR-066). The logic is the pure `reviewQueue()` in `src/features/outreach/review-queue.ts`.
 
 **Consequences:** free, no database update, nothing is sent. A deal with no main contact doesn't show; add the contact on the deal to list it.
+=======
+>>>>>>> origin/main

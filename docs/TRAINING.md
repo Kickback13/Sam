@@ -98,7 +98,11 @@ Your contacts: brokers, owners, property managers. Each contact page shows phone
   - do-not-call;
   - quiet hours (8am–9pm by default; changeable in Settings → Outreach).
 - If someone texts **STOP** (for example, a reply to your own phone), press **"… texted STOP"** on their page. That number is never texted again.
+<<<<<<< HEAD
 - **Ask for a Google review:** once an owner or admin adds the business's Google review link in **Settings → Outreach → Google reviews**, each contact page has a ready-to-send thank-you with the link. Pick **Email** or **Text**, edit it if you like, then **Open in my email** / **Open in my texts** (or **Copy**) and send it yourself. Press **I asked: log it** so it shows on their timeline. **Outreach → Reviews** lists who to ask next: the main contact of every won job (AZH) or closed deal (Housing4All) from the last year who hasn't been asked yet, with an **Ask** button that opens their card. The same rules as other outreach apply: no email to someone who unsubscribed, and a text only with written texting consent, no STOP and inside texting hours. The card says why when it can't.
+=======
+- **Ask for a Google review:** once an owner or admin adds the business's Google review link in **Settings → Outreach → Google reviews**, each contact page has a ready-to-send thank-you with the link. Pick **Email** or **Text**, edit it if you like, then **Open in my email** / **Open in my texts** (or **Copy**) and send it yourself. Press **I asked: log it** so it shows on their timeline. The same rules as other outreach apply: no email to someone who unsubscribed, and a text only with written texting consent, no STOP and inside texting hours. The card says why when it can't.
+>>>>>>> origin/main
 - **LinkedIn card:** a starter connection note or message, already filled in for this person. Edit it (or pick **Start from a template**), press **Copy**, then **Find on LinkedIn** to open LinkedIn's own search in a new tab and paste it there. Back in the app, press **I sent it: log it** so it shows on their timeline. The character count stops you going over LinkedIn's limit (300 for a connection note). The app never signs in to or sends anything on LinkedIn, and the card is hidden for do-not-contact people.
 
 ### Properties and Analyze
@@ -139,7 +143,7 @@ People marked do-not-contact, and people without a usable mailing address, are l
 **Templates (Outreach → Templates):** your saved wording for emails, texts, letters and LinkedIn notes, with the same fields like `{first_name}`.
 
 - **New template:** a name, the channel, the subject (emails only) and the wording. Text templates stop at 1,600 characters.
-- Use them from **Start from a template** in Letters and on a contact's LinkedIn card.
+- Use them from **Start from a template** in Letters, on each sequence step, in newsletters and on a contact's LinkedIn card. Newsletters only list email templates with no fields like `{first_name}`, because a newsletter is the same for everyone.
 - Templates are never deleted: **Archive** hides one from the pickers, and **Restore** brings it back.
 - **AI improve** suggests better wording. Only the template's text is sent to the AI, never anyone's details, and you choose whether to use the suggestion. It says **Not connected** until an Anthropic key is added.
 

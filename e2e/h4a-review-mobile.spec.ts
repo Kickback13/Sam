@@ -44,7 +44,10 @@ test("Review request card works at 390px on a contact page — no sideways scrol
   await expect(page.getByTestId("contact-review")).toBeVisible();
   await expect(page.getByTestId("review-open")).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(1);
+<<<<<<< HEAD
   await goto(page, `/w/${E2E_REALTY}/outreach/reviews`);
   await expect(page.getByRole("heading", { name: /To ask/ })).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(1);
+=======
+>>>>>>> origin/main
 });
