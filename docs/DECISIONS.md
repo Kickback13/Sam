@@ -840,7 +840,6 @@ Each call is filed under the right business by the webhook link configured on th
 - Without a link, the card points to Settings → Outreach.
 
 **Consequences:** free, no account needed, nothing is sent by the app. Needs a database update (`docs/db-updates/2026-12-h4a-review-requests.sql`); until it's applied on production, saving Settings → Outreach would fail, so the PR merges only after the update.
-<<<<<<< HEAD
 
 ## ADR-067 — Reviews to ask: a list built from won deals
 
@@ -853,5 +852,3 @@ Each call is filed under the right business by the webhook link configured on th
 - "Asked" means an activity with `metadata.channel = 'review_request'`, the one written by **I asked: log it** (ADR-066). The logic is the pure `reviewQueue()` in `src/features/outreach/review-queue.ts`.
 
 **Consequences:** free, no database update, nothing is sent. A deal with no main contact doesn't show; add the contact on the deal to list it.
-=======
->>>>>>> origin/main
