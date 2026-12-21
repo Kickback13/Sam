@@ -66,7 +66,7 @@ export function ContactReviewCard({
   const subject = reviewSubject(ws.businessType);
 
   return (
-    <Card data-testid="contact-review">
+    <Card id="review" className="scroll-mt-20" data-testid="contact-review">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Star className="size-4" aria-hidden /> Ask for a Google review
