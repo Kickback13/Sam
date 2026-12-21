@@ -113,6 +113,7 @@ These Vercel variables turn finished features on. Leave them unset to keep a fea
 | `RECEPTIONIST_DIGEST_KEYS` | The 7:30 AM morning summary of missed calls (ADR-056)                      | Recipients and **Send the morning summary** ticked on Receptionist → Setup         | Keanu                                             |
 | `ANTHROPIC_API_KEY`        | AI deal summaries and **AI improve** on templates                          | Sam's Anthropic account (billed per use)                                           | Sam                                               |
 | `HUD_API_TOKEN`            | HUD fair market rents on deal analysis (ADR-070)                           | Sam's free HUD USER account (`docs/ACCOUNTS.md`)                                   | Sam (free)                                        |
+| `LOB_API_KEY` (`test_…`)   | Free mail proofs on Outreach → Letters (ADR-071)                           | Sam's Lob account (free test key)                                                  | Keanu                                             |
 
 The seller form, job form and booking page are switched on inside the app instead (Settings and Calendar), not here.
 

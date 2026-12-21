@@ -11,6 +11,7 @@ const RENTCAST_MOCK_PORT = Number(process.env.E2E_RENTCAST_MOCK_PORT ?? 3198);
 const CENSUS_MOCK_PORT = Number(process.env.E2E_CENSUS_MOCK_PORT ?? 3196);
 const TWILIO_MOCK_PORT = Number(process.env.E2E_TWILIO_MOCK_PORT ?? 3197);
 const HUD_MOCK_PORT = Number(process.env.E2E_HUD_MOCK_PORT ?? 3195);
+const LOB_MOCK_PORT = Number(process.env.E2E_LOB_MOCK_PORT ?? 3194);
 const LOCAL_SUPABASE_URL = process.env.E2E_SUPABASE_URL ?? "http://127.0.0.1:54321";
 const LOCAL_PUBLISHABLE_KEY =
   process.env.E2E_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
@@ -64,6 +65,9 @@ export default defineConfig({
       HUD_API_TOKEN: "hud-e2e-token-0123456789abcdef",
       // Map location e2e talks to a local mock (e2e/census-mock.ts), never to the Census.
       CENSUS_GEOCODER_BASE: `http://127.0.0.1:${CENSUS_MOCK_PORT}/geocoder`,
+      // Letters e2e: Lob proofs go to a local mock (e2e/lob-mock.ts) with a test-mode key.
+      LOB_API_BASE: `http://127.0.0.1:${LOB_MOCK_PORT}/v1`,
+      LOB_API_KEY: "test_e2e0123456789abcdef",
       // AI receptionist e2e: the test signs fake Twilio/ElevenLabs webhooks with these (test-only values).
       TWILIO_AUTH_TOKEN: "e2e-twilio-auth-token",
       // Texting e2e sends to a local mock (e2e/twilio-sms-mock.ts), never to Twilio.

@@ -138,6 +138,8 @@ Every email gets an unsubscribe link and the mailing address from Settings → O
 
 People marked do-not-contact, and people without a usable mailing address, are listed as skipped, with a link to fix the address. Up to 500 letters at a time. The draft stays in the browser you wrote it in.
 
+**Mail proof (owners and admins, once a Lob test key is added):** **Make a mail proof** sends the first letter to Lob's free test mode and gives you a PDF showing exactly how Lob would print it. Nothing is printed, mailed or charged. Under the buttons, "Mailing service" says whether Lob is connected.
+
 **Templates (Outreach → Templates):** your saved wording for emails, texts, letters and LinkedIn notes, with the same fields like `{first_name}`.
 
 - **New template:** a name, the channel, the subject (emails only) and the wording. Text templates stop at 1,600 characters.
