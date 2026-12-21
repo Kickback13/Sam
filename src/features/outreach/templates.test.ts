@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   templateInputSchema,
+  templatesFitting,
   templatesFor,
+  templatesWithoutFields,
   tokenDiff,
   tokensIn,
   type OutreachTemplate,
@@ -77,5 +79,31 @@ describe("templatesFor", () => {
       t("d", "letter", "2026-01-01"),
     ];
     expect(templatesFor(list, "letter").map((x) => x.name)).toEqual(["a", "b"]);
+  });
+});
+
+describe("templatesFitting / templatesWithoutFields", () => {
+  const t = (name: string, body: string, subject: string | null = null) =>
+    ({
+      id: name,
+      name,
+      channel: "email",
+      subject,
+      body,
+      archivedAt: null,
+      updatedAt: "",
+    }) as OutreachTemplate;
+  it("leaves out templates longer than the box", () => {
+    const list = [t("short", "x".repeat(10)), t("long", "x".repeat(11))];
+    expect(templatesFitting(list, "email", 10).map((x) => x.name)).toEqual(["short"]);
+    expect(templatesFitting(list, "sms", 100)).toEqual([]);
+  });
+  it("keeps only templates with no merge fields, in the subject or the body", () => {
+    const list = [
+      t("plain", "Market update for this quarter."),
+      t("body field", "Hi {first_name},"),
+      t("subject field", "Hello", "For {company}"),
+    ];
+    expect(templatesWithoutFields(list).map((x) => x.name)).toEqual(["plain"]);
   });
 });

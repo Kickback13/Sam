@@ -26,6 +26,8 @@ import {
   saveNewsletter,
   sendNewsletter,
 } from "../server/actions";
+import type { OutreachTemplate } from "../templates";
+import { TemplatePicker } from "./template-picker";
 
 export type AudienceCheck = {
   matched: number;
@@ -55,6 +57,8 @@ export function NewsletterEditor({
   check,
   email,
   copyTargets,
+  templates = [],
+  templatesHref = "",
 }: {
   newsletter: {
     id: string;
@@ -70,6 +74,9 @@ export function NewsletterEditor({
   check: AudienceCheck;
   email: { enabled: boolean; reason: string | null };
   copyTargets: { id: string; name: string; slug: string }[];
+  /** Email templates without merge fields (ADR-062): newsletters are the same for everyone. */
+  templates?: OutreachTemplate[];
+  templatesHref?: string;
 }) {
   const ws = useWorkspace();
   const router = useRouter();
@@ -172,6 +179,16 @@ export function NewsletterEditor({
             >
               {formError}
             </p>
+          )}
+          {!readOnly && (
+            <TemplatePicker
+              id="nl-template"
+              templates={templates}
+              hasText={d.body.trim().length > 0}
+              manageHref={templatesHref}
+              note="Email templates with fields like {first_name} aren't listed: a newsletter is the same for everyone."
+              onPick={(t) => setD((s) => ({ ...s, body: t.body, subject: t.subject ?? s.subject }))}
+            />
           )}
           <Field id="nl-subject" label="Subject line" error={err("subject")} required>
             <Input

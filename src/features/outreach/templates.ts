@@ -84,3 +84,20 @@ export function templatesFor(
     .filter((t) => t.channel === channel && !t.archivedAt)
     .sort((x, y) => x.name.localeCompare(y.name));
 }
+
+/** Active templates for a channel whose wording fits a box of `maxBody` characters. */
+export function templatesFitting(
+  templates: OutreachTemplate[],
+  channel: TemplateChannel,
+  maxBody: number,
+): OutreachTemplate[] {
+  return templatesFor(templates, channel).filter((t) => t.body.length <= maxBody);
+}
+
+/**
+ * Templates with no merge fields at all, for messages that are the same for everyone
+ * (newsletters): a {first_name} there would go out as written.
+ */
+export function templatesWithoutFields(templates: OutreachTemplate[]): OutreachTemplate[] {
+  return templates.filter((t) => tokensIn(`${t.subject ?? ""} ${t.body}`).length === 0);
+}

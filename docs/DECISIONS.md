@@ -783,6 +783,8 @@ Each call is filed under the right business by the webhook link configured on th
 
 **Consequences:** free except AI improve, which bills Sam's Anthropic account per use (a few cents at most per suggestion) once he adds the key. Sequences and newsletters keep their own text for now; a template picker there is a small follow-up.
 
+**Follow-up (12/21):** **Start from a template** is also on each sequence step (email or text templates that fit the step) and on newsletters. Newsletters are the same for everyone, so only email templates with no merge fields are offered there. Picking one copies the wording in; the sequence or newsletter keeps its own copy, so editing the template later doesn't change it.
+
 ## ADR-063 — Text broadcast, built switched off
 
 **Context:** GoHighLevel lets Sam text a group at once. Leaving GHL needs the same, but a group text is marketing under the TCPA: it needs written consent, opt-out, quiet hours and do-not-contact checks. Rule 4 of CLAUDE.md keeps sending behind those gates.

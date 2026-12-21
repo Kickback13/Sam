@@ -14,12 +14,15 @@ export function TemplatePicker({
   hasText,
   onPick,
   manageHref,
+  note,
 }: {
   id: string;
   templates: OutreachTemplate[];
   hasText: boolean;
   onPick: (t: OutreachTemplate) => void;
   manageHref: string;
+  /** A short line under the picker, e.g. why some templates aren't listed. */
+  note?: string;
 }) {
   return (
     <div className="space-y-1.5">
@@ -53,6 +56,7 @@ export function TemplatePicker({
           ))}
         </NativeSelect>
       )}
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
     </div>
   );
 }
