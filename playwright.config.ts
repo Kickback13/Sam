@@ -64,6 +64,7 @@ export default defineConfig({
       TWILIO_API_BASE: `http://127.0.0.1:${TWILIO_MOCK_PORT}`,
       // Deal alert texts (H3, ADR-059) go to the same local mock; people still have to opt in.
       H4A_ALERT_TEXTS: "on",
+      H4A_TEXT_BROADCAST: "on",
       // Two webhooks: Housing4All's, and AZH's own agent's in the second variable (ADR-052, ADR-053).
       ELEVENLABS_WEBHOOK_SECRET: "e2e-elevenlabs-secret",
       ELEVENLABS_WEBHOOK_SECRET_2: "e2e-azh-elevenlabs-secret",
