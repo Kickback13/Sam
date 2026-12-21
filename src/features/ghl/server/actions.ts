@@ -9,7 +9,15 @@ import { writeAudit } from "@/server/audit";
 import { friendlyDbError } from "@/server/errors";
 
 import { GhlClient, ghlBaseUrl, type GhlCursor } from "../client";
-import { GHL_COLUMN_MAPPING, ghlContactToRow, planOpportunity } from "../map";
+import { toJson } from "@/lib/db/json";
+
+import {
+  GHL_COLUMN_MAPPING,
+  ghlContactKeys,
+  ghlContactToRow,
+  ghlNoteToActivity,
+  planOpportunity,
+} from "../map";
 import { loadLocalStages } from "./queries";
 import {
   createDealFromPlan,
@@ -342,4 +350,178 @@ export async function importGhlOpportunitiesPage(
   });
   if (step.created) revalidateWorkspace();
   return { ok: true, data: step };
+}
+
+// ---------------------------------------------------------------------------
+// Notes → contact timelines (after contacts; safe to re-run: each GHL note once)
+// ---------------------------------------------------------------------------
+const notesStepSchema = z.object({ workspaceId: z.uuid(), cursor: cursorSchema });
+
+export type NotesStep = {
+  next: GhlCursor;
+  contacts: number;
+  matched: number;
+  added: number;
+  already: number;
+};
+
+/**
+ * One page of GHL contacts (25): find each one here (GHL id, then email/phone), read its
+ * notes from GHL and add the new ones to that contact's timeline as notes. The client
+ * loops until `next` is null. GHL notes already imported are skipped by their id.
+ */
+export async function importGhlNotesPage(
+  input: z.input<typeof notesStepSchema>,
+): Promise<ActionResult<NotesStep> | StepError> {
+  const parsed = notesStepSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Invalid request" };
+  const ctx = await actionContext();
+  if (!ctx) return NOT_SIGNED_IN;
+  const { workspaceId, cursor } = parsed.data;
+  const client = await ghlClient(ctx, workspaceId);
+  if (!client) return NOT_CONNECTED;
+
+  let page;
+  try {
+    page = await client.listContacts(cursor, 25);
+  } catch (err) {
+    await recordError(ctx, workspaceId, err);
+    return ghlFailure(err);
+  }
+  const step: NotesStep = {
+    next: page.next,
+    contacts: page.items.length,
+    matched: 0,
+    added: 0,
+    already: 0,
+  };
+  if (page.items.length === 0) return { ok: true, data: step };
+
+  // Local contacts for this page: by GHL id first, then by email / phone.
+  const ids = page.items.map((c) => c.id);
+  const keys = page.items.map(ghlContactKeys);
+  const emails = [...new Set(keys.flatMap((k) => k.emails))];
+  const phones = [...new Set(keys.flatMap((k) => k.phones))];
+  const select = "id, ghl_contact_id, email_keys, phone_keys";
+  const queries = [
+    ctx.supabase
+      .from("contacts")
+      .select(select)
+      .eq("workspace_id", workspaceId)
+      .is("deleted_at", null)
+      .in("ghl_contact_id", ids),
+    emails.length
+      ? ctx.supabase
+          .from("contacts")
+          .select(select)
+          .eq("workspace_id", workspaceId)
+          .is("deleted_at", null)
+          .overlaps("email_keys", emails)
+      : null,
+    phones.length
+      ? ctx.supabase
+          .from("contacts")
+          .select(select)
+          .eq("workspace_id", workspaceId)
+          .is("deleted_at", null)
+          .overlaps("phone_keys", phones)
+      : null,
+  ];
+  const local: {
+    id: string;
+    ghl_contact_id: string | null;
+    email_keys: string[];
+    phone_keys: string[];
+  }[] = [];
+  for (const q of queries) {
+    if (!q) continue;
+    const { data, error } = await q;
+    if (error) return { ok: false, error: friendlyDbError(error) };
+    local.push(...(data ?? []));
+  }
+  const match = (i: number) => {
+    const c = page.items[i];
+    const k = keys[i];
+    return (
+      local.find((l) => l.ghl_contact_id === c.id) ??
+      local.find((l) => l.email_keys.some((e) => k.emails.includes(e))) ??
+      local.find((l) => l.phone_keys.some((p) => k.phones.includes(p))) ??
+      null
+    );
+  };
+
+  const toAdd: { contactId: string; ghlNoteId: string; body: string; occurredAt: string | null }[] =
+    [];
+  for (let i = 0; i < page.items.length; i++) {
+    const target = match(i);
+    if (!target) continue;
+    step.matched += 1;
+    let notes;
+    try {
+      notes = await client.listContactNotes(page.items[i].id);
+    } catch (err) {
+      await recordError(ctx, workspaceId, err);
+      // Notes added for earlier contacts on this page are kept; this page is retried.
+      if (toAdd.length) await insertNotes(ctx, workspaceId, toAdd, step);
+      const f = ghlFailure(err);
+      return {
+        ...f,
+        error: `${f.error} (${step.added} notes added so far; it continues from here.)`,
+      };
+    }
+    for (const n of notes) {
+      const a = ghlNoteToActivity(n);
+      if (a) toAdd.push({ contactId: target.id, ghlNoteId: n.id, ...a });
+    }
+  }
+  const err = await insertNotes(ctx, workspaceId, toAdd, step);
+  if (err) return { ok: false, error: err };
+  return { ok: true, data: step };
+}
+
+async function insertNotes(
+  ctx: NonNullable<Awaited<ReturnType<typeof actionContext>>>,
+  workspaceId: string,
+  notes: { contactId: string; ghlNoteId: string; body: string; occurredAt: string | null }[],
+  step: NotesStep,
+): Promise<string | null> {
+  if (notes.length === 0) return null;
+  const ghlIds = [...new Set(notes.map((n) => n.ghlNoteId))];
+  const { data: existing, error: eErr } = await ctx.supabase
+    .from("activities")
+    .select("metadata")
+    .eq("workspace_id", workspaceId)
+    .eq("type", "note")
+    .in("metadata->>ghl_note_id", ghlIds);
+  if (eErr) return friendlyDbError(eErr);
+  const have = new Set(
+    (existing ?? []).map((r) => (r.metadata as { ghl_note_id?: string } | null)?.ghl_note_id),
+  );
+  const fresh = notes.filter(
+    (n, i) => !have.has(n.ghlNoteId) && notes.findIndex((m) => m.ghlNoteId === n.ghlNoteId) === i,
+  );
+  step.already += notes.length - fresh.length;
+  if (fresh.length === 0) return null;
+  const { error } = await ctx.supabase.from("activities").insert(
+    fresh.map((n) => ({
+      workspace_id: workspaceId,
+      type: "note" as const,
+      subject_type: "contact" as const,
+      subject_id: n.contactId,
+      body: n.body,
+      ...(n.occurredAt ? { occurred_at: n.occurredAt } : {}),
+      metadata: toJson({ source: "ghl", ghl_note_id: n.ghlNoteId }),
+      created_by: ctx.user.id,
+    })),
+  );
+  if (error) return error.code === "42501" ? "Viewers can't import notes." : friendlyDbError(error);
+  step.added += fresh.length;
+  await writeAudit(ctx.supabase, {
+    workspaceId,
+    actorId: ctx.user.id,
+    action: "ghl.notes_imported",
+    entityType: "ghl",
+    diff: { count: fresh.length },
+  });
+  return null;
 }

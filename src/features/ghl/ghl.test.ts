@@ -292,3 +292,34 @@ describe("GhlClient", () => {
     expect(ghlBaseUrl({})).toBe("https://services.leadconnectorhq.com");
   });
 });
+
+describe("GHL notes", () => {
+  it("turns a GHL note into a plain-text timeline note", async () => {
+    const { ghlNoteToActivity } = await import("./map");
+    expect(
+      ghlNoteToActivity({
+        id: "n1",
+        body: "<p>Owner wants <b>3%</b> cap&nbsp;rate</p><p>Call back &amp; send comps</p>",
+        dateAdded: "2026-03-01T17:00:00.000Z",
+      }),
+    ).toEqual({
+      body: "From GoHighLevel: Owner wants 3% cap rate\nCall back & send comps",
+      occurredAt: "2026-03-01T17:00:00.000Z",
+    });
+    expect(ghlNoteToActivity({ id: "n2", body: "<p> </p>" })).toBeNull();
+    expect(ghlNoteToActivity({ id: "n3", body: "x", dateAdded: "nope" })?.occurredAt).toBeNull();
+  });
+
+  it("keys a GHL contact like local contacts", async () => {
+    const { ghlContactKeys } = await import("./map");
+    expect(
+      ghlContactKeys({
+        id: "c1",
+        email: "Owner@Example.com",
+        phone: "(619) 555-0100",
+        additionalEmails: [{ email: "owner@example.com" }],
+        additionalPhones: ["619-555-0101"],
+      }),
+    ).toEqual({ emails: ["owner@example.com"], phones: ["+16195550100", "+16195550101"] });
+  });
+});

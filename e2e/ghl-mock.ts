@@ -126,6 +126,25 @@ export function startGhlMock(state: GhlMockState = createGhlMockState()): Promis
         },
       });
     }
+    const notes = url.pathname.match(/^\/contacts\/([^/]+)\/notes$/);
+    if (notes)
+      return json(200, {
+        notes:
+          notes[1] === "ghl_merge"
+            ? [
+                {
+                  id: "note_1",
+                  body: "<p>Wants a <b>kitchen</b> quote</p>",
+                  dateAdded: "2026-03-01T17:00:00.000Z",
+                },
+                {
+                  id: "note_2",
+                  body: "Call back after 5 &amp; send photos",
+                  dateAdded: "2026-03-02T17:00:00.000Z",
+                },
+              ]
+            : [],
+      });
     if (url.pathname === "/opportunities/pipelines") return json(200, { pipelines });
     if (url.pathname === "/opportunities/search")
       return json(200, { opportunities, meta: { total: opportunities.length } });

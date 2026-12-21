@@ -9,7 +9,9 @@
  * the do-not-send list. SMS consent is never inferred — GHL has no consent
  * record, so every imported contact starts with "No SMS consent".
  */
-import type { GhlContact, GhlOpportunity, GhlPipeline } from "./client";
+import { normalizeEmail, normalizePhone } from "@/lib/normalize";
+
+import type { GhlContact, GhlNote, GhlOpportunity, GhlPipeline } from "./client";
 
 /** Header → import field, using the headers GHL's CSV export uses. */
 export const GHL_COLUMN_MAPPING = {
@@ -83,6 +85,39 @@ export function ghlContactToRow(c: GhlContact): GhlRawRow {
   };
   if (!row["First Name"] && !row["Last Name"]) row.Name = cell(c.name);
   return row;
+}
+
+/** Every email and phone on a GHL contact, normalized the way local contacts are keyed. */
+export function ghlContactKeys(c: GhlContact): { emails: string[]; phones: string[] } {
+  const emails = [c.email, ...(extraValues(c.additionalEmails, "email")?.split(", ") ?? [])]
+    .map((e) => normalizeEmail(e))
+    .filter((e): e is string => Boolean(e));
+  const phones = [c.phone, ...(extraValues(c.additionalPhones, "phone")?.split(", ") ?? [])]
+    .map((p) => normalizePhone(p))
+    .filter((p): p is string => Boolean(p));
+  return { emails: [...new Set(emails)], phones: [...new Set(phones)] };
+}
+
+/** A GHL note as a timeline note: plain text (HTML tags stripped), when it was written. */
+export function ghlNoteToActivity(n: GhlNote): { body: string; occurredAt: string | null } | null {
+  const text = (n.body ?? "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|li)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  if (!text) return null;
+  const at =
+    n.dateAdded && !Number.isNaN(Date.parse(n.dateAdded))
+      ? new Date(n.dateAdded).toISOString()
+      : null;
+  return { body: `From GoHighLevel: ${text}`.slice(0, 20000), occurredAt: at };
 }
 
 /** Phones whose texting is turned off in GHL (SMS DND or all-channel DND). */

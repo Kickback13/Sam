@@ -768,3 +768,17 @@ Each call is filed under the right business by the webhook link configured on th
 - Hidden for do-not-contact contacts (the server refuses too) and for viewers. No database change.
 
 **Consequences:** free and allowed by LinkedIn. Saved custom drafts come with the templates library.
+
+## ADR-064 — GoHighLevel exit: notes come across too
+
+**Context:** Before Sam leaves GoHighLevel, everything he relies on there must be in the app. A check of the import (work item 9) found tags (on every contact) and pipeline stages (through the stage-mapping screen) already come across. Contact **notes** did not, because GHL keeps them behind a separate call per contact.
+
+**Decision:** a third import step, **3. Notes**, on Settings → Integrations → GoHighLevel.
+
+- It reads each GHL contact's notes (`GET /contacts/{id}/notes`, covered by the existing `contacts.readonly` permission).
+- It finds the contact here by GHL id, then by email or phone, and adds each note to that contact's timeline as a note, dated when it was written in GHL.
+- HTML is stripped to plain text.
+- Each GHL note is copied once (`metadata.ghl_note_id`), so re-running is safe. It pages 25 contacts at a time and waits out GHL's rate limit.
+- No database change.
+
+**Consequences:** contacts, tags, DND/opt-outs, opportunities, stages and notes all move over. Not moved: GHL conversations (texts/emails) and calendars, which Sam keeps in GHL until he switches messaging over (see the replacement forms work in item 9).
