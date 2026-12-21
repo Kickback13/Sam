@@ -873,3 +873,14 @@ Each call is filed under the right business by the webhook link configured on th
 - A match outside San Diego County (FIPS 06073) is saved with a warning. An address with no match is remembered in `field_sources.geocode_miss`, so the bulk button moves on; editing the address clears it.
 
 **Consequences:** free and on now, with no database update. Distance-based comps work for any property with a clean address. The Census geocoder can be slow or briefly down; the app says so and nothing changes. Map display (Mapbox) stays not connected.
+
+## ADR-070 — HUD Fair Market Rents as a free rent reference
+
+**Context:** Deal analysis needs a sanity check on rent assumptions. RentCast's rent estimate costs money per request (ADR-042, W14). HUD publishes Fair Market Rents, by ZIP code (Small Area FMRs) in metros like San Diego, through a free API at huduser.gov that only needs a free account token.
+
+**Decision:** a read-only **HUD fair market rent** card on the analysis page (`src/features/h4a/components/analysis/hud-rent-card.tsx`, logic in `src/features/h4a/rents/hud.ts`). It maps the property's county to HUD's entity id (San Diego and the five neighboring counties), calls `GET /fmr/data/{entity}` with `Authorization: Bearer HUD_API_TOKEN`, and shows Studio to 4-bedroom rents for the property's ZIP, or the area-wide row when HUD has no ZIP rows. The source line names HUD, the fiscal year and the ZIP. Answers are cached for a day. It never fills an analysis input: FMR is a 40th-percentile **gross** rent (rent plus utilities) used for Section 8 limits, so it is a reference, not an estimate of market rent.
+
+- Off until `HUD_API_TOKEN` (20+ characters) is set in the hosting settings; the card then says **Not connected** with how to get the token. `HUD_API_BASE` exists for tests only (e2e uses `e2e/hud-mock.ts`).
+- The token is a server environment variable, not per workspace: it's free, read-only public data, so it doesn't need Vault.
+
+**Consequences:** free, no database update. Sam creates the HUD USER account (it's his account) and Keanu or Michael adds the token in Vercel.

@@ -219,3 +219,8 @@ Generate a key pair once on any computer with Node: `npx web-push generate-vapid
 - `NETWORK_PUSH_SUBJECT`: `mailto:` plus Sam's business email
 
 Redeploy. The team page then shows "Push notifications: on" and members get the opt-in button.
+
+## HUD USER (free): Fair Market Rents
+
+1. Sam creates a free account at **huduser.gov → Datasets → API** (sign up with his own email), then **Create New Token**. No card, no plan.
+2. Keanu or Michael adds it in Vercel as `HUD_API_TOKEN` (Production and Preview), then redeploys. The **HUD fair market rent** card on deal analysis lights up (ADR-070).

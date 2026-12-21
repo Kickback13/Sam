@@ -43,7 +43,7 @@ export async function getAnalysisData(workspaceId: string, propertyId: string) {
     supabase
       .from("properties")
       .select(
-        "id, name, address, city, state, zip, units, building_sqft, year_built, field_sources, deleted_at",
+        "id, name, address, city, state, zip, county, units, building_sqft, year_built, field_sources, deleted_at",
       )
       .eq("workspace_id", workspaceId)
       .eq("id", propertyId)

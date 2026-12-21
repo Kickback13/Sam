@@ -26,6 +26,7 @@ Things the build can't finish without Sam: a decision, an account, a file, or OK
 | W11 | **Google Calendar**: connect his calendar so bookings show on it and busy times are blocked.                    | 2026-11-17    | The booking page (and the AI's bookings) checks his real calendar. |
 | W12 | **Google Business Profile manager access** for both businesses (add the team as Managers, not Owners).          | 2026-11-17    | Review requests and profile updates from the team.                 |
 | W13 | **Housing4All GoHighLevel login** (AZH's is already shared) to export tags, notes and stages before cancelling. | 2026-10-28    | A clean Housing4All import before GoHighLevel is cancelled.        |
+| W23 | **HUD USER token** (free): a huduser.gov account, then API → Create token. Send it to Keanu or Michael.         | 2026-12-21    | HUD fair market rents for each ZIP on deal analysis.               |
 
 ## Needs Sam's OK because it costs money
 
