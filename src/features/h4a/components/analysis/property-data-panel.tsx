@@ -11,8 +11,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, formatDate, formatDateTime, formatNumber } from "@/lib/format";
 
+import { classifyOwner } from "../../owners/record-owner";
 import { formatAddress, propertyFacts } from "../../property-data/rentcast";
 import { fetchPropertyData } from "../../server/property-data";
+import { linkRecordOwner } from "../../server/record-owner";
 import type { DataApiState, PropertyPulls } from "../../server/property-data-queries";
 
 const KIND_LABEL = { record: "property record", value: "value estimate", rent: "rent estimate" };
@@ -37,10 +39,13 @@ export function PropertyDataPanel({
   propertyId,
   state,
   pulls,
+  owner,
 }: {
   propertyId: string;
   state: DataApiState;
   pulls: PropertyPulls;
+  /** The owner already linked to the property, if any (ADR-073). */
+  owner?: { kind: "contact" | "company"; id: string; name: string } | null;
 }) {
   const ws = useWorkspace();
   const router = useRouter();
@@ -70,6 +75,26 @@ export function PropertyDataPanel({
   };
 
   const facts = pulls.record ? propertyFacts(pulls.record.payload) : null;
+
+  const ownerKind = facts?.ownerNames[0]
+    ? classifyOwner(facts.ownerNames[0], pulls.record?.payload.owner?.type)?.kind
+    : undefined;
+
+  const linkOwner = () => {
+    setBusy("owner");
+    start(async () => {
+      const r = await linkRecordOwner({ workspaceId: ws.id, propertyId });
+      setBusy(null);
+      if (!r.ok) {
+        toast.error(r.error);
+        return;
+      }
+      toast.success(
+        `${r.data.name} ${r.data.created ? "added to" : "linked from"} ${r.data.kind === "contact" ? "People" : "Companies"} as the owner`,
+      );
+      router.refresh();
+    });
+  };
 
   return (
     <Card data-testid="property-data-card">
@@ -182,6 +207,30 @@ export function PropertyDataPanel({
                   .join(" · ")}
               </p>
             )}
+            <div className="pt-1" data-testid="record-owner">
+              {owner ? (
+                <p className="text-xs text-muted-foreground">
+                  Owner on file:{" "}
+                  <Link
+                    className="font-semibold text-brand-accent-text underline"
+                    href={`/w/${ws.slug}/${owner.kind === "contact" ? "people" : "companies"}/${owner.id}`}
+                  >
+                    {owner.name}
+                  </Link>
+                </p>
+              ) : facts.ownerNames.length > 0 && ws.canWrite ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={linkOwner}
+                  disabled={pending}
+                  data-testid="link-record-owner"
+                >
+                  {busy === "owner" && <Loader2 className="animate-spin" aria-hidden />}
+                  Add owner to {ownerKind === "entity" ? "Companies" : "People"}
+                </Button>
+              ) : null}
+            </div>
             <Source at={pulls.record.fetchedAt} />
           </section>
         )}

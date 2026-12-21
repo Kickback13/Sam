@@ -116,7 +116,7 @@ The property-data and AI-summary cards say **Not connected** until RentCast and 
 
 - **HUD fair market rent** (on the analysis page, free): Studio to 4-bedroom rents HUD publishes for the property's ZIP, with the year. It's a 40th-percentile rent that includes utilities, so use it as a floor-style check on your rent assumption, not as the market rent. It says **Not connected** until the free HUD token is added.
 
-- **Ownership, tax & estimates** (on the analysis page, once RentCast is connected): _Fetch property record_ fills in owner, mailing address, last sale, assessed value and tax, each marked "Source: RentCast" with the date, and only fills fields that were blank. _Value estimate_ and _rent estimate_ show RentCast's number with its range and comparables. Each button is one request; the page shows how many are left this month.
+- **Ownership, tax & estimates** (on the analysis page, once RentCast is connected): _Fetch property record_ fills in owner, mailing address, last sale, assessed value and tax, each marked "Source: RentCast" with the date, and only fills fields that were blank. Once a record is fetched, **Add owner to People** (or **Companies**, for a trust or LLC) creates the owner with their mailing address and links them to the property, without another request. If someone with that name is already in People or Companies, it links them instead of making a duplicate. _Value estimate_ and _rent estimate_ show RentCast's number with its range and comparables. Each button is one request; the page shows how many are left this month.
 
 ### Outreach
 

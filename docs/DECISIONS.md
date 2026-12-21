@@ -910,3 +910,17 @@ Each call is filed under the right business by the webhook link configured on th
 - Without RentCast, the card says **Record check: Not connected** with a link to Settings → Integrations.
 
 **Consequences:** free with RentCast's developer plan. Needs a database update (`docs/db-updates/2026-12-h4a-listing-record-check.sql`). The `CountyRecordsAdapter` interface (ADR-024) stays for an official county source later (an assessor roll purchase or SanGIS access).
+
+## ADR-073 — Add the owner of record to People or Companies
+
+**Context:** a RentCast property record (ADR-042) names the owner of record and their mailing address, but the analysis page only displayed it. To reach an owner, someone had to retype them into People and link them to the property by hand. The prospects list (H5) ranks long-hold owners only when the property has a linked owner.
+
+**Decision:** under **Public record** on the analysis page, a writer sees **Add owner to People** (a person) or **Add owner to Companies** (a trust, LLC, partnership, estate…) when the record names an owner and the property has none linked yet.
+
+- The owner comes from the **latest saved record** on the server, never from the browser, so it makes **no new RentCast request** and works even after RentCast is disconnected.
+- RentCast's own owner type ("Individual" / "Organization") decides person or entity; without it, words like LLC, Trust or Partners do. All-caps names are tidied ("JOHN SMITH" → "John Smith"); "SMITH, JOHN" is read as last, first.
+- An existing contact or company with the same name (case-insensitive) is reused, not duplicated. A new one gets the mailing address, role Owner (for people), source "RentCast property record", and a note naming the record and its fetch date, plus any co-owners on title.
+- The property's owner field gets a field source "RentCast property record" with the record's fetch time. An owner that's already set is never replaced. The action writes `property.owner_linked` to the audit log.
+- No phone or email is added (the record has none), and no message is sent. Outreach still goes through the existing compliance gates.
+
+**Consequences:** no database change. Free with RentCast's developer plan.
