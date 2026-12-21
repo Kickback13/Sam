@@ -825,3 +825,16 @@ Each call is filed under the right business by the webhook link configured on th
 - Nothing is sent to the person who fills in the form.
 
 **Consequences:** with this and ADR-064, every GoHighLevel form and the data import have an in-app replacement. Swapping the forms on the live websites (thehousing4all.com, azhbuilders.com) is a manual step once Sam's OK'd: paste the embed code from the settings page. Needs a database update (`docs/db-updates/2026-12-h4a-web-forms.sql`).
+
+## ADR-066 — Google review requests: a ready-to-send message, sent by a person
+
+**Context:** Housing4All's Google Business Profile has 3 reviews; AZH has 42 (CONTRACT-STATUS M4). AZH's project pipeline ends in a **Review** stage, and Sam's team asks happy clients for reviews by hand. Rule 4 of CLAUDE.md keeps the app from sending messages by itself.
+
+**Decision:**
+
+- One new optional setting, `outreach_settings.google_review_url` (migration `20261229010000`): the "Ask for reviews" link from the business's Google Business Profile. Only `https://` links of 500 characters or fewer, without spaces. Owners and admins set it in **Settings → Outreach → Google reviews**; the table's existing rules apply.
+- An **Ask for a Google review** card on each contact page (writers only), with a starter message per business (Housing4All or AZH) by email or text, filled in for the person with the link. The person can edit it, **Copy** it, or open it in their own email (`mailto:`) or texts (`sms:`), then **I asked: log it** puts "Asked for a Google review" on the timeline and in the audit log (`review_request.logged`).
+- The same gates as all outreach: email needs no do-not-contact, unsubscribe or do-not-send entry (the newsletter footer rules don't apply to a personal email); a text needs **written** consent, no STOP, a mobile number and texting hours, the marketing rule, to be safe. A failed check shows its reason and disables Copy, Open and Log for that channel. Hidden for do-not-contact contacts (the server refuses too).
+- Without a link, the card points to Settings → Outreach.
+
+**Consequences:** free, no account needed, nothing is sent by the app. Needs a database update (`docs/db-updates/2026-12-h4a-review-requests.sql`); until it's applied on production, saving Settings → Outreach would fail, so the PR merges only after the update.

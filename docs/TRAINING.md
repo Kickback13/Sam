@@ -98,6 +98,7 @@ Your contacts: brokers, owners, property managers. Each contact page shows phone
   - do-not-call;
   - quiet hours (8am–9pm by default; changeable in Settings → Outreach).
 - If someone texts **STOP** (for example, a reply to your own phone), press **"… texted STOP"** on their page. That number is never texted again.
+- **Ask for a Google review:** once an owner or admin adds the business's Google review link in **Settings → Outreach → Google reviews**, each contact page has a ready-to-send thank-you with the link. Pick **Email** or **Text**, edit it if you like, then **Open in my email** / **Open in my texts** (or **Copy**) and send it yourself. Press **I asked: log it** so it shows on their timeline. The same rules as other outreach apply: no email to someone who unsubscribed, and a text only with written texting consent, no STOP and inside texting hours. The card says why when it can't.
 - **LinkedIn card:** a starter connection note or message, already filled in for this person. Edit it (or pick **Start from a template**), press **Copy**, then **Find on LinkedIn** to open LinkedIn's own search in a new tab and paste it there. Back in the app, press **I sent it: log it** so it shows on their timeline. The character count stops you going over LinkedIn's limit (300 for a connection note). The app never signs in to or sends anything on LinkedIn, and the card is hidden for do-not-contact people.
 
 ### Properties and Analyze
@@ -231,7 +232,7 @@ The AI phone receptionist (once Twilio and ElevenLabs are connected):
 - **Members & invites:** who has access, and their role.
 - **Pipelines:** stage names and order.
 - **Buy box:** what counts as a deal.
-- **Outreach:** sender name, From address, mailing address.
+- **Outreach:** sender name, From address, mailing address, texting hours, and the **Google review link** (from your Google Business Profile → Ask for reviews).
 - **Integrations:**
   - forwarding address for alert emails;
   - GoHighLevel connection and import: **1. Contacts** (with tags and opt-outs), **2. Opportunities** (deals, with their stages), **3. Notes** (each note lands on the contact's timeline, dated when it was written; running it again doesn't copy notes twice);

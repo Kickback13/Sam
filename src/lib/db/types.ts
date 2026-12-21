@@ -3923,6 +3923,7 @@ export type Database = {
         Row: {
           created_at: string;
           from_email: string | null;
+          google_review_url: string | null;
           mailing_address: string | null;
           reply_to: string | null;
           sender_name: string | null;
@@ -3937,6 +3938,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           from_email?: string | null;
+          google_review_url?: string | null;
           mailing_address?: string | null;
           reply_to?: string | null;
           sender_name?: string | null;
@@ -3950,6 +3952,7 @@ export type Database = {
         Update: {
           created_at?: string;
           from_email?: string | null;
+          google_review_url?: string | null;
           mailing_address?: string | null;
           reply_to?: string | null;
           sender_name?: string | null;
