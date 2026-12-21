@@ -3,7 +3,12 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/common/page-header";
 import { LettersComposer } from "@/features/outreach/components/letters-composer";
 import { OutreachTabs } from "@/features/outreach/components/outreach-chrome";
-import { getOutreachSettings, loadLetterContacts } from "@/features/outreach/server/queries";
+import {
+  getOutreachSettings,
+  loadLetterContacts,
+  loadTemplates,
+} from "@/features/outreach/server/queries";
+import { templatesFor } from "@/features/outreach/templates";
 import { getWorkspaceContext } from "@/server/workspace";
 
 export const metadata: Metadata = { title: "Letters" };
@@ -11,9 +16,10 @@ export const metadata: Metadata = { title: "Letters" };
 export default async function LettersPage({ params }: PageProps<"/w/[slug]/outreach/letters">) {
   const { slug } = await params;
   const { workspace } = await getWorkspaceContext(slug);
-  const [contacts, settings] = await Promise.all([
+  const [contacts, settings, templates] = await Promise.all([
     loadLetterContacts(workspace.id),
     getOutreachSettings(workspace.id),
+    loadTemplates(workspace.id),
   ]);
   return (
     <>
@@ -27,6 +33,8 @@ export default async function LettersPage({ params }: PageProps<"/w/[slug]/outre
         senderName={settings.senderName}
         returnAddress={settings.mailingAddress}
         settingsHref={`/w/${slug}/settings/outreach`}
+        templates={templatesFor(templates, "letter")}
+        templatesHref={`/w/${slug}/outreach/templates`}
       />
     </>
   );

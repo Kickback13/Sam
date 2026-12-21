@@ -21,6 +21,8 @@ import {
 } from "../letters";
 import { MERGE_FIELDS } from "../sequences";
 import { recordLetterPrint } from "../server/letter-actions";
+import type { OutreachTemplate } from "../templates";
+import { TemplatePicker } from "./template-picker";
 
 type Draft = {
   title: string;
@@ -69,6 +71,9 @@ type ComposerProps = {
   senderName: string | null;
   returnAddress: string | null;
   settingsHref: string;
+  /** Saved letter templates (ADR-062). */
+  templates?: OutreachTemplate[];
+  templatesHref?: string;
 };
 
 /**
@@ -104,6 +109,8 @@ function Composer({
   senderName,
   returnAddress,
   settingsHref,
+  templates = [],
+  templatesHref = "",
   storageKey,
   initial,
 }: ComposerProps & { storageKey: string; initial: Draft }) {
@@ -189,6 +196,13 @@ function Composer({
             maxLength={120}
           />
         </Field>
+        <TemplatePicker
+          id="letter-template"
+          templates={templates}
+          hasText={d.body.trim().length > 0}
+          manageHref={templatesHref}
+          onPick={(t) => setD((s) => ({ ...s, body: t.body, title: s.title || t.name }))}
+        />
         <Field
           id="letter-body"
           label="Letter"
