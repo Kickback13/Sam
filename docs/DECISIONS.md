@@ -768,3 +768,17 @@ Each call is filed under the right business by the webhook link configured on th
 - Hidden for do-not-contact contacts (the server refuses too) and for viewers. No database change.
 
 **Consequences:** free and allowed by LinkedIn. Saved custom drafts come with the templates library.
+
+## ADR-062 — Outreach templates library, with an optional "AI improve"
+
+**Context:** Sam and Vianney reuse the same wording for owner emails, texts, letters and LinkedIn notes. GoHighLevel keeps these as snippets; leaving GHL needs a home for them. Sam also asked for help polishing wording.
+
+**Decision:**
+
+- New table `outreach_templates` (migration `20261227010000`): name, channel (email, text, letter, LinkedIn), subject (email only), body with merge fields. Length limits match each channel (text 1,600, LinkedIn 8,000). Members read; owners, admins and agents add and edit, signed with their user id. A template's channel and workspace can't change.
+- **Never removed, only archived** (`archived_at`): archived templates leave the pickers but stay listed, so past wording stays traceable. No delete permission is granted.
+- **Outreach → Templates** lists, adds, edits, archives and restores. **Start from a template** pickers in Letters and on each contact's LinkedIn card (filled in for that person).
+- **AI improve** (Claude Opus 5.5, structured output, low effort, server-side fallback if a request is declined) suggests better wording. It sends only the template's text, never contact details, and the person decides whether to use the suggestion. A suggestion that drops or invents a merge field, or doesn't fit the channel, is not shown. Writers only; each use is audit-logged (`template.ai_suggested`).
+- **Off until connected:** the button shows only when `ANTHROPIC_API_KEY` is set (the same key as AI deal summaries, ADR-027); otherwise the card says "Not connected". Templates work without it.
+
+**Consequences:** free except AI improve, which bills Sam's Anthropic account per use (a few cents at most per suggestion) once he adds the key. Sequences and newsletters keep their own text for now; a template picker there is a small follow-up.

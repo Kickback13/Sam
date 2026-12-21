@@ -6,7 +6,7 @@ import { goto, signIn } from "./helpers";
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
-test("Outreach works at 390px: list, editor, audience check, letters, do-not-send, settings — no sideways scroll", async ({
+test("Outreach works at 390px: list, editor, audience check, letters, templates, do-not-send, settings — no sideways scroll", async ({
   page,
 }) => {
   const [nl] = await sql<{ id: string }>(
@@ -21,6 +21,7 @@ test("Outreach works at 390px: list, editor, audience check, letters, do-not-sen
     `/w/${E2E_REALTY}/outreach`,
     `/w/${E2E_REALTY}/outreach/newsletters/${nl.id}`,
     `/w/${E2E_REALTY}/outreach/letters`,
+    `/w/${E2E_REALTY}/outreach/templates`,
     `/w/${E2E_REALTY}/outreach/do-not-send`,
     `/w/${E2E_REALTY}/settings/outreach`,
   ]) {
