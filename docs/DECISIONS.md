@@ -873,3 +873,16 @@ Each call is filed under the right business by the webhook link configured on th
 - A match outside San Diego County (FIPS 06073) is saved with a warning. An address with no match is remembered in `field_sources.geocode_miss`, so the bulk button moves on; editing the address clears it.
 
 **Consequences:** free and on now, with no database update. Distance-based comps work for any property with a clean address. The Census geocoder can be slow or briefly down; the app says so and nothing changes. Map display (Mapbox) stays not connected.
+
+## ADR-072 — Check a Deal Finder listing against its property record (RentCast)
+
+**Context:** ADR-024 left county verification "Not connected": there's no free, allowed San Diego County API. RentCast (already connected for property data, ADR-042) returns the property record built from county assessor data: APN, units, year built, owner of record and last sale. RentCast has a free developer plan, so Sam can turn this on at no cost.
+
+**Decision:** on a Deal Finder listing, the verification card shows **Check the property record (1 request)** once RentCast is connected:
+
+- One RentCast property-record request for the listing's address. The listing's APN (matched by digits), units and year built are compared with the record, field by field, with a verdict: matches, differs, or nothing to compare. Owner of record and last sale are shown for context, with the source and fetch time.
+- **Nothing on the listing changes.** A person still clicks Mark verified or Mark mismatch. "RentCast property record (from county assessor data)" is now one of the sources they can pick.
+- Every request counts against the same monthly limit as property data. Migration `20261231010000_h4a_listing_record_check` lets a `property_data_pulls` row belong to a listing (`listing_id`) instead of a property: exactly one of the two, the listing in the same workspace, cascade on delete. The suite is `supabase/tests/h4a_listing_record_check_rls.sql`.
+- Without RentCast, the card says **Record check: Not connected** with a link to Settings → Integrations.
+
+**Consequences:** free with RentCast's developer plan. Needs a database update (`docs/db-updates/2026-12-h4a-listing-record-check.sql`). The `CountyRecordsAdapter` interface (ADR-024) stays for an official county source later (an assessor roll purchase or SanGIS access).

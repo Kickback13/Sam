@@ -4387,9 +4387,10 @@ export type Database = {
           fetched_by: string | null;
           id: string;
           kind: string;
+          listing_id: string | null;
           message: string | null;
           payload: Json | null;
-          property_id: string;
+          property_id: string | null;
           provider: string;
           status: string;
           workspace_id: string;
@@ -4400,9 +4401,10 @@ export type Database = {
           fetched_by?: string | null;
           id?: string;
           kind: string;
+          listing_id?: string | null;
           message?: string | null;
           payload?: Json | null;
-          property_id: string;
+          property_id?: string | null;
           provider?: string;
           status: string;
           workspace_id: string;
@@ -4412,9 +4414,10 @@ export type Database = {
           fetched_by?: string | null;
           id?: string;
           kind?: string;
+          listing_id?: string | null;
           message?: string | null;
           payload?: Json | null;
-          property_id?: string;
+          property_id?: string | null;
           provider?: string;
           status?: string;
           workspace_id?: string;
@@ -4426,6 +4429,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "property_data_pulls_listing_fkey";
+            columns: ["workspace_id", "listing_id"];
+            isOneToOne: false;
+            referencedRelation: "h4a_listings";
+            referencedColumns: ["workspace_id", "id"];
           },
           {
             foreignKeyName: "property_data_pulls_workspace_id_fkey";
