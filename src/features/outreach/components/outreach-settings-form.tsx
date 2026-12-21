@@ -26,6 +26,7 @@ export type OutreachSettingsInitial = {
   time_zone: string;
   sms_send_from: string;
   sms_send_until: string;
+  google_review_url: string;
 };
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -179,6 +180,22 @@ export function OutreachSettingsForm({
             ))}
           </NativeSelect>
         </Field>
+      </FormSection>
+      <FormSection
+        title="Google reviews"
+        description="Your Google Business Profile's review link. Each contact page then has an Ask for a Google review card with a ready-to-send message. The app never sends it: you copy it or open it in your own email or texts."
+      >
+        {text(
+          "google_review_url",
+          "Google review link",
+          "In your Google Business Profile, choose Ask for reviews and copy the link (starts with https://). Leave empty to hide the card.",
+          {
+            type: "url",
+            inputMode: "url",
+            autoComplete: "off",
+            placeholder: "https://g.page/r/…/review",
+          },
+        )}
       </FormSection>
       {!readOnly && (
         <div className="sticky bottom-16 flex justify-end gap-2 border-t bg-card py-3 lg:bottom-0">

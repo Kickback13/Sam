@@ -37,6 +37,15 @@ export const outreachSettingsSchema = z
     time_zone: z.enum(TIME_ZONES.map((t) => t.value) as [string, ...string[]]),
     sms_send_from: hour(8, 20),
     sms_send_until: hour(9, 21),
+    // Google review link (ADR-066): https only, as the database checks.
+    google_review_url: z
+      .string()
+      .trim()
+      .max(500, "Must be 500 characters or fewer")
+      .nullish()
+      .transform((v) => v || null)
+      .refine((v) => v === null || /^https:\/\/\S+$/.test(v), "Paste the full https:// link")
+      .optional(),
   })
   .refine((v) => v.sms_send_from < v.sms_send_until, {
     path: ["sms_send_until"],

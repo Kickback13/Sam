@@ -12,6 +12,7 @@ import { NewTaskDialog } from "@/components/tasks/new-task-dialog";
 import { ContactHub } from "@/features/azh/components/contact-hub";
 import { getContactHub } from "@/features/azh/server/hub";
 import { ContactLinkedIn } from "@/features/outreach/components/contact-linkedin";
+import { ContactReview } from "@/features/outreach/components/contact-review";
 import { loadTemplates } from "@/features/outreach/server/queries";
 import { templatesFor } from "@/features/outreach/templates";
 import { ContactSequences } from "@/features/outreach/components/contact-sequences";
@@ -335,6 +336,21 @@ export default async function ContactPage({ params }: PageProps<"/w/[slug]/peopl
               my_name: user.name,
             }}
           />
+          {canWrite && (
+            <ContactReview
+              workspaceId={workspace.id}
+              contactId={c.id}
+              contact={c}
+              settingsHref={`/w/${slug}/settings/outreach`}
+              vars={{
+                first_name: c.first_name,
+                last_name: c.last_name,
+                full_name: name,
+                company: c.company?.name ?? null,
+                my_name: user.name,
+              }}
+            />
+          )}
           <Card>
             <CardHeader className="flex-row items-center justify-between">
               <CardTitle>Open tasks</CardTitle>

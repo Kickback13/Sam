@@ -41,6 +41,7 @@ export default async function OutreachSettingsPage({
           time_zone: s.timeZone,
           sms_send_from: String(s.smsSendFrom),
           sms_send_until: String(s.smsSendUntil),
+          google_review_url: s.googleReviewUrl ?? "",
         }}
       />
     </div>

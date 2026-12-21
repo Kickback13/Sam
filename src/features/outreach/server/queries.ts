@@ -23,6 +23,8 @@ export type OutreachSettings = {
   timeZone: string;
   smsSendFrom: number;
   smsSendUntil: number;
+  /** Google review link (ADR-066). */
+  googleReviewUrl: string | null;
   updatedAt: string | null;
 };
 
@@ -34,6 +36,7 @@ export const EMPTY_SETTINGS: OutreachSettings = {
   timeZone: DEFAULT_TIME_ZONE,
   smsSendFrom: DEFAULT_SEND_FROM,
   smsSendUntil: DEFAULT_SEND_UNTIL,
+  googleReviewUrl: null,
   updatedAt: null,
 };
 
@@ -55,7 +58,7 @@ export async function getOutreachSettings(
   const { data, error } = await db
     .from("outreach_settings")
     .select(
-      "sender_name, from_email, reply_to, mailing_address, time_zone, sms_send_from, sms_send_until, updated_at",
+      "sender_name, from_email, reply_to, mailing_address, time_zone, sms_send_from, sms_send_until, google_review_url, updated_at",
     )
     .eq("workspace_id", workspaceId)
     .maybeSingle();
@@ -69,6 +72,7 @@ export async function getOutreachSettings(
     timeZone: data.time_zone,
     smsSendFrom: data.sms_send_from,
     smsSendUntil: data.sms_send_until,
+    googleReviewUrl: data.google_review_url,
     updatedAt: data.updated_at,
   };
 }
