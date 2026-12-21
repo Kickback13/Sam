@@ -861,6 +861,19 @@ Each call is filed under the right business by the webhook link configured on th
 
 **Consequences:** no behavior change for anyone using the app. Needs a database update (`docs/db-updates/2026-12-h4a-db-hardening.sql`). Still open from the advisor, as dashboard settings for Sam/Keanu: leaked-password protection (Auth → Passwords, may need the Pro plan) and the Auth connection setting (percentage instead of a fixed 10).
 
+## ADR-069 — Map location from the free US Census geocoder
+
+**Context:** Suggested comps (ADR-042) measure distance in miles only when both properties have coordinates, and coordinates came only from RentCast (not connected) or by hand. The "needs Sam's OK and cost" list had nothing free for location. The US Census Bureau runs a public geocoder (geocoding.geo.census.gov): free, no account, no key, public-domain data, and it returns the county too.
+
+**Decision:**
+
+- `src/features/h4a/geocode/census.ts` calls `geographies/onelineaddress` (benchmark `Public_AR_Current`, layer Counties) with only the street, city, state and ZIP. Every field is read defensively; anything odd counts as no match. `CENSUS_GEOCODER_BASE` points e2e at a local mock (`e2e/census-mock.ts`).
+- **Map location** card on each property: coordinates with their source chip, an **Open in Google Maps** link (a plain link, no key), and **Find on map (free)** for writers. The Properties list shows **Find on map (free, 25 at a time)** when properties have an address but no coordinates.
+- What a match may change (`censusPatch`): coordinates when they're blank or came from the Census before; ZIP and county only when blank. Entered, imported and RentCast values are never overwritten. Each filled field is stamped `US Census Geocoder (matched "…")`, and the lookup is written to the audit log (`property.located`).
+- A match outside San Diego County (FIPS 06073) is saved with a warning. An address with no match is remembered in `field_sources.geocode_miss`, so the bulk button moves on; editing the address clears it.
+
+**Consequences:** free and on now, with no database update. Distance-based comps work for any property with a clean address. The Census geocoder can be slow or briefly down; the app says so and nothing changes. Map display (Mapbox) stays not connected.
+
 ## ADR-070 — HUD Fair Market Rents as a free rent reference
 
 **Context:** Deal analysis needs a sanity check on rent assumptions. RentCast's rent estimate costs money per request (ADR-042, W14). HUD publishes Fair Market Rents, by ZIP code (Small Area FMRs) in metros like San Diego, through a free API at huduser.gov that only needs a free account token.

@@ -8,6 +8,7 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const GHL_MOCK_PORT = Number(process.env.E2E_GHL_MOCK_PORT ?? 3199);
 const RENTCAST_MOCK_PORT = Number(process.env.E2E_RENTCAST_MOCK_PORT ?? 3198);
+const CENSUS_MOCK_PORT = Number(process.env.E2E_CENSUS_MOCK_PORT ?? 3196);
 const TWILIO_MOCK_PORT = Number(process.env.E2E_TWILIO_MOCK_PORT ?? 3197);
 const HUD_MOCK_PORT = Number(process.env.E2E_HUD_MOCK_PORT ?? 3195);
 const LOCAL_SUPABASE_URL = process.env.E2E_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -61,6 +62,8 @@ export default defineConfig({
       // HUD fair market rents e2e talks to a local mock (e2e/hud-mock.ts); test-only token.
       HUD_API_BASE: `http://127.0.0.1:${HUD_MOCK_PORT}`,
       HUD_API_TOKEN: "hud-e2e-token-0123456789abcdef",
+      // Map location e2e talks to a local mock (e2e/census-mock.ts), never to the Census.
+      CENSUS_GEOCODER_BASE: `http://127.0.0.1:${CENSUS_MOCK_PORT}/geocoder`,
       // AI receptionist e2e: the test signs fake Twilio/ElevenLabs webhooks with these (test-only values).
       TWILIO_AUTH_TOKEN: "e2e-twilio-auth-token",
       // Texting e2e sends to a local mock (e2e/twilio-sms-mock.ts), never to Twilio.
