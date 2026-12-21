@@ -874,6 +874,30 @@ Each call is filed under the right business by the webhook link configured on th
 
 **Consequences:** free and on now, with no database update. Distance-based comps work for any property with a clean address. The Census geocoder can be slow or briefly down; the app says so and nothing changes. Map display (Mapbox) stays not connected.
 
+## ADR-070 — HUD Fair Market Rents as a free rent reference
+
+**Context:** Deal analysis needs a sanity check on rent assumptions. RentCast's rent estimate costs money per request (ADR-042, W14). HUD publishes Fair Market Rents, by ZIP code (Small Area FMRs) in metros like San Diego, through a free API at huduser.gov that only needs a free account token.
+
+**Decision:** a read-only **HUD fair market rent** card on the analysis page (`src/features/h4a/components/analysis/hud-rent-card.tsx`, logic in `src/features/h4a/rents/hud.ts`). It maps the property's county to HUD's entity id (San Diego and the five neighboring counties), calls `GET /fmr/data/{entity}` with `Authorization: Bearer HUD_API_TOKEN`, and shows Studio to 4-bedroom rents for the property's ZIP, or the area-wide row when HUD has no ZIP rows. The source line names HUD, the fiscal year and the ZIP. Answers are cached for a day. It never fills an analysis input: FMR is a 40th-percentile **gross** rent (rent plus utilities) used for Section 8 limits, so it is a reference, not an estimate of market rent.
+
+- Off until `HUD_API_TOKEN` (20+ characters) is set in the hosting settings; the card then says **Not connected** with how to get the token. `HUD_API_BASE` exists for tests only (e2e uses `e2e/hud-mock.ts`).
+- The token is a server environment variable, not per workspace: it's free, read-only public data, so it doesn't need Vault.
+
+**Consequences:** free, no database update. Sam creates the HUD USER account (it's his account) and Keanu or Michael adds the token in Vercel.
+
+## ADR-071 — Direct mail vendor (Lob): free test-mode proofs now, real mailing switched off
+
+**Context:** ADR-060 prints letters for hand mailing. A mail vendor (CONTRACT-STATUS X2, WAITING-ON-SAM W18) costs money per piece and is Sam's choice. Lob has a free test mode: a `test_` API key renders the letter exactly as it would print, as a PDF proof, and nothing is printed, mailed or charged.
+
+**Decision:** a Lob adapter (`src/features/outreach/mail-vendor.ts`) and a **Make a mail proof** button on Outreach → Letters (owners and admins):
+
+- The mode comes from `LOB_API_KEY`: unset = **Not connected**; `test_…` = proofs allowed; `live_…` is **refused** unless `H4A_DIRECT_MAIL_LIVE=on` as well, and even then the app only makes proofs. Sending real letters in bulk is not built: it waits for Sam to pick the vendor and approve the per-piece cost, and comes with its own review.
+- The proof is the first ready letter from the mail merge, rendered server-side with the same `renderLettersDocument` as printing. Lob prints the addresses on an added blank first page (`address_placement: insert_blank_page`), so the letter design doesn't need an address window. The recipient needs a street, city, 2-letter state and ZIP; the return address in Outreach settings must read "street, city, ST ZIP".
+- Do-not-contact people are refused. Each proof is audited (`letters.mail_proof`, with Lob's letter id). Nothing is stored.
+- The key is a server environment variable, set by Keanu or Michael in Vercel.
+
+**Consequences:** free (Lob test keys cost nothing), no database update. Swapping Lob for PostGrid or another vendor means a second adapter with the same three steps: config, request, create.
+
 ## ADR-072 — Check a Deal Finder listing against its property record (RentCast)
 
 **Context:** ADR-024 left county verification "Not connected": there's no free, allowed San Diego County API. RentCast (already connected for property data, ADR-042) returns the property record built from county assessor data: APN, units, year built, owner of record and last sale. RentCast has a free developer plan, so Sam can turn this on at no cost.

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { E2E_REALTY, sql } from "./h4a-helpers";
 import { goto, signIn } from "./helpers";
+import { LOB_KEY, startLobMock } from "./lob-mock";
 
 const BASE = `/w/${E2E_REALTY}`;
 const WS = `(select id from public.workspaces where slug = $1)`;
@@ -97,4 +98,52 @@ test("letters: mail merge preview, skipped people, print letters and labels (ADR
       return Number(rows[0].n);
     })
     .toBeGreaterThanOrEqual(2);
+});
+
+test("letters: a free Lob test-mode proof of the first letter, nothing mailed (ADR-071)", async ({
+  page,
+}) => {
+  const mock = await startLobMock();
+  try {
+    await sql(
+      `insert into public.outreach_settings (workspace_id, sender_name, mailing_address)
+       values (${WS}, 'E2E Sender', '3683 University Ave, San Diego, CA 92104')
+       on conflict (workspace_id) do update set sender_name = excluded.sender_name,
+         mailing_address = excluded.mailing_address`,
+      [E2E_REALTY],
+    );
+    await signIn(page);
+    await goto(page, `${BASE}/outreach/letters`);
+    await expect(page.getByTestId("mail-vendor")).toContainText("Lob, test mode");
+    await page.getByTestId("letter-tags").fill(TAG);
+    await page.getByTestId("letter-body").fill("Dear {first_name},\n\nA proof letter.");
+    await page.getByTestId("mail-proof").click();
+    await expect(page.getByTestId("mail-proof-result")).toContainText(
+      "Proof ready for Lena Letter",
+    );
+    await expect(page.getByRole("link", { name: "Open the PDF" })).toHaveAttribute(
+      "href",
+      /ltr_e2e0001\.pdf$/,
+    );
+    expect(mock.requests).toHaveLength(1);
+    const body = mock.requests[0].body as {
+      to: { name: string; address_zip: string };
+      from: { address_line1: string };
+      file: string;
+      address_placement: string;
+    };
+    expect(body.to).toMatchObject({ name: "Lena Letter", address_zip: "92104" });
+    expect(body.from.address_line1).toBe("3683 University Ave");
+    expect(body.file).toContain("Dear Lena,");
+    expect(body.address_placement).toBe("insert_blank_page");
+    expect(mock.requests[0].auth).toContain(Buffer.from(`${LOB_KEY}:`).toString("base64"));
+    const rows = await sql<{ n: string }>(
+      `select count(*) as n from public.audit_log where workspace_id = ${WS}
+         and action = 'letters.mail_proof' and created_at > now() - interval '5 minutes'`,
+      [E2E_REALTY],
+    );
+    expect(Number(rows[0].n)).toBeGreaterThanOrEqual(1);
+  } finally {
+    await new Promise((r) => mock.server.close(r));
+  }
 });

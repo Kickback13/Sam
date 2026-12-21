@@ -114,6 +114,8 @@ Property records with owner, units, size and year built, each with its source. O
 
 The property-data and AI-summary cards say **Not connected** until RentCast and an Anthropic key are added.
 
+- **HUD fair market rent** (on the analysis page, free): Studio to 4-bedroom rents HUD publishes for the property's ZIP, with the year. It's a 40th-percentile rent that includes utilities, so use it as a floor-style check on your rent assumption, not as the market rent. It says **Not connected** until the free HUD token is added.
+
 - **Ownership, tax & estimates** (on the analysis page, once RentCast is connected): _Fetch property record_ fills in owner, mailing address, last sale, assessed value and tax, each marked "Source: RentCast" with the date, and only fills fields that were blank. _Value estimate_ and _rent estimate_ show RentCast's number with its range and comparables. Each button is one request; the page shows how many are left this month.
 
 ### Outreach
@@ -135,6 +137,8 @@ Every email gets an unsubscribe link and the mailing address from Settings → O
 3. **Print letters** opens one letter per page with your return address, the date and their mailing address. **Print address labels** makes Avery 5160 sheets (30 per page).
 
 People marked do-not-contact, and people without a usable mailing address, are listed as skipped, with a link to fix the address. Up to 500 letters at a time. The draft stays in the browser you wrote it in.
+
+**Mail proof (owners and admins, once a Lob test key is added):** **Make a mail proof** sends the first letter to Lob's free test mode and gives you a PDF showing exactly how Lob would print it. Nothing is printed, mailed or charged. Under the buttons, "Mailing service" says whether Lob is connected.
 
 **Templates (Outreach → Templates):** your saved wording for emails, texts, letters and LinkedIn notes, with the same fields like `{first_name}`.
 

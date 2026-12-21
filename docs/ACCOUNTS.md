@@ -219,3 +219,14 @@ Generate a key pair once on any computer with Node: `npx web-push generate-vapid
 - `NETWORK_PUSH_SUBJECT`: `mailto:` plus Sam's business email
 
 Redeploy. The team page then shows "Push notifications: on" and members get the opt-in button.
+
+## HUD USER (free): Fair Market Rents
+
+1. Sam creates a free account at **huduser.gov → Datasets → API** (sign up with his own email), then **Create New Token**. No card, no plan.
+2. Keanu or Michael adds it in Vercel as `HUD_API_TOKEN` (Production and Preview), then redeploys. The **HUD fair market rent** card on deal analysis lights up (ADR-070).
+
+## Lob (direct mail): free test key now, live later with Sam's OK
+
+1. Sam creates a Lob account at **lob.com** with his own email (no card needed for test mode). Under **Settings → API Keys**, copy the **Test** key (starts with `test_`).
+2. Keanu or Michael adds it in Vercel as `LOB_API_KEY`, then redeploys. **Outreach → Letters → Make a mail proof** then makes free PDF proofs. Nothing is printed or mailed.
+3. Real mailing (a `live_` key plus `H4A_DIRECT_MAIL_LIVE=on`) waits on Sam approving the per-piece cost (W18); sending real letters in bulk isn't built yet (ADR-071).

@@ -1,6 +1,6 @@
 "use client";
 
-import { Printer, Tags } from "lucide-react";
+import { FileCheck2, Printer, Tags } from "lucide-react";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
@@ -20,7 +20,8 @@ import {
   type LetterContact,
 } from "../letters";
 import { MERGE_FIELDS } from "../sequences";
-import { recordLetterPrint } from "../server/letter-actions";
+import type { MailVendorMode } from "../mail-vendor";
+import { makeMailProof, recordLetterPrint } from "../server/letter-actions";
 import type { OutreachTemplate } from "../templates";
 import { TemplatePicker } from "./template-picker";
 
@@ -74,6 +75,9 @@ type ComposerProps = {
   /** Saved letter templates (ADR-062). */
   templates?: OutreachTemplate[];
   templatesHref?: string;
+  /** Lob (ADR-071): "test" allows free proofs; anything else is shown as a status only. */
+  mailVendor?: MailVendorMode;
+  isAdmin?: boolean;
 };
 
 /**
@@ -111,11 +115,18 @@ function Composer({
   settingsHref,
   templates = [],
   templatesHref = "",
+  mailVendor = "off",
+  isAdmin = false,
   storageKey,
   initial,
 }: ComposerProps & { storageKey: string; initial: Draft }) {
   const ws = useWorkspace();
   const [d, setD] = useState<Draft>(initial);
+  const [proof, setProof] = useState<{ busy: boolean; url: string | null; for: string | null }>({
+    busy: false,
+    url: null,
+    for: null,
+  });
 
   useEffect(() => {
     if (d === initial) return; // nothing typed yet: never overwrite a saved draft
@@ -173,6 +184,26 @@ function Composer({
       return;
     }
     await recordLetterPrint({ workspaceId: ws.id, kind, count: recipients.length, audience });
+  };
+
+  const mailProof = async () => {
+    const first = plan.ready[0];
+    if (!first) return;
+    setProof({ busy: true, url: null, for: null });
+    const res = await makeMailProof({
+      workspaceId: ws.id,
+      contactId: first.id,
+      title: d.title,
+      body: d.body,
+      signOff: d.signOff,
+    });
+    if (!res.ok) {
+      setProof({ busy: false, url: null, for: null });
+      toast.error(res.error);
+      return;
+    }
+    setProof({ busy: false, url: res.data.url, for: first.name });
+    toast.success("Proof made in Lob's test mode. Nothing was mailed.");
   };
 
   return (
@@ -343,6 +374,54 @@ function Composer({
           <p className="mt-2 text-xs text-muted-foreground">
             Labels fit Avery 5160 sheets (30 per page). Nothing is mailed by the app.
           </p>
+          <div className="mt-3 border-t pt-3" data-testid="mail-vendor">
+            {mailVendor === "test" ? (
+              <>
+                <p className="text-xs text-muted-foreground">
+                  Mailing service: <strong>Lob, test mode</strong>. A proof shows how Lob would
+                  print the first letter. Free; nothing is printed or mailed.
+                </p>
+                {isAdmin && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="mt-2"
+                    disabled={!canPrint || proof.busy}
+                    onClick={() => void mailProof()}
+                    data-testid="mail-proof"
+                  >
+                    <FileCheck2 aria-hidden /> {proof.busy ? "Making proof…" : "Make a mail proof"}
+                  </Button>
+                )}
+                {proof.for && (
+                  <p className="mt-2 text-xs" role="status" data-testid="mail-proof-result">
+                    Proof ready for {proof.for}.{" "}
+                    {proof.url ? (
+                      <a
+                        href={proof.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-semibold text-brand-accent-text underline"
+                      >
+                        Open the PDF
+                      </a>
+                    ) : (
+                      "Lob will show it in its dashboard."
+                    )}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Mailing service: <strong>Not connected</strong>
+                {mailVendor === "live_blocked"
+                  ? " (a live Lob key is set, but mailing stays off until Sam approves it)"
+                  : ""}
+                . Letters print here and are posted by hand.
+              </p>
+            )}
+          </div>
         </div>
         {preview ? (
           <iframe
