@@ -49,15 +49,15 @@ Contract signed 9/21/2026, 6-month build ending about March 2027. Checked agains
 
 ## AZH Builders modules
 
-| #   | Item                   | Status        | Evidence / gap                                                                                             |
-| --- | ---------------------- | ------------- | ---------------------------------------------------------------------------------------------------------- |
-| A13 | CRM                    | DONE          | 16,874 contacts and 73 companies; both offices with ZIP routing                                            |
-| A14 | Project pipeline       | DONE          | 6,844 deals; estimates and PDF, schedule, budget, change orders                                            |
-| A15 | AZH community app      | CHANGED 11/17 | Moves to Telegram/WhatsApp. The in-app community is built and stays available.                             |
-| A16 | Communication hub      | PARTIAL       | Texting and the Messages inbox are live. Newsletters are built but off. Broadcasts and cold email: item 8. |
-| A17 | Homeowner request form | DONE (built)  | `/r/[slug]` in English and Spanish, with photos and consent. Not embedded on azhbuilders.com yet (item 9). |
-| A18 | Website + Google       | see M3, M4    |                                                                                                            |
-| A19 | Handover + training    | PARTIAL       | 10 AZH training videos in the app; none watched yet                                                        |
+| #   | Item                   | Status        | Evidence / gap                                                                                                                                          |
+| --- | ---------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A13 | CRM                    | DONE          | 16,874 contacts and 73 companies; both offices with ZIP routing                                                                                         |
+| A14 | Project pipeline       | DONE          | 6,844 deals; estimates and PDF, schedule, budget, change orders                                                                                         |
+| A15 | AZH community app      | CHANGED 11/17 | Moves to Telegram/WhatsApp. The in-app community is built and stays available.                                                                          |
+| A16 | Communication hub      | PARTIAL       | Texting and the Messages inbox are live. Newsletters and text broadcast (ADR-063) are built but off. Cold email needs warmed domains (Sam's OK + cost). |
+| A17 | Homeowner request form | DONE (built)  | `/r/[slug]` in English and Spanish, with photos and consent. Not embedded on azhbuilders.com yet (item 9).                                              |
+| A18 | Website + Google       | see M3, M4    |                                                                                                                                                         |
+| A19 | Handover + training    | PARTIAL       | 10 AZH training videos in the app; none watched yet                                                                                                     |
 
 ## End of contract
 
