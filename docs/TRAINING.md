@@ -6,7 +6,7 @@ Every screen works on a phone. Sign in at the app address with your email; a sig
 **Two rules that apply everywhere**
 
 - **Every number shows where it came from.** Hover or tap the small source note: an alert email, a county record, an import, or "Entered by {name}". If a number has no source, don't rely on it.
-- **The app never texts or emails anyone by itself.** Newsletters go out only when you send them, only to people who are allowed to receive them, and only once email sending is connected.
+- **The app never texts or emails a contact by itself.** Newsletters, text broadcasts and sequence steps go out only when you send them, only to people who are allowed to receive them, and only once sending is connected. The only automatic texts go to your own team, and only if you switch them on: deal alerts you opt into, and the receptionist's morning summary.
 
 Switch between **Housing4All** and **AZH Builders** with the workspace switcher at the top of the menu. Each workspace has its own data, colors and menu. The **Demo** workspaces hold made-up data for practice. In the Housing4All Demo, **Outreach → Sequences** has two bilingual sample sequences with a step due now for a Spanish-speaking and an English-speaking contact, and the sample newsletter has a Spanish version. Open them to see how Spanish works before writing your own.
 
@@ -53,6 +53,14 @@ Duplicates are merged automatically.
 
 Matches that fit your buy box, newest first. Email alerts to Sam stay off until email sending is connected.
 
+**Text me about new matches** (each person sets this up for themselves; nobody else can see or change it):
+
+1. On the Alerts page, type **My mobile number**, tick the box agreeing to the texts, and save.
+2. When new listings score above the alert line, you get **one text per batch**: a single match with a link to it, or "N new matches" with the top 3 and a link to Alerts.
+3. **Quiet hours** (on by default): no texts 9 PM–8 AM Pacific. The alert still shows in the app; the held text isn't sent later.
+
+At most 20 texts a day per person. Reply **STOP** to stop them. The card says **Not connected** until texting is set up and the alert texts are switched on for the business.
+
 ### Prospects
 
 Who to call next, built from data already in the workspace. Nothing is sent from here.
@@ -90,6 +98,7 @@ Your contacts: brokers, owners, property managers. Each contact page shows phone
   - do-not-call;
   - quiet hours (8am–9pm by default; changeable in Settings → Outreach).
 - If someone texts **STOP** (for example, a reply to your own phone), press **"… texted STOP"** on their page. That number is never texted again.
+- **LinkedIn card:** a starter connection note or message, already filled in for this person. Edit it (or pick **Start from a template**), press **Copy**, then **Find on LinkedIn** to open LinkedIn's own search in a new tab and paste it there. Back in the app, press **I sent it: log it** so it shows on their timeline. The character count stops you going over LinkedIn's limit (300 for a connection note). The app never signs in to or sends anything on LinkedIn, and the card is hidden for do-not-contact people.
 
 ### Properties and Analyze
 
@@ -117,6 +126,27 @@ Newsletters:
 Every email gets an unsubscribe link and the mailing address from Settings → Outreach. Sending is **Not connected** until Resend is set up.
 
 **Spanish version.** Click **Add Spanish version** under the message and write a Spanish subject and message (the preview text is optional). Contacts whose language is **Spanish** get that version, with the footer and unsubscribe link in Spanish. Everyone else gets English. The audience check says how many prefer Spanish, and the preview has an **English / Español** switch. With no Spanish version, everyone gets English.
+
+**Letters (Outreach → Letters):** printed mail, posted by you.
+
+1. Write the letter (or **Start from a template**). Use fields like `{first_name}`, `{company}` and `{my_name}`.
+2. Pick who gets it, the same way as a newsletter (tags, roles, members).
+3. **Print letters** opens one letter per page with your return address, the date and their mailing address. **Print address labels** makes Avery 5160 sheets (30 per page).
+
+People marked do-not-contact, and people without a usable mailing address, are listed as skipped, with a link to fix the address. Up to 500 letters at a time. The draft stays in the browser you wrote it in.
+
+**Templates (Outreach → Templates):** your saved wording for emails, texts, letters and LinkedIn notes, with the same fields like `{first_name}`.
+
+- **New template:** a name, the channel, the subject (emails only) and the wording. Text templates stop at 1,600 characters.
+- Use them from **Start from a template** in Letters and on a contact's LinkedIn card.
+- Templates are never deleted: **Archive** hides one from the pickers, and **Restore** brings it back.
+- **AI improve** suggests better wording. Only the template's text is sent to the AI, never anyone's details, and you choose whether to use the suggestion. It says **Not connected** until an Anthropic key is added.
+
+**Text broadcast (Outreach → Text broadcast):** one text to a group. It's **Off** until Sam approves group texting and it's switched on.
+
+1. Write the text (`{my_name}` is the only field: everyone gets the same words). "Reply STOP to opt out." is added for you.
+2. Pick the audience, then **Check who gets it**. Only people with **written** texting consent, a mobile number, no STOP and not do-not-contact, inside texting hours, get it. The check lists everyone skipped and why.
+3. **Send to N**, and confirm. Up to 100 texts per send; daily limits still apply. If the audience changed since the check, check again.
 
 ### Texts
 
@@ -186,6 +216,14 @@ The AI phone receptionist (once Twilio and ElevenLabs are connected):
 - **Test routing:** type what a caller might say and see where the call would go.
 - **Calls tab:** every call, with outcome, summary, transcript, contact and follow-up task. A new caller becomes a contact automatically.
 - **Both businesses:** Housing4All and AZH Builders each have their own Receptionist page, number and AI agent. Calls to a business's number only ever land in that business. To give a business its own agent, an owner or admin pastes the agent's SIP address into **Setup → AI agent address**.
+- **Setup switches** (owners and admins; each is off until ticked):
+  - **The phone company rings our staff first — the AI answers right away:** tick this once the business number rings people first (an Ooma ring group, or cell phone forwarding) and only forwards unanswered calls here, so callers don't hear a second round of ringing.
+  - **The AI can book calls on our booking page:** the AI offers open times from your booking page and books the one the caller picks, just like a booking made on the page. Needs the booking page on (Housing4All only).
+  - **The AI can transfer callers to a person:** during business hours only. The call goes to the department's number if the caller names one, otherwise to the **Transfer number** (a person's cell or desk phone, never the business line). If nobody answers in about 20 seconds, the caller hears that someone will call back, and the callback task stays.
+
+  Booking and transfer also say **Not connected** until the AI agent's tools are set up (`docs/RECEPTIONIST-AGENT-TOOLS.md`).
+
+- **Morning summary** (Setup → Morning summary): at 7:30 AM Pacific, a text (and an email, once email is connected) listing yesterday's calls that no person picked up: who called, when, the AI's summary, a "possibly urgent" flag, and whether a callback task was made. Add up to 5 numbers and 5 email addresses, choose what happens on a day with no missed calls, and tick **Send the morning summary**. **Send a test now** sends yesterday's summary marked [TEST]. An admin also makes a **Schedule key** for each business, which goes into the app's settings once.
 
 ### Settings
 
@@ -196,8 +234,13 @@ The AI phone receptionist (once Twilio and ElevenLabs are connected):
 - **Outreach:** sender name, From address, mailing address.
 - **Integrations:**
   - forwarding address for alert emails;
-  - GoHighLevel connection and import;
+  - GoHighLevel connection and import: **1. Contacts** (with tags and opt-outs), **2. Opportunities** (deals, with their stages), **3. Notes** (each note lands on the contact's timeline, dated when it was written; running it again doesn't copy notes twice);
   - status of every outside service.
+- **Seller form:** a public form at `/f/housing4all` that replaces the GoHighLevel seller form. It's **off** until an owner or admin ticks **Form is on** and saves.
+  - A seller gives their name, phone, property address, and optionally email, units, timeline and a message. Each one becomes (or updates) a contact with the role **Seller** and the tag **web-seller-form**, plus a **Call seller lead** task due the next day.
+  - The texting opt-in box shows only when the booking page's privacy and SMS-terms links are set (Calendar → Booking page settings).
+  - **Public link** and **Embed code for your website** are on the page, each with a copy button. Paste the embed code into the website where the GoHighLevel form was.
+  - **Seller leads** lists every submission. **Open contact**, **Mark reviewed** or **Archive** it. Nothing is ever sent to the person who filled it in.
 
 ---
 
@@ -272,6 +315,14 @@ The week view of estimate visits for both offices. Booking a visit that overlaps
 - Fallbrook ZIP list;
 - the code to embed the request form on the AZH website;
 - cleanup of photos that were uploaded but never sent.
+
+### Settings → Job form
+
+A public job application at `/f/azh-builders` that replaces the GoHighLevel one. It's **off** until an owner or admin ticks **Form is on** and saves.
+
+- **Positions (one per line)** is the list applicants pick from. Edit it to match who you're hiring.
+- Each application becomes a **Review job application** task with the position, years of experience, phone and message. Applicants are **not** added to your contacts.
+- **Applications** lists every one: **Mark reviewed** or **Archive**. The link and embed code are on the same page.
 
 ---
 
