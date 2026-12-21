@@ -720,3 +720,23 @@ Each call is filed under the right business by the webhook link configured on th
 - Additive: two settings columns, three call columns, two functions, one trigger (migration 20261225010000). No new env var; it uses the Twilio credentials texting already has.
 - Twilio charges the usual per-minute rate for the transferred leg.
 - It stays off until Sam names who takes transfers (`WAITING-ON-SAM.md` W4), and the tool is added to each ElevenLabs agent (`docs/RECEPTIONIST-AGENT-TOOLS.md`).
+
+## ADR-059 — Deal alerts by text, opt-in per person
+
+**Context:** Contract module 3 promises instant alerts by text and email. Alerts already show in the app, and the owner email is built but off behind `H4A_ALERT_EMAILS`. Texting (Phase 4) has Twilio, a registered sender ("Sams 4 All" A2P brand), STOP handling and quiet-hours rules. A large CSV import can create dozens of alerts at once.
+
+**Decision:**
+
+- Each person opts in for themselves on the Alerts page: their own mobile number, a consent tick (stamped `consent_at` by a trigger whenever texts are turned on or the number changes), and quiet hours 9 PM–8 AM Pacific (on by default). Nobody, not even an admin, can see or change someone else's setting (`h4a_alert_text_prefs`, own-row RLS).
+- One text per person per batch: a single match is described with a link to it; several become "N new matches: top 3 … +N more" with a link to Alerts. Always ends "Reply STOP to opt out." and never runs past two segments.
+- Sent from the workspace's texting number (Settings → Texting). Only alerts made in the last 15 minutes count, only current members are texted, and at most 20 texts per person per day.
+- Quiet hours: the text is held back and logged as `skipped`; the alert is still in the app. Held texts are not sent later.
+- Every send, failure and skip is logged in `h4a_alert_texts` (people see their own; admins see all). Logging only works for someone who opted in, at the number they gave.
+- Works from every intake path: paste, manual entry, CSV import (signed-in, `h4a_alert_text_targets` / `h4a_alert_text_log`) and forwarded email (workspace token, `h4a_inbound_alert_text_*`).
+- Off unless `H4A_ALERT_TEXTS=on`, Twilio is connected and a texting number is set. Never sends from Vercel previews (they share the production database). A failed text never fails the import.
+
+**Consequences:**
+
+- Additive: two tables, one trigger, six functions (migration 20261226010000).
+- Twilio charges per text (about $0.01 each with carrier fees). The 20/day cap bounds it.
+- These are texts to Sam's own team about their own leads, with recorded consent and STOP, not outbound marketing.

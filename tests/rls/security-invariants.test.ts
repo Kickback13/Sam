@@ -30,6 +30,8 @@ const ANON_DEFINER_ALLOWED = [
   "ghl_disconnect", // owner/admin check inside
   "ghl_record_error", // owner/admin check inside
   "ghl_save_connection", // owner/admin check inside
+  "h4a_inbound_alert_text_log", // deal alert texts from the inbound webhook (workspace token, ADR-059)
+  "h4a_inbound_alert_text_targets",
   "h4a_inbound_ingest", // inbound email webhook (workspace token)
   "h4a_inbound_receive",
   "h4a_inbound_save_scores",

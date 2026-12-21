@@ -10,6 +10,7 @@
  */
 import type { AlertEmailConfig } from "../alerts/email";
 import { composeAlertEmail, sendAlertEmail } from "../alerts/email";
+import { alertTextConfig, deliverAlertTexts, type AlertTextConfig } from "../alerts/sms";
 import type { ParsedListing, ParseResult } from "../email/parse";
 import { parseEmail } from "../email/parse";
 import type { InboundEmail } from "../email/types";
@@ -90,6 +91,7 @@ export async function ingestAndScore(
   items: IngestItem[],
   alertEmail: AlertEmailConfig,
   workspaceUrl: string | null = null,
+  alertText: AlertTextConfig = alertTextConfig(),
 ): Promise<PipelineResult> {
   if (items.length === 0) return { results: [], alerts: [], stale: 0 };
   const res = await store.ingest(items);
@@ -150,6 +152,8 @@ export async function ingestAndScore(
       }
     }
   }
+  // Texts to the people who opted in (ADR-059): one per person for this batch.
+  await deliverAlertTexts(store, saved.alerts, alertText, workspaceUrl);
   return { results: res.results, alerts: saved.alerts, stale: saved.stale };
 }
 

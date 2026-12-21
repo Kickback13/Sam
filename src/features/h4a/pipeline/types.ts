@@ -104,4 +104,13 @@ export interface DealStore {
     status: AlertEmailStatus,
     error?: string | null,
   ): Promise<void>;
+  /** Alert texts (ADR-059): who opted in, and the send log. Optional for test stores. */
+  alertTextTargets?(alertIds: string[]): Promise<unknown>;
+  logAlertText?(
+    userId: string,
+    alertCount: number,
+    status: "sent" | "failed" | "skipped",
+    detail: string | null,
+    sid: string | null,
+  ): Promise<void>;
 }
