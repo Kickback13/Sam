@@ -740,3 +740,17 @@ Each call is filed under the right business by the webhook link configured on th
 - Additive: two tables, one trigger, six functions (migration 20261226010000).
 - Twilio charges per text (about $0.01 each with carrier fees). The 20/day cap bounds it.
 - These are texts to Sam's own team about their own leads, with recorded consent and STOP, not outbound marketing.
+
+## ADR-060 — Printed letters: mail merge in the browser, nothing stored or mailed by the app
+
+**Context:** Direct mail is a core channel for multifamily owners (Housing4All) and homeowners (AZH). A mail vendor costs money and is Sam's choice (CONTRACT-STATUS X2). The team needs letters it can print and post today.
+
+**Decision:**
+
+- **Outreach → Letters**: write one letter (merge fields `{first_name}`, `{last_name}`, `{full_name}`, `{company}`, `{my_name}`), pick the audience the same way as newsletters (tags, roles, Network/Community members), and print.
+- **Print letters** opens a print-ready document, one letter per page: return address from Outreach settings, date, the person's mailing address, the letter, and the sign-off. **Print address labels** makes Avery 5160 sheets (30 per page) for the same people.
+- **Skipped, with the reason:** contacts marked do-not-contact, and contacts without a usable mailing address (a street plus a ZIP, or a city and state). The list links to each person so the address can be fixed.
+- **No database change.** The draft is kept in the browser that wrote it (localStorage). Each print is recorded in the audit log (`letters.printed` / `letters.labels_printed`, with the count and audience). Up to 500 letters per print.
+- Built in pure functions (`src/features/outreach/letters.ts`): every value is HTML-escaped, so a contact's name or address can't inject markup.
+
+**Consequences:** free, works for both businesses now, and needs no account. Saved letter templates come with the templates library. A mail vendor (Lob, PostGrid, etc.) could later take the same rendered letters, once Sam picks one and approves the cost.
