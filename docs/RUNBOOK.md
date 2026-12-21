@@ -84,19 +84,36 @@ Never apply a migration with a plain `apply_migration` call, which records a dif
 
 Do this when someone with access leaves, or if a key may have leaked. In every case: create the new key, put it where it goes, redeploy if it is a Vercel variable (Deployments → … → Redeploy), check the feature, then delete the old key.
 
-| Key / token                                 | Where it lives                  | How to rotate                                                                                                                                 |
-| ------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`      | Vercel env (public value)       | Supabase → Settings → API Keys → new publishable key → Vercel → redeploy → revoke the old one                                                 |
-| Supabase secret / service-role keys         | Not used by the app             | Rotate in Supabase → Settings → API Keys if anyone ever copied one                                                                            |
-| `RESEND_API_KEY`                            | Vercel env                      | Resend → API Keys → create (Full access) → Vercel → redeploy → delete old                                                                     |
-| `RESEND_WEBHOOK_SECRET`                     | Vercel env                      | Resend → Webhooks → the `email.received` webhook → roll secret → Vercel → redeploy                                                            |
-| `INNGEST_EVENT_KEY` / `INNGEST_SIGNING_KEY` | Vercel env (set by integration) | Inngest → rotate signing key; the Vercel integration updates the variables                                                                    |
-| `ANTHROPIC_API_KEY`                         | Vercel env                      | Anthropic Console → API Keys → create → Vercel → redeploy → disable old                                                                       |
-| `TWILIO_AUTH_TOKEN`                         | Vercel env                      | Twilio Console → Account → API keys & tokens → secondary token → Vercel → redeploy → promote it                                               |
-| `ELEVENLABS_WEBHOOK_SECRET`                 | Vercel env                      | ElevenLabs → the agent's post-call webhook → new secret → Vercel → redeploy                                                                   |
-| GoHighLevel token                           | Supabase Vault (via the app)    | GHL → Private Integrations → new token → app: Settings → Integrations → GoHighLevel → Disconnect, then Connect with the new token             |
-| Forwarded-email address                     | App (hashed token)              | Settings → Integrations → Forwarded alert emails → **Replace forwarding address** (the old one stops working) → update Sam's alert forwarding |
-| Receptionist connection links               | App (hashed token)              | Receptionist → Setup → **Make new links** (old links stop working at once) → paste into Twilio and ElevenLabs                                 |
+| Key / token                                 | Where it lives                      | How to rotate                                                                                                                                                    |
+| ------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`      | Vercel env (public value)           | Supabase → Settings → API Keys → new publishable key → Vercel → redeploy → revoke the old one                                                                    |
+| Supabase secret / service-role keys         | Not used by the app                 | Rotate in Supabase → Settings → API Keys if anyone ever copied one                                                                                               |
+| `RESEND_API_KEY`                            | Vercel env                          | Resend → API Keys → create (Full access) → Vercel → redeploy → delete old                                                                                        |
+| `RESEND_WEBHOOK_SECRET`                     | Vercel env                          | Resend → Webhooks → the `email.received` webhook → roll secret → Vercel → redeploy                                                                               |
+| `INNGEST_EVENT_KEY` / `INNGEST_SIGNING_KEY` | Vercel env (set by integration)     | Inngest → rotate signing key; the Vercel integration updates the variables                                                                                       |
+| `ANTHROPIC_API_KEY`                         | Vercel env                          | Anthropic Console → API Keys → create → Vercel → redeploy → disable old                                                                                          |
+| `TWILIO_AUTH_TOKEN`                         | Vercel env                          | Twilio Console → Account → API keys & tokens → secondary token → Vercel → redeploy → promote it                                                                  |
+| `ELEVENLABS_WEBHOOK_SECRET`                 | Vercel env                          | ElevenLabs → the agent's post-call webhook → new secret → Vercel → redeploy                                                                                      |
+| GoHighLevel token                           | Supabase Vault (via the app)        | GHL → Private Integrations → new token → app: Settings → Integrations → GoHighLevel → Disconnect, then Connect with the new token                                |
+| Forwarded-email address                     | App (hashed token)                  | Settings → Integrations → Forwarded alert emails → **Replace forwarding address** (the old one stops working) → update Sam's alert forwarding                    |
+| Receptionist connection links               | App (hashed token)                  | Receptionist → Setup → **Make new links** (old links stop working at once) → paste into Twilio and ElevenLabs                                                    |
+| `RECEPTIONIST_TOOL_SECRET`                  | Vercel env + each ElevenLabs agent  | Make a new random value → Vercel → redeploy → paste it into the header of every agent tool (booking, availability, transfer; `docs/RECEPTIONIST-AGENT-TOOLS.md`) |
+| `RECEPTIONIST_DIGEST_KEYS`                  | Vercel env (only hashes in the app) | Receptionist → Setup → Morning summary → make a new key, in each business → replace both keys in Vercel (comma-separated) → redeploy                             |
+
+### Feature switches
+
+These Vercel variables turn finished features on. Leave them unset to keep a feature off. Each one needs a redeploy after a change, and none of them sends anything from a Vercel preview.
+
+| Variable                   | Turns on                                                                   | Also needs                                                                         | Who decides                                       |
+| -------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `H4A_ALERT_TEXTS=on`       | Deal alert texts to team members who opted in on the Alerts page (ADR-059) | Twilio + a texting number in Settings → Texting                                    | Keanu                                             |
+| `H4A_ALERT_EMAILS=on`      | Deal alert emails to the owner                                             | `RESEND_API_KEY`, `ALERT_EMAIL_FROM`                                               | Keanu                                             |
+| `H4A_TEXT_BROADCAST=on`    | Outreach → Text broadcast (ADR-063)                                        | Twilio + Settings → Texting on; contacts with written consent                      | Sam and Keanu                                     |
+| `RECEPTIONIST_TOOL_SECRET` | The AI receptionist's booking and transfer tools (ADR-057, ADR-058)        | The tools added to each ElevenLabs agent, and the switches on Receptionist → Setup | Keanu (transfer: after Sam names who takes calls) |
+| `RECEPTIONIST_DIGEST_KEYS` | The 7:30 AM morning summary of missed calls (ADR-056)                      | Recipients and **Send the morning summary** ticked on Receptionist → Setup         | Keanu                                             |
+| `ANTHROPIC_API_KEY`        | AI deal summaries and **AI improve** on templates                          | Sam's Anthropic account (billed per use)                                           | Sam                                               |
+
+The seller form, job form and booking page are switched on inside the app instead (Settings and Calendar), not here.
 
 ## 6. When something breaks
 
