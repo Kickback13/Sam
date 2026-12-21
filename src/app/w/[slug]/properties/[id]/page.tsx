@@ -12,6 +12,8 @@ import { NewTaskDialog } from "@/components/tasks/new-task-dialog";
 import { TaskList } from "@/components/tasks/task-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PropertyLocation } from "@/features/h4a/components/property-location";
+import { GEOCODE_MISS_KEY } from "@/features/h4a/geocode/patch";
 import { labelFor, PROPERTY_TYPES } from "@/lib/constants";
 import { parseFieldSources } from "@/lib/field-sources";
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
@@ -178,6 +180,14 @@ export default async function PropertyPage({ params }: PageProps<"/w/[slug]/prop
               )}
             </CardContent>
           </Card>
+          <PropertyLocation
+            propertyId={p.id}
+            lat={p.lat === null ? null : Number(p.lat)}
+            lng={p.lng === null ? null : Number(p.lng)}
+            source={sources.lat ?? null}
+            missNote={sources[GEOCODE_MISS_KEY] ?? null}
+            canWrite={canWrite}
+          />
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

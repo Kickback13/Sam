@@ -42,7 +42,8 @@ export const INTEGRATIONS: IntegrationInfo[] = [
   {
     provider: "mapbox",
     name: "Mapbox",
-    purpose: "Maps and geocoding for properties and deal search.",
+    purpose:
+      "Map display for properties and deal search. Coordinates already come free from the US Census geocoder (Map location on each property).",
     phase: 3,
   },
   {

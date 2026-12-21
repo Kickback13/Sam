@@ -107,12 +107,14 @@ Property records with owner, units, size and year built, each with its source. O
 
 - price per unit, rents, NOI, cap rate, DSCR and cash flow, updating as you type;
 - red flags (for example, negative cash flow, thin debt coverage, a price above the comps);
-- comps and saved scenarios. **Suggested comps** lists nearby, similar-size sales and rents the workspace already has: sales on file for other properties, comps saved on other properties, and comparables from RentCast estimates already fetched. Each shows how far away it is, a match score and its source. Click **Add** (or **Add all**) to keep one. Nothing is added until you do;
+- comps and saved scenarios. **Suggested comps** lists nearby, similar-size sales and rents the workspace already has: sales on file for other properties, comps saved on other properties, and comparables from RentCast estimates already fetched. Each shows how far away it is, a match score and its source. Distance in miles needs the property's map location: on the property page, **Map location → Find on map (free)** looks it up with the US Census geocoder, and the Properties list has a **Find on map** button for all properties that don't have one yet (25 at a time). Click **Add** (or **Add all**) to keep one. Nothing is added until you do;
 - **PDF** export.
 
 **Analyze** lists every analyzed property with its key numbers.
 
 The property-data and AI-summary cards say **Not connected** until RentCast and an Anthropic key are added.
+
+- **HUD fair market rent** (on the analysis page, free): Studio to 4-bedroom rents HUD publishes for the property's ZIP, with the year. It's a 40th-percentile rent that includes utilities, so use it as a floor-style check on your rent assumption, not as the market rent. It says **Not connected** until the free HUD token is added.
 
 - **Ownership, tax & estimates** (on the analysis page, once RentCast is connected): _Fetch property record_ fills in owner, mailing address, last sale, assessed value and tax, each marked "Source: RentCast" with the date, and only fills fields that were blank. _Value estimate_ and _rent estimate_ show RentCast's number with its range and comparables. Each button is one request; the page shows how many are left this month.
 

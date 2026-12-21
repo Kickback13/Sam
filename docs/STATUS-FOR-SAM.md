@@ -51,7 +51,7 @@ The full list with dates is in `WAITING-ON-SAM.md`. The most important ones:
 
 Nothing on this list has been signed up for. Prices are rough; we'll confirm before buying.
 
-- **Property owner and rent data** (RentCast): about $75 a month.
+- **Property owner and rent data** (RentCast): about $75 a month for the full plan. RentCast also has a **free developer plan** (a small number of lookups a month) that Sam can start with at no cost; the app caps requests so it never goes over.
 - **County records:** $100+ a month. There's no free source.
 - **Owner phone and email lookups:** priced per lookup.
 - **Cold email:** separate warmed-up email accounts, about $10–30 a month each.
