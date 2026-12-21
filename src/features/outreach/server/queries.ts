@@ -376,3 +376,51 @@ export function copyTargets<T extends { id: string; role: string }>(
 ): T[] {
   return all.filter((w) => w.id !== currentId && w.role !== "viewer");
 }
+
+/** Contacts for printable letters (ADR-060): name, company and mailing address. */
+export async function loadLetterContacts(
+  workspaceId: string,
+): Promise<import("../letters").LetterContact[]> {
+  const db = await createClient();
+  const { data: net, error: netErr } = await db
+    .from("network_members")
+    .select("contact_id")
+    .eq("workspace_id", workspaceId)
+    .eq("status", "active")
+    .not("contact_id", "is", null)
+    .limit(10_000);
+  if (netErr) throw netErr;
+  const networkContacts = new Set((net ?? []).map((m) => m.contact_id));
+  const out: import("../letters").LetterContact[] = [];
+  for (let from = 0; from <= MAX_AUDIENCE; from += 1000) {
+    const { data, error } = await db
+      .from("contacts")
+      .select(
+        "id, full_name, first_name, last_name, address, city, state, zip, dnc, tags, roles, company:companies!contacts_workspace_id_company_id_fkey(name)",
+      )
+      .eq("workspace_id", workspaceId)
+      .is("deleted_at", null)
+      .order("full_name")
+      .order("id")
+      .range(from, from + 999);
+    if (error) throw error;
+    for (const r of data ?? [])
+      out.push({
+        id: r.id,
+        name: r.full_name ?? "(no name)",
+        firstName: r.first_name,
+        lastName: r.last_name,
+        company: r.company?.name ?? null,
+        address: r.address,
+        city: r.city,
+        state: r.state,
+        zip: r.zip,
+        dnc: r.dnc,
+        tags: r.tags,
+        roles: r.roles,
+        networkMember: networkContacts.has(r.id),
+      });
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
