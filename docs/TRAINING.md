@@ -138,7 +138,7 @@ People marked do-not-contact, and people without a usable mailing address, are l
 **Templates (Outreach → Templates):** your saved wording for emails, texts, letters and LinkedIn notes, with the same fields like `{first_name}`.
 
 - **New template:** a name, the channel, the subject (emails only) and the wording. Text templates stop at 1,600 characters.
-- Use them from **Start from a template** in Letters and on a contact's LinkedIn card.
+- Use them from **Start from a template** in Letters, on each sequence step, in newsletters and on a contact's LinkedIn card. Newsletters only list email templates with no fields like `{first_name}`, because a newsletter is the same for everyone.
 - Templates are never deleted: **Archive** hides one from the pickers, and **Restore** brings it back.
 - **AI improve** suggests better wording. Only the template's text is sent to the AI, never anyone's details, and you choose whether to use the suggestion. It says **Not connected** until an Anthropic key is added.
 
