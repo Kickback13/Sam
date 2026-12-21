@@ -11,6 +11,7 @@ import { DeleteContactButton } from "@/components/people/delete-contact-button";
 import { NewTaskDialog } from "@/components/tasks/new-task-dialog";
 import { ContactHub } from "@/features/azh/components/contact-hub";
 import { getContactHub } from "@/features/azh/server/hub";
+import { ContactLinkedIn } from "@/features/outreach/components/contact-linkedin";
 import { ContactSequences } from "@/features/outreach/components/contact-sequences";
 import { ContactTexts } from "@/features/outreach/components/contact-texts";
 import { getSmsState, smsOffReason } from "@/features/outreach/server/sms-queries";
@@ -317,6 +318,17 @@ export default async function ContactPage({ params }: PageProps<"/w/[slug]/peopl
             contactId={c.id}
             dnc={c.dnc}
             myName={user.name}
+          />
+          <ContactLinkedIn
+            contactId={c.id}
+            dnc={c.dnc}
+            vars={{
+              first_name: c.first_name,
+              last_name: c.last_name,
+              full_name: name,
+              company: c.company?.name ?? null,
+              my_name: user.name,
+            }}
           />
           <Card>
             <CardHeader className="flex-row items-center justify-between">
