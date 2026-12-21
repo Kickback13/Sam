@@ -840,3 +840,11 @@ Each call is filed under the right business by the webhook link configured on th
 - Without a link, the card points to Settings → Outreach.
 
 **Consequences:** free, no account needed, nothing is sent by the app. Needs a database update (`docs/db-updates/2026-12-h4a-review-requests.sql`); until it's applied on production, saving Settings → Outreach would fail, so the PR merges only after the update.
+
+## ADR-068 — Database hardening from the Supabase advisor
+
+**Context:** Supabase's security advisor (12/21) listed every SECURITY DEFINER function that a signed-out caller can run. Seven of them were meant for signed-in people only: `accept_network_invite`, `my_networks`, `receptionist_create_token` and the four `ghl_*` connection functions. Their migrations revoked EXECUTE from PUBLIC, but Supabase's default privileges also grant EXECUTE to `anon` on every new function in `public`, so the revoke didn't cover it. Each function already refuses a caller without a session (`auth.uid()` or the admin check), so nothing was exposed. The performance advisor also listed foreign keys without an index.
+
+**Decision:** migration `20261230010000_h4a_db_hardening` revokes EXECUTE from `anon` on those seven functions and adds two indexes (`outreach_enrollments (workspace_id, sequence_id)`, `training_videos (created_by)`). The suite `supabase/tests/h4a_db_hardening_rls.sql` also fails if any other Housing4All SECURITY DEFINER function becomes callable without a session and isn't on its list of public entry points (forms, booking, webhooks, invites, unsubscribe). So **a new function meant for signed-in people must also `revoke execute ... from anon`**. AZH's functions (`azh_*`) and the two `azh_settings` indexes the advisor listed are left to the AZH track.
+
+**Consequences:** no behavior change for anyone using the app. Needs a database update (`docs/db-updates/2026-12-h4a-db-hardening.sql`). Still open from the advisor, as dashboard settings for Sam/Keanu: leaked-password protection (Auth → Passwords, may need the Pro plan) and the Auth connection setting (percentage instead of a fixed 10).
