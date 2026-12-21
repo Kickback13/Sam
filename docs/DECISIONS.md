@@ -840,3 +840,15 @@ Each call is filed under the right business by the webhook link configured on th
 - Without a link, the card points to Settings → Outreach.
 
 **Consequences:** free, no account needed, nothing is sent by the app. Needs a database update (`docs/db-updates/2026-12-h4a-review-requests.sql`); until it's applied on production, saving Settings → Outreach would fail, so the PR merges only after the update.
+
+## ADR-067 — Reviews to ask: a list built from won deals
+
+**Context:** ADR-066 put a review request card on each contact page, but nobody would remember which clients to ask. The pipelines already say who is a happy client: AZH's Won, In Progress, Complete and Review stages, and Housing4All's Closed stage (every stage marked "won").
+
+**Decision:** a **Reviews** tab under Outreach (`/outreach/reviews`), read-only, with no new tables:
+
+- **To ask:** the main contact of each deal in a won stage, reached within the last 365 days, with no "Asked for a Google review" logged yet. One row per person (their latest won deal), newest first. Do-not-contact people are left out and counted; people with no email or phone are flagged. **Ask** opens the contact's review card (`/people/<id>#review`).
+- **Already asked:** people with a logged review request, latest first (the last 50 shown).
+- "Asked" means an activity with `metadata.channel = 'review_request'`, the one written by **I asked: log it** (ADR-066). The logic is the pure `reviewQueue()` in `src/features/outreach/review-queue.ts`.
+
+**Consequences:** free, no database update, nothing is sent. A deal with no main contact doesn't show; add the contact on the deal to list it.
