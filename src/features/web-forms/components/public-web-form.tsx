@@ -154,7 +154,8 @@ export function PublicWebForm({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="wf-units">
-                Number of units <span className="font-normal text-muted-foreground">(optional)</span>
+                Number of units{" "}
+                <span className="font-normal text-muted-foreground">(optional)</span>
               </Label>
               <Input
                 id="wf-units"

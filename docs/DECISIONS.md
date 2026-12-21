@@ -796,3 +796,18 @@ Each call is filed under the right business by the webhook link configured on th
 - No database change.
 
 **Consequences:** contacts, tags, DND/opt-outs, opportunities, stages and notes all move over. Not moved: GHL conversations (texts/emails) and calendars, which Sam keeps in GHL until he switches messaging over (see the replacement forms work in item 9).
+
+## ADR-065 — Web forms that replace the GoHighLevel forms
+
+**Context:** Sam's websites use GoHighLevel forms, which stop working when GoHighLevel is cancelled (work item 9). The AZH contact form and the 48-hour project survey are already covered by the app's request form (`/r/<slug>`, ADR AZH-005/AZH-012). Two forms had no replacement: the **seller lead form** (Housing4All) and the **job application** (AZH).
+
+**Decision:** one public form per workspace at `/f/<slug>` (plus `/f/<slug>/embed` for an iframe on Sam's own websites), switched on in Settings → Seller form / Job form.
+
+- Housing4All workspaces get the seller form (name, phone, email, property address, units, timeline, message). Each submission matches or creates a contact (role seller, tag `web-seller-form`) and adds a callback task.
+- AZH workspaces get the job application (position from a list the admin edits, years of experience, message). Each one becomes a review task. Applicants are not added to the CRM.
+- New tables `web_form_settings` (off by default, admin-only changes) and `web_form_submissions` (members read, writers mark reviewed or archived, nothing can be deleted through the API).
+- The public writes only through the SECURITY DEFINER function `web_form_submit()`, which re-validates everything and rate-limits: 5 an hour per visitor (salted daily IP hash, never the raw IP), 3 an hour per phone, 60 per 10 minutes per workspace. A hidden honeypot field drops bots.
+- Texting consent is optional, appears on the seller form only when the booking page's privacy policy and SMS terms links are set, and the wording is built on the server from the business name. Consent only upgrades a contact from "none".
+- Nothing is sent to the person who fills in the form.
+
+**Consequences:** with this and ADR-064, every GoHighLevel form and the data import have an in-app replacement. Swapping the forms on the live websites (thehousing4all.com, azhbuilders.com) is a manual step once Sam's OK'd: paste the embed code from the settings page. Needs a database update (`docs/db-updates/2026-12-h4a-web-forms.sql`).

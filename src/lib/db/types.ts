@@ -5797,6 +5797,8 @@ export type Database = {
           intro: string;
           name: string;
           positions: string[];
+          privacy_url: string;
+          sms_terms_url: string;
           workspace_id: string;
         }[];
       };
