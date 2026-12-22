@@ -45,9 +45,45 @@ test("main Housing4All screens have no WCAG A/AA violations", async ({ page }) =
     `${base}/analyze`,
     `${base}/people`,
     `${base}/pipeline`,
+    `${base}/alerts`,
+    `${base}/calendar`,
+    `${base}/companies`,
+    `${base}/messages`,
+    `${base}/network`,
+    `${base}/outreach`,
+    `${base}/prospects`,
+    `${base}/receptionist`,
+    `${base}/reports`,
+    `${base}/tasks`,
+    `${base}/today`,
+    `${base}/training`,
+    `${base}/settings`,
+    `${base}/settings/buy-box`,
+    `${base}/settings/integrations`,
+    `${base}/settings/members`,
+    `${base}/settings/outreach`,
+    `${base}/settings/pipelines`,
+    `${base}/settings/web-form`,
   ]) {
     await goto(page, path);
     for (const p of await scan(page)) problems.push(`${path.replace(base, "") || "/"}: ${p}`);
   }
+  expect(problems, problems.join("\n")).toEqual([]);
+});
+
+test("public pages have no WCAG A/AA violations (sign-in, and the booking page and seller form when on)", async ({
+  browser,
+}) => {
+  const visitor = await browser.newContext();
+  const page = await visitor.newPage();
+  const problems: string[] = [];
+  for (const path of ["/login", `/b/${E2E_REALTY}`, `/f/${E2E_REALTY}`, `/f/${E2E_REALTY}/embed`]) {
+    const res = await page.goto(path);
+    // The booking page and the form are off until switched on; other tests switch them on.
+    if (res?.status() === 404) continue;
+    await page.waitForLoadState("networkidle");
+    for (const p of await scan(page)) problems.push(`${path}: ${p}`);
+  }
+  await visitor.close();
   expect(problems, problems.join("\n")).toEqual([]);
 });

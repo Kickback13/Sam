@@ -68,7 +68,7 @@ test("Phase 4C: booking page — set up, a lead books signed out, staff see it, 
   await expect(pub.getByTestId("chosen-slot")).toBeVisible();
   await pub.getByLabel("Your name").fill("Bea Booker");
   await pub.getByLabel("Email").fill("booker@example.test");
-  await pub.getByLabel("Phone").fill("(619) 555-0177");
+  await pub.getByLabel("Phone", { exact: true }).fill("(619) 555-0177");
   await pub.getByLabel(/What would you like/).fill("Thinking about selling a 12-unit");
   await pub.getByTestId("confirm-booking").click();
   await pub.waitForURL(/\/b\/e2e-realty\/booked\?/);
