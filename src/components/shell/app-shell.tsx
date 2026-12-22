@@ -91,12 +91,16 @@ export function AppShell(props: AppShellProps) {
               type="button"
               onClick={() => setSearchOpen(true)}
               className="ml-auto flex h-9 items-center gap-2 rounded-md border border-input bg-background px-3 text-sm text-muted-foreground hover:bg-accent sm:w-72 lg:ml-0 lg:w-96"
-              aria-label="Search… (Command K)"
+              aria-keyshortcuts="Meta+K Control+K"
               data-testid="open-search"
             >
               <Search className="size-4" aria-hidden />
-              <span className="hidden sm:inline">Search…</span>
-              <kbd className="ml-auto hidden rounded border bg-muted px-1.5 font-sans text-[11px] font-semibold sm:inline">
+              {/* Visible text is the accessible name (WCAG 2.5.3); screen readers hear it at every width. */}
+              <span className="sr-only sm:not-sr-only">Search…</span>
+              <kbd
+                aria-hidden
+                className="ml-auto hidden rounded border bg-muted px-1.5 font-sans text-[11px] font-semibold sm:inline"
+              >
                 ⌘K
               </kbd>
             </button>

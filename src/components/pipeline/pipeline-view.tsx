@@ -347,6 +347,10 @@ export function PipelineView({
           <div
             className="-mx-3 flex gap-3 overflow-x-auto px-3 pb-4 sm:-mx-6 sm:px-6"
             data-testid="kanban"
+            // Keyboard users can focus the board and scroll it with the arrow keys (WCAG 2.1.1).
+            tabIndex={0}
+            role="region"
+            aria-label="Pipeline stages"
           >
             {stageTotals.map(({ stage, deals: list }) => (
               <Column

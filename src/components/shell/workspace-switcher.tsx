@@ -58,10 +58,13 @@ export function WorkspaceSwitcher({
     <DropdownMenu>
       <DropdownMenuTrigger
         className={`flex w-full items-center gap-3 rounded-lg p-2 text-left ${dark ? "hover:bg-sidebar-hover" : "border hover:bg-accent"}`}
-        aria-label={`Workspace: ${current.name}. Switch workspace`}
         data-testid="workspace-switcher"
       >
-        <WorkspaceLogo accent={current.accent} text={current.logoText} />
+        {/* The visible name is the accessible name (WCAG 2.5.3); the logo is decoration. */}
+        <span aria-hidden className="contents">
+          <WorkspaceLogo accent={current.accent} text={current.logoText} />
+        </span>
+        <span className="sr-only">Switch workspace: </span>
         <span className="min-w-0 flex-1">
           <span className={`block truncate text-sm font-bold ${dark ? "text-white" : ""}`}>
             {current.name}
