@@ -10,6 +10,7 @@ import { writeAudit } from "@/server/audit";
 import { friendlyDbError } from "@/server/errors";
 
 import { ilikeExact, recordOwner } from "../owners/record-owner";
+import { propertiesWithRecordAndNoOwner } from "./record-owner-queries";
 import { RENTCAST_SOURCE, type RentCastProperty } from "../property-data/rentcast";
 
 const schema = z.object({ workspaceId: z.uuid(), propertyId: z.uuid() });
@@ -33,7 +34,18 @@ export async function linkRecordOwner(
   if (!parsed.success) return { ok: false, error: "Invalid request" };
   const ctx = await actionContext();
   if (!ctx) return NOT_SIGNED_IN;
-  const { workspaceId, propertyId } = parsed.data;
+  const r = await linkOne(ctx, parsed.data.workspaceId, parsed.data.propertyId);
+  if (r.ok) revalidateWorkspace();
+  return r;
+}
+
+type Ctx = NonNullable<Awaited<ReturnType<typeof actionContext>>>;
+
+async function linkOne(
+  ctx: Ctx,
+  workspaceId: string,
+  propertyId: string,
+): Promise<ActionResult<LinkOwnerResult>> {
   const db = ctx.supabase;
 
   const { data: property, error: propError } = await db
@@ -161,6 +173,43 @@ export async function linkRecordOwner(
     entityId: propertyId,
     diff: { [field]: result.id, created: result.created, from_pull: pull.id },
   });
-  revalidateWorkspace();
   return { ok: true, data: result };
+}
+
+const BATCH = 25;
+
+export type LinkManyResult = { linked: number; created: number; skipped: number; left: number };
+
+/**
+ * Writers: link owners for up to 25 properties that have a saved RentCast record and no owner
+ * yet (ADR-076). One at a time, so two properties with the same owner share one contact.
+ */
+export async function linkMissingRecordOwners(input: {
+  workspaceId: string;
+}): Promise<ActionResult<LinkManyResult>> {
+  const ws = z.uuid().safeParse(input.workspaceId);
+  if (!ws.success) return { ok: false, error: "Invalid request" };
+  const ctx = await actionContext();
+  if (!ctx) return NOT_SIGNED_IN;
+  const workspaceId = ws.data;
+  const ids = await propertiesWithRecordAndNoOwner(ctx.supabase, workspaceId);
+  if (ids === null) return { ok: false, error: "Couldn't read the property records." };
+  const out: LinkManyResult = { linked: 0, created: 0, skipped: 0, left: 0 };
+  let lastError: string | null = null;
+  for (const id of ids.slice(0, BATCH)) {
+    const r = await linkOne(ctx, workspaceId, id);
+    if (r.ok) {
+      out.linked += 1;
+      if (r.data.created) out.created += 1;
+    } else {
+      out.skipped += 1;
+      lastError = r.error;
+    }
+  }
+  if (out.linked === 0 && out.skipped > 0 && lastError === "You can't edit this property.")
+    return { ok: false, error: lastError };
+  const rest = await propertiesWithRecordAndNoOwner(ctx.supabase, workspaceId);
+  out.left = Math.max(0, (rest?.length ?? 0) - out.skipped);
+  revalidateWorkspace();
+  return { ok: true, data: out };
 }

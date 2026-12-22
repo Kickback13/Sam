@@ -937,3 +937,16 @@ Each call is filed under the right business by the webhook link configured on th
 - e2e talks to a local mock (`e2e/acs-mock.ts`) through `ACS_API_BASE`.
 
 **Consequences:** free, on by default, no database change.
+
+## ADR-076 — Add owners from saved records for many properties at once
+
+**Context:** ADR-073 links the owner of record one property at a time from the analysis page. After fetching records for a portfolio, that means opening every property.
+
+**Decision:** the **Properties** list shows writers "N properties have an owner on their RentCast record but no owner linked" with **Add owners to People (25 at a time)**.
+
+- Uses the same steps as ADR-073 for each property: the latest saved record (no new RentCast request), reuse of a contact or company with the same name, no overwriting of an owner already set, a field source and an audit entry per property.
+- Properties are handled one after another, so two properties owned by the same person share one contact.
+- Names are now matched as "First Last" even when the record writes "LAST, FIRST", and abbreviations (LLC, LP, III…) stay in capitals when an all-caps name is tidied.
+- The toast reports linked, new, skipped and how many are left.
+
+**Consequences:** free, no database change.

@@ -16,8 +16,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { LinkRecordOwners } from "@/features/h4a/components/link-record-owners";
 import { LocateMissing } from "@/features/h4a/components/locate-missing";
 import { countPropertiesToLocate } from "@/features/h4a/server/geocode-queries";
+import { countRecordOwnersToLink } from "@/features/h4a/server/record-owner-queries";
 import { labelFor, PROPERTY_TYPES } from "@/lib/constants";
 import { parseFieldSources } from "@/lib/field-sources";
 import { formatCurrency, formatNumber } from "@/lib/format";
@@ -43,9 +45,10 @@ export default async function PropertiesPage({
     sort: sp.sort === "units" || sp.sort === "address" ? sp.sort : undefined,
     page: Number(sp.page ?? 1) || 1,
   };
-  const [{ rows, total }, toLocate] = await Promise.all([
+  const [{ rows, total }, toLocate, toLink] = await Promise.all([
     listProperties(workspace.id, f),
     canWrite ? countPropertiesToLocate(workspace.id) : Promise.resolve(0),
+    canWrite ? countRecordOwnersToLink(workspace.id) : Promise.resolve(0),
   ]);
 
   return (
@@ -64,6 +67,7 @@ export default async function PropertiesPage({
         }
       />
       {toLocate > 0 && <LocateMissing count={toLocate} />}
+      {toLink > 0 && <LinkRecordOwners count={toLink} />}
       <ListFilters
         values={{ q: f.q, type: f.type, sort: f.sort }}
         placeholder="Search address, APN, submarket…"
