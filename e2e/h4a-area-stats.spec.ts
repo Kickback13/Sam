@@ -45,3 +45,33 @@ test("Census neighborhood figures show on deal analysis for the property's ZIP, 
     await new Promise((r) => mock.server.close(r));
   }
 });
+
+test("the same Census figures show on a Deal Finder listing, at phone width too", async ({
+  page,
+}) => {
+  const mock = await startAcsMock();
+  try {
+    await sql(
+      `delete from public.h4a_listings where workspace_id = ${WS} and address = '9 Census Listing Way'`,
+      [E2E_REALTY],
+    );
+    const [{ id }] = await sql<{ id: string }>(
+      `insert into public.h4a_listings (workspace_id, origin, source_label, address, city, zip, street_key)
+       values (${WS}, 'manual', 'E2E', '9 Census Listing Way', 'San Diego', '92104', '9 census listing way')
+       returning id`,
+      [E2E_REALTY],
+    );
+    await signIn(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await goto(page, `/w/${E2E_REALTY}/deal-finder/${id}`);
+    const card = page.getByTestId("area-stats-card");
+    await expect(card.getByTestId("area-stats")).toContainText("$1,890/mo");
+    await expect(card.getByTestId("area-source")).toContainText("ZIP 92104");
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  } finally {
+    await new Promise((r) => mock.server.close(r));
+  }
+});

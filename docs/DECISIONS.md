@@ -938,6 +938,8 @@ Each call is filed under the right business by the webhook link configured on th
 
 **Consequences:** free, on by default, no database change.
 
+**Update (12/22):** the same card also shows on each Deal Finder listing with a ZIP (right column, under Broker), for screening before a listing becomes a property.
+
 ## ADR-075 — Market interest rates (FRED) on deal analysis
 
 **Context:** the interest rate in a scenario drives debt service, DSCR and cash-on-cash, and it is typed in by hand. Checking it means looking up today's benchmarks somewhere else.
