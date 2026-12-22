@@ -20,6 +20,8 @@ export const FLAG_RULES = {
   caBaseTaxRatePct: 1,
   /** Price per unit this far above the sale-comp median gets a warning. */
   compPremiumPct: 20,
+  /** Average rent per unit this far above the ZIP's Census median gross rent gets a warning. */
+  areaRentPremiumPct: 50,
 } as const;
 
 export type FlagLevel = "danger" | "warning" | "info";
@@ -39,6 +41,10 @@ export type FlagContext = {
   saleCompCount?: number;
   /** Deal Finder verification of the source listing, when there is one. */
   verificationStatus?: "unverified" | "verified" | "mismatch" | null;
+  /** Census ACS median gross rent for the property's ZIP (ADR-078), when known. */
+  areaMedianRent?: number | null;
+  areaZip?: string | null;
+  areaYear?: number | null;
 };
 
 const fmtPct = (n: number) => `${n.toFixed(2).replace(/\.?0+$/, "")}%`;
@@ -187,6 +193,24 @@ export function redFlags(
         detail: `${formatCurrency(ppu)} per unit is ${Math.round(premium)}% above the median of ${ctx.saleCompCount ?? "the"} sale comps (${formatCurrency(median)}).`,
         metrics: ["pricePerUnit"],
         inputs: ["price", "units"],
+      });
+    }
+  }
+
+  const gsr = u.grossScheduledRent.value;
+  const areaRent = ctx.areaMedianRent ?? null;
+  if (gsr !== null && gsr > 0 && inputs.units && inputs.units > 0 && areaRent && areaRent > 0) {
+    const perUnit = gsr / 12 / inputs.units;
+    const premium = ((perUnit - areaRent) / areaRent) * 100;
+    if (premium > FLAG_RULES.areaRentPremiumPct) {
+      const survey = ctx.areaYear ? ` ${ctx.areaYear - 4}-${ctx.areaYear}` : "";
+      add({
+        id: "rent_above_area",
+        level: "warning",
+        title: "Rents well above the neighborhood",
+        detail: `Average rent is ${formatCurrency(perUnit)} a unit, ${Math.round(premium)}% above the Census median gross rent of ${formatCurrency(areaRent)}${ctx.areaZip ? ` for ZIP ${ctx.areaZip}` : ""} (ACS${survey}). Check the rent roll; the median covers the whole ZIP, so newer or larger units can earn more.`,
+        metrics: ["grossScheduledRent"],
+        inputs: ["monthlyRentTotal", "unitMix", "units"],
       });
     }
   }

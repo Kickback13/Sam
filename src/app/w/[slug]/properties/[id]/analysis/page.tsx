@@ -12,6 +12,7 @@ import { aiSummaryAdapter } from "@/features/h4a/ai/summary";
 import { PropertyDataPanel } from "@/features/h4a/components/analysis/property-data-panel";
 import { getDataApiState, getPropertyPulls } from "@/features/h4a/server/property-data-queries";
 import { getAnalysisData } from "@/features/h4a/server/analysis";
+import { areaFlagContext } from "@/features/h4a/server/area-context";
 import { getCompSuggestions } from "@/features/h4a/server/comp-suggestions";
 import { getRealEstateContext } from "@/features/h4a/server/context";
 
@@ -35,10 +36,11 @@ export default async function AnalysisPage({
         ? data.scenarios[0].id
         : null;
   const p = data.property;
-  const [dataState, pulls, suggestions] = await Promise.all([
+  const [dataState, pulls, suggestions, area] = await Promise.all([
     getDataApiState(workspace.id),
     getPropertyPulls(workspace.id, p.id),
     getCompSuggestions(workspace.id, p.id),
+    areaFlagContext(p.zip),
   ]);
   const ai = aiSummaryAdapter();
 
@@ -61,6 +63,7 @@ export default async function AnalysisPage({
             saleCompMedianPricePerUnit: data.compStats.saleMedianPricePerUnit,
             saleCompCount: data.compStats.saleCount,
             verificationStatus: data.listing?.verificationStatus ?? null,
+            ...area,
           }}
         />
         <div className="grid gap-5 lg:grid-cols-2">

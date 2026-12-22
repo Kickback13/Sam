@@ -106,7 +106,7 @@ Your contacts: brokers, owners, property managers. Each contact page shows phone
 Property records with owner, units, size and year built, each with its source. Open a property → **Analysis** to underwrite it:
 
 - price per unit, rents, NOI, cap rate, DSCR and cash flow, updating as you type;
-- red flags (for example, negative cash flow, thin debt coverage, a price above the comps);
+- red flags (for example, negative cash flow, thin debt coverage, a price above the comps, or an average rent more than 50% above the Census median rent for the ZIP);
 - comps and saved scenarios. **Suggested comps** lists nearby, similar-size sales and rents the workspace already has: sales on file for other properties, comps saved on other properties, and comparables from RentCast estimates already fetched. Each shows how far away it is, a match score and its source. Distance in miles needs the property's map location: on the property page, **Map location → Find on map (free)** looks it up with the US Census geocoder, and the Properties list has a **Find on map** button for all properties that don't have one yet (25 at a time). Click **Add** (or **Add all**) to keep one. Nothing is added until you do;
 - **PDF** export. When HUD, Census or FRED figures are available, the PDF adds an **Area and market references** section with each figure's source and date. They're references only and don't change the numbers.
 

@@ -976,3 +976,17 @@ Each call is filed under the right business by the webhook link configured on th
 - Each source is optional. One that's off (no token or key) or down is left out, and the section disappears when none is available. Figures come from the same day-cached requests as the page.
 
 **Consequences:** free, no database change, no new setting.
+
+## ADR-078 — Red flag: rents well above the neighborhood
+
+**Context:** optimistic rents are the most common way a deal looks better than it is. The Census median gross rent for the ZIP (ADR-074) is free, keyless and already on the page, but nothing compared it with the rents entered.
+
+**Decision:** a new warning, `rent_above_area`, fires when the average scheduled rent per unit (gross scheduled rent ÷ 12 ÷ units) is more than **50%** (`FLAG_RULES.areaRentPremiumPct`) above the ZIP's ACS median gross rent.
+
+- The wording names both figures, the ZIP and the survey years.
+- It says to check the rent roll, because the median covers the whole ZIP and newer or larger units can earn more. That's why the threshold is generous.
+- The flag context gets `areaMedianRent`, `areaZip` and `areaYear` from `areaFlagContext()` (server-only), which uses the same day-cached ACS request as the neighborhood card.
+- It's wired everywhere flags are computed: the analysis page, the Analyze list (one request per distinct ZIP), the PDF and the AI summary. All four agree.
+- Any failure, a missing ZIP or no median means no flag. Never a guess.
+
+**Consequences:** free, no database change, no setting.
