@@ -990,3 +990,15 @@ Each call is filed under the right business by the webhook link configured on th
 - Any failure, a missing ZIP or no median means no flag. Never a guess.
 
 **Consequences:** free, no database change, no setting.
+
+## ADR-079 — Automated WCAG scan (axe-core) of the main Housing4All screens
+
+**Context:** CLAUDE.md rule 8 requires WCAG AA, but nothing checked it automatically.
+
+**Decision:** `e2e/a11y-scan.spec.ts` runs axe-core (`@axe-core/playwright`, a free dev dependency) with the WCAG 2.0/2.1 A and AA tags on eight screens: Today, Deal Finder, Properties, a property, deal analysis, Analyze, People and Pipeline. Any violation fails the test, which lists each rule and the offending HTML. The first run found three issues, all fixed:
+
+- **Search button and workspace switcher:** their `aria-label`s didn't contain the visible text (WCAG 2.5.3). The visible text is now the accessible name. The search button gains `aria-keyshortcuts`; the switcher gets a screen-reader-only "Switch workspace:" prefix and a hidden logo.
+- **Score badge:** a plain `span` carried an `aria-label`, which isn't allowed (WCAG 4.1.2). It now uses screen-reader-only text, and the visible number and band are hidden from screen readers.
+- **Pipeline board:** keyboard users couldn't reach the sideways-scrolling board (WCAG 2.1.1). It's now a focusable, labeled region.
+
+**Consequences:** new Housing4All screens should be added to the scan list. AZH screens are left to the AZH track (COLLABORATION.md).

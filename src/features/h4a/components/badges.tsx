@@ -41,9 +41,6 @@ export function ScoreBadge({
     <span
       data-testid="score-badge"
       data-score={hasScore ? score : ""}
-      aria-label={
-        hasScore ? `Score ${score} out of 100, ${b.label.toLowerCase()}` : "Not scored yet"
-      }
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 rounded-lg border font-semibold tabular",
         size === "lg" ? "px-3 py-1.5 text-base" : "px-2 py-0.5 text-xs",
@@ -51,9 +48,16 @@ export function ScoreBadge({
         className,
       )}
     >
+      {/* A plain span can't carry aria-label (WCAG 4.1.2), so screen readers get this text instead. */}
+      <span className="sr-only">
+        {hasScore ? `Score ${score} out of 100, ${b.label.toLowerCase()}` : "Not scored yet"}
+      </span>
       {hasScore ? (
         <>
-          <span className={cn("font-display font-bold", size === "lg" ? "text-2xl" : "text-sm")}>
+          <span
+            aria-hidden
+            className={cn("font-display font-bold", size === "lg" ? "text-2xl" : "text-sm")}
+          >
             {score}
           </span>
           <span aria-hidden>{b.label}</span>
