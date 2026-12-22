@@ -8,6 +8,9 @@ import type { RentCastProperty } from "../property-data/rentcast";
 const ENTITY =
   /\b(L\.?L\.?C|L\.?L\.?P|L\.?P|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|TRUST|TR|TRUSTEE|TRUSTEES|ESTATE|PARTNERS|PARTNERSHIP|HOLDINGS|PROPERTIES|INVESTMENTS|ASSOCIATES|FUND|BANK|CHURCH|CITY|COUNTY|DISTRICT|FOUNDATION)\b\.?/i;
 
+/** Abbreviations that stay in capitals after tidying an all-caps name. */
+const KEEP_UPPER = /\b(Llc|Llp|Lp|Ii|Iii|Iv|Usa|Po|Dba|Tic)\b/g;
+
 export type RecordOwner =
   | { kind: "person"; name: string; firstName: string; lastName: string | null }
   | { kind: "entity"; name: string };
@@ -25,7 +28,8 @@ export function tidyName(raw: string): string {
   if (s !== s.toUpperCase()) return s;
   return s
     .toLowerCase()
-    .replace(/(^|[\s'-])([a-z])/g, (_, p: string, c: string) => p + c.toUpperCase());
+    .replace(/(^|[\s'-])([a-z])/g, (_, p: string, c: string) => p + c.toUpperCase())
+    .replace(KEEP_UPPER, (w) => w.toUpperCase());
 }
 
 export function classifyOwner(raw: string, ownerType?: string | null): RecordOwner | null {
@@ -43,7 +47,7 @@ export function classifyOwner(raw: string, ownerType?: string | null): RecordOwn
     if (first)
       return {
         kind: "person",
-        name,
+        name: [first, last].filter(Boolean).join(" "),
         firstName: first.slice(0, 100),
         lastName: last.slice(0, 100) || null,
       };

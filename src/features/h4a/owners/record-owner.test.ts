@@ -6,6 +6,8 @@ describe("owner of record", () => {
   it("tidies all-caps names only", () => {
     expect(tidyName("JOHN  O'BRIEN-SMITH")).toBe("John O'Brien-Smith");
     expect(tidyName("McDonald Holdings")).toBe("McDonald Holdings");
+    expect(tidyName("ROE HOLDINGS LLC")).toBe("Roe Holdings LLC");
+    expect(tidyName("JOHN SMITH III")).toBe("John Smith III");
   });
 
   it("tells people from entities, preferring RentCast's own type", () => {
@@ -24,6 +26,7 @@ describe("owner of record", () => {
       lastName: "Smith",
     });
     expect(classifyOwner("SMITH, JOHN A")).toMatchObject({
+      name: "John A Smith",
       firstName: "John A",
       lastName: "Smith",
     });
