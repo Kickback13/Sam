@@ -937,3 +937,16 @@ Each call is filed under the right business by the webhook link configured on th
 - e2e talks to a local mock (`e2e/acs-mock.ts`) through `ACS_API_BASE`.
 
 **Consequences:** free, on by default, no database change.
+
+## ADR-075 — Market interest rates (FRED) on deal analysis
+
+**Context:** the interest rate in a scenario drives debt service, DSCR and cash-on-cash, and it is typed in by hand. Checking it means looking up today's benchmarks somewhere else.
+
+**Decision:** a **Market rates** card on the analysis page shows the newest 10-year Treasury (`DGS10`), 30-year fixed mortgage average (`MORTGAGE30US`, Freddie Mac weekly) and SOFR, each with its date, from FRED, the St. Louis Fed's free data service.
+
+- Off until `FRED_API_KEY` (free, Sam's account) is set: the card says **Not connected**.
+- Three requests, cached for six hours. FRED's "." (no value that day) is skipped for the newest real figure. One series failing doesn't hide the others.
+- Labelled as market benchmarks, not a loan quote. It never fills the interest-rate input.
+- e2e talks to a local mock (`e2e/fred-mock.ts`) through `FRED_API_BASE`.
+
+**Consequences:** free, no database change.

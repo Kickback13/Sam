@@ -232,6 +232,11 @@ The **Neighborhood (Census)** card on deal analysis works with no key (ADR-074).
 1. Sam requests a key at **api.census.gov/data/key_signup.html** with his own email. It arrives by email; no card, no plan.
 2. Keanu or Michael adds it in Vercel as `CENSUS_API_KEY` (Production and Preview), then redeploys.
 
+## FRED (free): market interest rates
+
+1. Sam creates a free account at **fredaccount.stlouisfed.org** with his own email, then **My Account → API Keys → Request API Key** (a 32-character key). No card, no plan.
+2. Keanu or Michael adds it in Vercel as `FRED_API_KEY` (Production and Preview), then redeploys. The **Market rates** card on deal analysis lights up (ADR-075).
+
 ## Lob (direct mail): free test key now, live later with Sam's OK
 
 1. Sam creates a Lob account at **lob.com** with his own email (no card needed for test mode). Under **Settings → API Keys**, copy the **Test** key (starts with `test_`).
