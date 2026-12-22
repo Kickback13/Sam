@@ -1,6 +1,6 @@
 # Your platform: where things stand
 
-**For:** Sam Rodriguez · **Last updated:** December 21, 2026
+**For:** Sam Rodriguez · **Last updated:** December 22, 2026
 
 This page is for you. It skips the technical details. The full checklist the team works from is `CONTRACT-STATUS.md`.
 
@@ -12,7 +12,8 @@ This page is for you. It skips the technical details. The full checklist the tea
 - **AI receptionist** answers the two new business numbers day and night, takes a message and creates a call-back task. Your main lines (619-843-1663 and 619-202-0679) don't send calls to it yet: that's a forwarding step on your phone accounts.
 - **Texting.** Two-way texting works from the app. Replies show up in the Messages inbox, and STOP always opts people out.
 - **Deal finder (Housing4All).** Your buy box scores each listing. Listings come from forwarded alert emails, pasted text or a spreadsheet.
-- **Deal analysis.** Numbers, red flags, what-if scenarios and a PDF to share.
+- **Deal analysis.** Numbers, red flags, what-if scenarios and a PDF to share. It also shows the neighborhood's Census figures (median rent, income, renters, vacancy) for the property's ZIP, and each listing in the deal finder shows them too.
+- **Owners from saved records.** When a property record names an owner, one click adds them to People or Companies, or up to 25 at a time from the Properties page.
 - **Pipeline boards** for both businesses.
 - **Booking page.** People can book a call with you, and bookings land in the app.
 - **Printed letters and LinkedIn messages.** Write them in the app, then print or copy them.
@@ -46,6 +47,7 @@ The full list with dates is in `WAITING-ON-SAM.md`. The most important ones:
 3. **Your Housing4All number (619-843-1663):** forward it to the AI receptionist (free, and you can undo it), or move it over completely?
 4. **Two business emails**, one per company, so every account can be put in your name.
 5. **AZH's legal name** as it appears on your IRS EIN letter.
+6. **Three free sign-ups** (no card, about five minutes each): a **HUD USER** token for official fair market rents, a **FRED** key for today's interest rates, and a **Lob** test key for free proofs of mailed letters. Each one switches on a card that is already built. The steps are in `WAITING-ON-SAM.md` (W23–W25).
 
 ## Things that cost money: nothing bought without your OK
 

@@ -2,7 +2,7 @@
 
 Things the build can't finish without Sam: a decision, an account, a file, or OK to spend money. Each one is dated. Michael asked that these count as **client-side pauses under Section 8.1** of the contract: while an item waits here, the work that depends on it is paused, not late.
 
-**Last updated:** 2026-12-20. When Sam answers, move the answer to `CLIENT-DECISIONS.md` with the date and delete the row here.
+**Last updated:** 2026-12-22. When Sam answers, move the answer to `CLIENT-DECISIONS.md` with the date and delete the row here.
 
 ## Decisions and information
 
@@ -21,12 +21,15 @@ Things the build can't finish without Sam: a decision, an account, a file, or OK
 
 ## Access he needs to give
 
-| #   | Access                                                                                                          | Waiting since | What it unblocks                                                   |
-| --- | --------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------ |
-| W11 | **Google Calendar**: connect his calendar so bookings show on it and busy times are blocked.                    | 2026-11-17    | The booking page (and the AI's bookings) checks his real calendar. |
-| W12 | **Google Business Profile manager access** for both businesses (add the team as Managers, not Owners).          | 2026-11-17    | Review requests and profile updates from the team.                 |
-| W13 | **Housing4All GoHighLevel login** (AZH's is already shared) to export tags, notes and stages before cancelling. | 2026-10-28    | A clean Housing4All import before GoHighLevel is cancelled.        |
-| W23 | **HUD USER token** (free): a huduser.gov account, then API → Create token. Send it to Keanu or Michael.         | 2026-12-21    | HUD fair market rents for each ZIP on deal analysis.               |
+| #   | Access                                                                                                                                                       | Waiting since | What it unblocks                                                           |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- | -------------------------------------------------------------------------- |
+| W11 | **Google Calendar**: connect his calendar so bookings show on it and busy times are blocked.                                                                 | 2026-11-17    | The booking page (and the AI's bookings) checks his real calendar.         |
+| W12 | **Google Business Profile manager access** for both businesses (add the team as Managers, not Owners).                                                       | 2026-11-17    | Review requests and profile updates from the team.                         |
+| W13 | **Housing4All GoHighLevel login** (AZH's is already shared) to export tags, notes and stages before cancelling.                                              | 2026-10-28    | A clean Housing4All import before GoHighLevel is cancelled.                |
+| W23 | **HUD USER token** (free): a huduser.gov account, then API → Create token. Send it to Keanu or Michael.                                                      | 2026-12-21    | HUD fair market rents for each ZIP on deal analysis.                       |
+| W24 | **FRED API key** (free): a fredaccount.stlouisfed.org account, then My Account → API Keys → Request API Key. Send it to Keanu or Michael.                    | 2026-12-22    | Today's Treasury, mortgage and SOFR rates on deal analysis and in the PDF. |
+| W25 | **Lob test key** (free): a lob.com account; the **test** secret key only (starts `test_`), never the live key.                                               | 2026-12-22    | Mail proofs of outreach letters, with no printing, mailing or charge.      |
+| W26 | **Census API key** (free, optional): api.census.gov/data/key_signup.html. The neighborhood card works without it; a key only raises the daily request limit. | 2026-12-22    | Nothing today. Only needed if usage grows.                                 |
 
 ## Needs Sam's OK because it costs money
 
