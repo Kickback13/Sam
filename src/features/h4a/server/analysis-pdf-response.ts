@@ -11,6 +11,7 @@ import { fetchFmr, hudConfig, hudEntityForCounty } from "../rents/hud";
 import { redFlags } from "../underwriting/flags";
 import { underwrite } from "../underwriting/math";
 import { getAnalysisData } from "./analysis";
+import { areaFlagContext } from "./area-context";
 
 const notFound = () => new Response("Not found", { status: 404 });
 
@@ -36,7 +37,9 @@ export async function analysisPdfResponse(
   if (!data || !scenario) return notFound();
 
   const result = underwrite(scenario.inputs);
+  const area = await areaFlagContext(data.property.zip);
   const flags = redFlags(scenario.inputs, result, {
+    ...area,
     saleCompMedianPricePerUnit: data.compStats.saleMedianPricePerUnit,
     saleCompCount: data.compStats.saleCount,
     verificationStatus: data.listing?.verificationStatus ?? null,
