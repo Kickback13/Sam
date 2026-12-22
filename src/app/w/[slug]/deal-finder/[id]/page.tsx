@@ -13,6 +13,7 @@ import { ListingHistory } from "@/features/h4a/components/listing-history";
 import { ScoreBreakdown } from "@/features/h4a/components/score-breakdown";
 import { VerifyButtons } from "@/features/h4a/components/verify-panel";
 import { labelOf, LISTING_ORIGINS } from "@/features/h4a/constants";
+import { AreaStatsCard } from "@/features/h4a/components/analysis/area-stats-card";
 import { ListingRecordPanel } from "@/features/h4a/components/listing-record-panel";
 import { getListingRecordCheck } from "@/features/h4a/server/listing-record-queries";
 import { getDataApiState } from "@/features/h4a/server/property-data-queries";
@@ -347,6 +348,7 @@ export default async function ListingPage({ params }: PageProps<"/w/[slug]/deal-
               )}
             </CardContent>
           </Card>
+          <AreaStatsCard zip={listing.zip} />
 
           <Card>
             <CardHeader>
