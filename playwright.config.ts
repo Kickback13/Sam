@@ -12,6 +12,7 @@ const CENSUS_MOCK_PORT = Number(process.env.E2E_CENSUS_MOCK_PORT ?? 3196);
 const TWILIO_MOCK_PORT = Number(process.env.E2E_TWILIO_MOCK_PORT ?? 3197);
 const HUD_MOCK_PORT = Number(process.env.E2E_HUD_MOCK_PORT ?? 3195);
 const LOB_MOCK_PORT = Number(process.env.E2E_LOB_MOCK_PORT ?? 3194);
+const ACS_MOCK_PORT = Number(process.env.E2E_ACS_MOCK_PORT ?? 3193);
 const LOCAL_SUPABASE_URL = process.env.E2E_SUPABASE_URL ?? "http://127.0.0.1:54321";
 const LOCAL_PUBLISHABLE_KEY =
   process.env.E2E_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
@@ -63,6 +64,9 @@ export default defineConfig({
       // HUD fair market rents e2e talks to a local mock (e2e/hud-mock.ts); test-only token.
       HUD_API_BASE: `http://127.0.0.1:${HUD_MOCK_PORT}`,
       HUD_API_TOKEN: "hud-e2e-token-0123456789abcdef",
+      // Neighborhood card e2e talks to a local mock (e2e/acs-mock.ts), never to the Census.
+      ACS_API_BASE: `http://127.0.0.1:${ACS_MOCK_PORT}`,
+      ACS_YEAR: "2024",
       // Map location e2e talks to a local mock (e2e/census-mock.ts), never to the Census.
       CENSUS_GEOCODER_BASE: `http://127.0.0.1:${CENSUS_MOCK_PORT}/geocoder`,
       // Letters e2e: Lob proofs go to a local mock (e2e/lob-mock.ts) with a test-mode key.

@@ -225,6 +225,13 @@ Redeploy. The team page then shows "Push notifications: on" and members get the 
 1. Sam creates a free account at **huduser.gov → Datasets → API** (sign up with his own email), then **Create New Token**. No card, no plan.
 2. Keanu or Michael adds it in Vercel as `HUD_API_TOKEN` (Production and Preview), then redeploys. The **HUD fair market rent** card on deal analysis lights up (ADR-070).
 
+## US Census API key (free, optional): neighborhood figures
+
+The **Neighborhood (Census)** card on deal analysis works with no key (ADR-074). A key only raises the Census's daily limit if the card ever says the Census refused.
+
+1. Sam requests a key at **api.census.gov/data/key_signup.html** with his own email. It arrives by email; no card, no plan.
+2. Keanu or Michael adds it in Vercel as `CENSUS_API_KEY` (Production and Preview), then redeploys.
+
 ## Lob (direct mail): free test key now, live later with Sam's OK
 
 1. Sam creates a Lob account at **lob.com** with his own email (no card needed for test mode). Under **Settings → API Keys**, copy the **Test** key (starts with `test_`).

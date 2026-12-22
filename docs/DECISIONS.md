@@ -924,3 +924,16 @@ Each call is filed under the right business by the webhook link configured on th
 - No phone or email is added (the record has none), and no message is sent. Outreach still goes through the existing compliance gates.
 
 **Consequences:** no database change. Free with RentCast's developer plan.
+
+## ADR-074 — Census neighborhood figures on deal analysis
+
+**Context:** underwriting a multifamily deal needs a feel for the area: what renters pay, what they earn, how many homes are rented and how many sit empty. The Census American Community Survey publishes exactly this by ZIP, free, from an official source. It is not a listing site, so the no-scraping rule doesn't apply.
+
+**Decision:** a **Neighborhood (Census)** card on the analysis page, next to the HUD rent card, shows for the property's ZIP: median gross rent, median household income, renter-occupied share, vacancy rate, median home value and population.
+
+- One request to `api.census.gov` for the ACS 5-year estimates by ZIP Code Tabulation Area, cached for a day. The newest release is asked for first (`ACS_YEAR`, default 2024); if it isn't published yet, the year before is used. The card always shows which years it covers.
+- Works with **no key**. `CENSUS_API_KEY` (free) only raises the daily limit. The Census's "no estimate" values show as "—".
+- The card says these are area-wide figures, not the property's, and never fills an underwriting input.
+- e2e talks to a local mock (`e2e/acs-mock.ts`) through `ACS_API_BASE`.
+
+**Consequences:** free, on by default, no database change.
