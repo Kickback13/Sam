@@ -1002,3 +1002,5 @@ Each call is filed under the right business by the webhook link configured on th
 - **Pipeline board:** keyboard users couldn't reach the sideways-scrolling board (WCAG 2.1.1). It's now a focusable, labeled region.
 
 **Consequences:** new Housing4All screens should be added to the scan list. AZH screens are left to the AZH track (COLLABORATION.md).
+
+**Update (12/22):** the scan now covers all 27 signed-in Housing4All screens, including settings, plus the public pages: sign-in, and the booking page and seller form when they're switched on. No new violations were found.

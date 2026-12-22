@@ -58,10 +58,10 @@ test("Item 9: seller web form — off by default, switched on, a seller submits 
   await pub.goto(`/f/${E2E_REALTY}`);
   await expect(pub.getByText("Own a building in San Diego? Tell us about it.")).toBeVisible();
   await pub.getByLabel("Your name").fill("Web Seller");
-  await pub.getByLabel("Phone").fill("123");
+  await pub.getByLabel("Phone", { exact: true }).fill("123");
   await pub.getByTestId("web-form-submit").click();
   await expect(pub.getByTestId("web-form-error")).toBeVisible();
-  await pub.getByLabel("Phone").fill("(619) 555-0188");
+  await pub.getByLabel("Phone", { exact: true }).fill("(619) 555-0188");
   await pub.getByLabel("Property address").fill("4100 Park Blvd, San Diego");
   await pub.getByLabel(/Number of units/).fill("12");
   await pub.getByLabel("When would you like to sell?").selectOption("6_months");
@@ -107,7 +107,7 @@ test("Item 9: AZH job application — a review task, no contact", async ({ page,
   await pub.goto(`/f/${E2E_AZH_SLUG}/embed`);
   await expect(pub.getByRole("heading", { name: "Apply to join our crew" })).toBeVisible();
   await pub.getByLabel("Your name").fill("Web Applicant");
-  await pub.getByLabel("Phone").fill("760-555-0177");
+  await pub.getByLabel("Phone", { exact: true }).fill("760-555-0177");
   await pub.getByLabel("Position").selectOption("Framer");
   await pub.getByLabel(/Years of experience/).fill("6");
   await pub.getByTestId("web-form-submit").click();
