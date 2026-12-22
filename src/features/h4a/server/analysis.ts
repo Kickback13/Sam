@@ -4,6 +4,7 @@ import { parseFieldSources } from "@/lib/field-sources";
 import { createClient } from "@/lib/supabase/server";
 
 import { median } from "../underwriting/flags";
+import { areaFlagContexts } from "./area-context";
 import { prefillInputs, type InputSources } from "../underwriting/prefill";
 import { parseStoredInputs } from "../underwriting/schema";
 
@@ -142,6 +143,9 @@ export type AnalysisListRow = {
     saleCompMedianPricePerUnit: number | null;
     saleCompCount: number;
     verificationStatus: "unverified" | "verified" | "mismatch" | null;
+    areaMedianRent: number | null;
+    areaZip: string | null;
+    areaYear: number | null;
   };
 };
 
@@ -197,6 +201,8 @@ export async function listAnalyses(workspaceId: string): Promise<AnalysisListRow
     if (l.property_id && !verification.has(l.property_id))
       verification.set(l.property_id, l.verification_status);
 
+  const areas = await areaFlagContexts(ids.map((id) => latest.get(id)!.row.property?.zip));
+
   return ids.map((id) => {
     const { row, count } = latest.get(id)!;
     const p = row.property!;
@@ -215,6 +221,10 @@ export async function listAnalyses(workspaceId: string): Promise<AnalysisListRow
         saleCompCount: saleCount.get(id) ?? 0,
         verificationStatus:
           (verification.get(id) as "unverified" | "verified" | "mismatch" | undefined) ?? null,
+        areaMedianRent: null,
+        areaZip: null,
+        areaYear: null,
+        ...areas.get(p.zip?.trim().slice(0, 5) ?? ""),
       },
     };
   });

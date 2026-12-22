@@ -91,6 +91,24 @@ describe("redFlags", () => {
     );
   });
 
+  it("average rent more than 50% above the ZIP's Census median rent (ADR-078)", () => {
+    // $2,250 a unit on average.
+    const flags = redFlags(base, underwrite(base), {
+      areaMedianRent: 1_400,
+      areaZip: "92104",
+      areaYear: 2024,
+    });
+    const f = flags.find((x) => x.id === "rent_above_area");
+    expect(f?.detail).toContain("$2,250");
+    expect(f?.detail).toContain("61%");
+    expect(f?.detail).toContain("ZIP 92104 (ACS 2020-2024)");
+    expect(ids(base, { areaMedianRent: 1_600 })).not.toContain("rent_above_area");
+    expect(ids({ ...base, units: null }, { areaMedianRent: 1_000 })).not.toContain(
+      "rent_above_area",
+    );
+    expect(ids(base, { areaMedianRent: null })).toEqual([]);
+  });
+
   it("listing verification: mismatch is danger, unverified is info", () => {
     expect(ids(base, { verificationStatus: "mismatch" })).toContain("verification_mismatch");
     expect(ids(base, { verificationStatus: "unverified" })).toContain("unverified");

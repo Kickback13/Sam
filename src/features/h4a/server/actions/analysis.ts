@@ -22,6 +22,7 @@ import {
   underwritingInputsSchema,
 } from "../../underwriting/schema";
 import { getAnalysisData } from "../analysis";
+import { areaFlagContext } from "../area-context";
 import { getCompSuggestions } from "../comp-suggestions";
 
 const permission = (code: string | undefined, fallback: string) =>
@@ -326,6 +327,7 @@ export async function generateAiSummary(
 
   const result = underwrite(scenario.inputs);
   const flags = redFlags(scenario.inputs, result, {
+    ...(await areaFlagContext(data.property.zip)),
     saleCompMedianPricePerUnit: data.compStats.saleMedianPricePerUnit,
     saleCompCount: data.compStats.saleCount,
     verificationStatus: data.listing?.verificationStatus ?? null,
