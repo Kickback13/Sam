@@ -3,7 +3,11 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/server/auth";
 
+import { acsConfig, fetchAreaStats } from "../area/acs";
 import { buildAnalysisPdf } from "../pdf/analysis-pdf";
+import { referenceRows } from "../pdf/references";
+import { fetchRates, fredConfig } from "../rates/fred";
+import { fetchFmr, hudConfig, hudEntityForCounty } from "../rents/hud";
 import { redFlags } from "../underwriting/flags";
 import { underwrite } from "../underwriting/math";
 import { getAnalysisData } from "./analysis";
@@ -38,6 +42,7 @@ export async function analysisPdfResponse(
     verificationStatus: data.listing?.verificationStatus ?? null,
   });
   const p = data.property;
+  const references = await gatherReferences(p.zip, p.county);
   const bytes = await buildAnalysisPdf({
     workspaceName: ws.name,
     isDemo: ws.is_demo,
@@ -51,6 +56,7 @@ export async function analysisPdfResponse(
     result,
     flags,
     comps: data.compStats,
+    references,
     generatedAt: new Date().toISOString(),
   });
 
@@ -67,4 +73,27 @@ export async function analysisPdfResponse(
       "Cache-Control": "private, no-store",
     },
   });
+}
+
+/** HUD, Census and FRED figures for the PDF. Each is optional: a source that's off or down is left out. */
+async function gatherReferences(zip: string | null, county: string | null) {
+  const z = zip?.trim().slice(0, 5) ?? null;
+  const hud = hudConfig();
+  const entity = hudEntityForCounty(county);
+  const acs = acsConfig();
+  const fred = fredConfig();
+  const [hudArea, area, rates] = await Promise.all([
+    hud.token && entity
+      ? fetchFmr(entity, { token: hud.token, base: hud.base }).catch(() => null)
+      : null,
+    z
+      ? fetchAreaStats(z, { base: acs.base, year: acs.year, key: acs.key }).catch(() => null)
+      : null,
+    fred.key
+      ? fetchRates({ key: fred.key, base: fred.base })
+          .then((r) => r.readings)
+          .catch(() => null)
+      : null,
+  ]);
+  return referenceRows({ zip: z, hud: hudArea, area, rates });
 }

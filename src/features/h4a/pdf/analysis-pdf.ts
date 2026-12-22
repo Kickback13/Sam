@@ -24,6 +24,8 @@ export type AnalysisPdfData = {
   result: Underwriting;
   flags: RedFlag[];
   comps: { saleCount: number; saleMedianPricePerUnit: number | null };
+  /** Area and market references with their sources (ADR-077); omitted when none are connected. */
+  references?: PdfRow[];
   generatedAt: string;
 };
 
@@ -246,6 +248,15 @@ export async function buildAnalysisPdf(d: AnalysisPdfData): Promise<Uint8Array> 
       : "No sale comps entered.",
     { size: 9.5 },
   );
+
+  if (d.references?.length) {
+    heading("Area and market references");
+    d.references.forEach(row);
+    text("References only: none of these figures is used in the calculation above.", {
+      size: 8.5,
+      color: MUTED,
+    });
+  }
 
   if (d.notes) {
     heading("Notes");

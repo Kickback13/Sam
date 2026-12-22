@@ -961,3 +961,16 @@ Each call is filed under the right business by the webhook link configured on th
 - The toast reports linked, new, skipped and how many are left.
 
 **Consequences:** free, no database change.
+
+## ADR-077 — Area and market references in the deal-analysis PDF
+
+**Context:** the analysis page shows HUD fair market rents (ADR-070), Census neighborhood figures (ADR-074) and market rates (ADR-075). A PDF shared with a partner or lender carried none of them.
+
+**Decision:** the PDF adds an **Area and market references** section after Comps, built by the pure `referenceRows()`:
+
+- HUD fair market rents by bedroom count, Census median rent, income, renter share and vacancy for the ZIP, and the 10-year Treasury, 30-year mortgage average and SOFR.
+- Each row carries its source and date (FY, survey years or observation date), plus "whole ZIP, not this property" or "market benchmark, not a loan quote" where it applies.
+- A line under the section says none of these figures is used in the calculation.
+- Each source is optional. One that's off (no token or key) or down is left out, and the section disappears when none is available. Figures come from the same day-cached requests as the page.
+
+**Consequences:** free, no database change, no new setting.

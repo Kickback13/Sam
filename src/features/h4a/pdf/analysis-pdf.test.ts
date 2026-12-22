@@ -72,4 +72,37 @@ describe("analysis PDF", () => {
     expect(doc.getPageCount()).toBeGreaterThanOrEqual(1);
     expect(doc.getTitle()).toContain("Sample Apartments");
   });
+
+  it("builds a valid PDF with area and market references", async () => {
+    const base = {
+      workspaceName: "Demo",
+      isDemo: true,
+      propertyTitle: "Sample Apartments",
+      propertyAddress: "100 Sample St, San Diego",
+      scenarioName: "Asking price",
+      savedAt: "2026-10-27T08:00:00Z",
+      notes: null,
+      inputs,
+      sources: {},
+      result,
+      flags: redFlags(inputs, result),
+      comps: { saleCount: 0, saleMedianPricePerUnit: null },
+      generatedAt: "2026-10-27T08:00:00Z",
+    };
+    const without = await buildAnalysisPdf(base);
+    const withRefs = await buildAnalysisPdf({
+      ...base,
+      references: [
+        {
+          label: "Area median gross rent",
+          value: "$1,890/mo",
+          detail:
+            "US Census ACS 5-year estimates 2020-2024 · ZIP 92104 · whole ZIP, not this property",
+        },
+        { label: "10-year Treasury", value: "4.12%", detail: "FRED · 2026-12-18" },
+      ],
+    });
+    expect((await PDFDocument.load(withRefs)).getPageCount()).toBeGreaterThanOrEqual(1);
+    expect(withRefs.length).toBeGreaterThan(without.length);
+  });
 });
