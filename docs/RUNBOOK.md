@@ -114,6 +114,7 @@ These Vercel variables turn finished features on. Leave them unset to keep a fea
 | `ANTHROPIC_API_KEY`        | AI deal summaries and **AI improve** on templates                                                | Sam's Anthropic account (billed per use)                                           | Sam                                               |
 | `HUD_API_TOKEN`            | HUD fair market rents on deal analysis (ADR-070)                                                 | Sam's free HUD USER account (`docs/ACCOUNTS.md`)                                   | Sam (free)                                        |
 | `CENSUS_API_KEY`           | Optional: raises the Census limit for the neighborhood card (ADR-074). The card works without it | Sam's free Census key (`docs/ACCOUNTS.md`)                                         | Sam (free)                                        |
+| `FRED_API_KEY`             | Market rates card on deal analysis (ADR-075)                                                     | Sam's free FRED account (`docs/ACCOUNTS.md`)                                       | Sam (free)                                        |
 | `LOB_API_KEY` (`test_…`)   | Free mail proofs on Outreach → Letters (ADR-071)                                                 | Sam's Lob account (free test key)                                                  | Keanu                                             |
 
 The seller form, job form and booking page are switched on inside the app instead (Settings and Calendar), not here.

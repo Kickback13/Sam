@@ -13,6 +13,7 @@ const TWILIO_MOCK_PORT = Number(process.env.E2E_TWILIO_MOCK_PORT ?? 3197);
 const HUD_MOCK_PORT = Number(process.env.E2E_HUD_MOCK_PORT ?? 3195);
 const LOB_MOCK_PORT = Number(process.env.E2E_LOB_MOCK_PORT ?? 3194);
 const ACS_MOCK_PORT = Number(process.env.E2E_ACS_MOCK_PORT ?? 3193);
+const FRED_MOCK_PORT = Number(process.env.E2E_FRED_MOCK_PORT ?? 3192);
 const LOCAL_SUPABASE_URL = process.env.E2E_SUPABASE_URL ?? "http://127.0.0.1:54321";
 const LOCAL_PUBLISHABLE_KEY =
   process.env.E2E_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
@@ -64,6 +65,9 @@ export default defineConfig({
       // HUD fair market rents e2e talks to a local mock (e2e/hud-mock.ts); test-only token.
       HUD_API_BASE: `http://127.0.0.1:${HUD_MOCK_PORT}`,
       HUD_API_TOKEN: "hud-e2e-token-0123456789abcdef",
+      // Market rates e2e talks to a local mock (e2e/fred-mock.ts); test-only key.
+      FRED_API_BASE: `http://127.0.0.1:${FRED_MOCK_PORT}`,
+      FRED_API_KEY: "e2efred0123456789abcdef012345678",
       // Neighborhood card e2e talks to a local mock (e2e/acs-mock.ts), never to the Census.
       ACS_API_BASE: `http://127.0.0.1:${ACS_MOCK_PORT}`,
       ACS_YEAR: "2024",
