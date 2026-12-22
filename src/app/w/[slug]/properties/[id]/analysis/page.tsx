@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { AiSummaryCard } from "@/features/h4a/components/analysis/ai-summary-card";
 import { AnalysisWorkbench } from "@/features/h4a/components/analysis/analysis-workbench";
 import { CompsPanel } from "@/features/h4a/components/analysis/comps-panel";
+import { AreaStatsCard } from "@/features/h4a/components/analysis/area-stats-card";
 import { HudRentCard } from "@/features/h4a/components/analysis/hud-rent-card";
 import { aiSummaryAdapter } from "@/features/h4a/ai/summary";
 import { PropertyDataPanel } from "@/features/h4a/components/analysis/property-data-panel";
@@ -87,6 +88,7 @@ export default async function AnalysisPage({
               }
             />
             <HudRentCard zip={p.zip} county={p.county} />
+            <AreaStatsCard zip={p.zip} />
           </div>
         </div>
       </div>
