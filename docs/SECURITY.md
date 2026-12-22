@@ -10,26 +10,35 @@ plus the per-feature RLS suites), so a later change that breaks them fails the b
 
 ## 1. Database (Supabase Postgres)
 
-| Check                                                                             | Result | Enforced by                                   |
-| --------------------------------------------------------------------------------- | ------ | --------------------------------------------- |
-| Every `public` table has row-level security (RLS) **and** at least one policy     | Pass   | `security-invariants.test.ts`                 |
-| Every table except `workspaces` / `profiles` has `workspace_id`                   | Pass   | `security-invariants.test.ts`                 |
-| One workspace can never read or write another's rows (users, roles, every table)  | Pass   | `rls_isolation.sql` + 7 feature suites (CI)   |
-| The anonymous role has no direct table privileges                                 | Pass   | `security-invariants.test.ts`                 |
-| Every `SECURITY DEFINER` function pins `search_path`                              | Pass   | `security-invariants.test.ts`                 |
-| Anonymous callers can run only 22 reviewed functions, each guarded inside         | Pass   | allow-list in `security-invariants.test.ts`   |
-| `app_private` (RLS helpers, triggers) is not exposed through the Data API         | Pass   | `supabase/config.toml` check in the same test |
-| Storage buckets are private, with size limits and file-type allow-lists           | Pass   | `security-invariants.test.ts`                 |
-| Integration secrets (GoHighLevel token) live in Supabase Vault, not table columns | Pass   | `h4a_ghl_rls.sql`                             |
-| Webhook tokens are stored only as SHA-256 hashes                                  | Pass   | inbound email + receptionist suites           |
+| Check                                                                                   | Result | Enforced by                                   |
+| --------------------------------------------------------------------------------------- | ------ | --------------------------------------------- |
+| Every `public` table has row-level security (RLS) **and** at least one policy           | Pass   | `security-invariants.test.ts`                 |
+| Every table except `workspaces` / `profiles` has `workspace_id`                         | Pass   | `security-invariants.test.ts`                 |
+| One workspace can never read or write another's rows (users, roles, every table)        | Pass   | `rls_isolation.sql` + 7 feature suites (CI)   |
+| The anonymous role has no direct table privileges                                       | Pass   | `security-invariants.test.ts`                 |
+| Every `SECURITY DEFINER` function pins `search_path`                                    | Pass   | `security-invariants.test.ts`                 |
+| Anonymous callers can run only reviewed functions (40 on the list), each guarded inside | Pass   | allow-list in `security-invariants.test.ts`   |
+| `app_private` (RLS helpers, triggers) is not exposed through the Data API               | Pass   | `supabase/config.toml` check in the same test |
+| Storage buckets are private, with size limits and file-type allow-lists                 | Pass   | `security-invariants.test.ts`                 |
+| Integration secrets (GoHighLevel token) live in Supabase Vault, not table columns       | Pass   | `h4a_ghl_rls.sql`                             |
+| Webhook tokens are stored only as SHA-256 hashes                                        | Pass   | inbound email + receptionist suites           |
 
 The anonymous functions fall into three groups:
 
 - **Token-guarded webhooks:** inbound email, Twilio, ElevenLabs. A random per-workspace token, stored hashed, plus the provider's signature.
 - **Link pages:** invites and unsubscribe, guarded by random tokens.
-- **Public pages:** the AZH request form and Network branding, which are public by design and rate-limited.
+- **Public pages:** the AZH request form, the booking page, the seller web form and Network branding, which are public by design and rate-limited.
+- **AI receptionist tools** (booking, open slots, transfer, morning summary): called by ElevenLabs or Inngest with a per-workspace token, stored hashed.
 
 Those functions that need a person (GoHighLevel, receptionist setup, accepting an invite) refuse a caller who isn't signed in. I verified this by calling each one as `anon`.
+
+### Supabase advisor review (2026-12-22)
+
+The live project's security and performance advisors were checked read-only.
+
+- **"Public / signed-in users can execute SECURITY DEFINER function"** (34 and 67 findings): expected. Every function named is either on the reviewed anonymous allow-list above, enforced in CI, or refuses callers without the right workspace role inside the function. Nothing to change.
+- **Leaked password protection was off:** turned on 2026-12-22 (see §5); the advisor warning is gone. Minimum password length is still 6; Supabase recommends 8 or more (an open choice for Sam/Keanu, §5).
+- **Performance:** about 115 "unused index" notes. That's normal while most tables hold little data; revisit after a few months of real use, not before. Two foreign keys on `azh_settings` have no index (AZH track, tiny table). The "multiple permissive policies" notes on the Network tables are intended (members and staff read through separate policies).
 
 ## 2. Application (Next.js on Vercel)
 
@@ -72,6 +81,8 @@ Re-run `pnpm audit --prod` monthly. Dependabot or Renovate, if Sam enables it on
 These need dashboard access, so Sam or Keanu does them. Tick each one at handover.
 
 - [ ] **Supabase → Authentication → URL configuration:** Site URL and Redirect URLs list only the production domain(s) and `http://localhost:3000`.
+- [x] **Supabase → Authentication → Sign In / Providers → Email:** **"Prevent use of leaked passwords"** is on (blocks passwords found in known breaches, via HaveIBeenPwned). Turned on 2026-12-22; Attack Protection shows ENABLED.
+- [ ] **Same page, minimum password length:** currently 6. Supabase recommends 8 or more. Raising it affects only new or changed passwords; Sam/Keanu decide.
 - [ ] **Supabase → Authentication → Providers:** only Email (and Google, once set up) enabled; "Allow new users to sign up" matches the plan (invites only).
 - [ ] **Supabase → Settings → API:** exposed schemas are `public` and `graphql_public` only.
 - [ ] **Supabase → Database → Backups:** daily backups are on (included in the Pro plan); consider Point-in-Time Recovery when there is real deal data.
