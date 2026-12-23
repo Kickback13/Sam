@@ -37,7 +37,7 @@ Those functions that need a person (GoHighLevel, receptionist setup, accepting a
 The live project's security and performance advisors were checked read-only.
 
 - **"Public / signed-in users can execute SECURITY DEFINER function"** (34 and 67 findings): expected. Every function named is either on the reviewed anonymous allow-list above, enforced in CI, or refuses callers without the right workspace role inside the function. Nothing to change.
-- **Leaked password protection was off:** turned on 2026-12-22 (see §5); the advisor warning is gone. Minimum password length is still 6; Supabase recommends 8 or more (an open choice for Sam/Keanu, §5).
+- **Leaked password protection was off:** turned on 2026-12-22 (see §5); the advisor warning is gone. Minimum password length raised from 6 to 8 on 2026-12-23 (§5).
 - **Performance:** about 115 "unused index" notes. That's normal while most tables hold little data; revisit after a few months of real use, not before. Two foreign keys on `azh_settings` have no index (AZH track, tiny table). The "multiple permissive policies" notes on the Network tables are intended (members and staff read through separate policies).
 
 ## 2. Application (Next.js on Vercel)
@@ -82,7 +82,7 @@ These need dashboard access, so Sam or Keanu does them. Tick each one at handove
 
 - [ ] **Supabase → Authentication → URL configuration:** Site URL and Redirect URLs list only the production domain(s) and `http://localhost:3000`.
 - [x] **Supabase → Authentication → Sign In / Providers → Email:** **"Prevent use of leaked passwords"** is on (blocks passwords found in known breaches, via HaveIBeenPwned). Turned on 2026-12-22; Attack Protection shows ENABLED.
-- [ ] **Same page, minimum password length:** currently 6. Supabase recommends 8 or more. Raising it affects only new or changed passwords; Sam/Keanu decide.
+- [x] **Same page, minimum password length:** raised from 6 to 8 on 2026-12-23. Production sign-in is by email link only, so no one was affected. (The local test stack in `supabase/config.toml` stays at 6; it only runs on developer machines and in CI.)
 - [ ] **Supabase → Authentication → Providers:** only Email (and Google, once set up) enabled; "Allow new users to sign up" matches the plan (invites only).
 - [ ] **Supabase → Settings → API:** exposed schemas are `public` and `graphql_public` only.
 - [ ] **Supabase → Database → Backups:** daily backups are on (included in the Pro plan); consider Point-in-Time Recovery when there is real deal data.
