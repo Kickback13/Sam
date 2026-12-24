@@ -66,6 +66,8 @@ The live project's security and performance advisors were checked read-only.
 | `glob` 9–14.0.1               | Moderate                                         | Not reachable: used only by `rimraf` inside the Google Cloud metadata detector; no user input reaches it |
 | `minimatch` < 11.0.1          | Moderate (ReDoS on attacker-controlled patterns) | Not reachable: same path; patterns are fixed                                                             |
 
+**Re-run 2026-12-24:** 7 new advisories, now fixed. `papaparse` < 5.7.1 (high: slow parsing of crafted quoted CSV) is used when people upload CSV imports; upgraded to 5.7.2. `domutils` ≤ 4.0.2 (3 high, 4 moderate: deeply nested HTML) came in through `htmlparser2` 10, which reads inbound alert emails. The app only uses the streaming `Parser`, which doesn't call the affected functions, but `htmlparser2` was upgraded to 12 (patched `domutils` 4.1.2) anyway. `pnpm audit --prod` now reports no known vulnerabilities.
+
 Re-run `pnpm audit --prod` monthly. Dependabot or Renovate, if Sam enables it on GitHub, will open update PRs automatically.
 
 ## 4. Known gaps (ranked)
