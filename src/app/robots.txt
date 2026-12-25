@@ -1,0 +1,4 @@
+# Housing4All platform: a private, sign-in-only app. Pages also send noindex.
+# Public booking and seller-form links are shared directly, not found by search.
+User-Agent: *
+Disallow: /
