@@ -68,6 +68,8 @@ The live project's security and performance advisors were checked read-only.
 
 **Re-run 2026-12-24:** 7 new advisories, now fixed. `papaparse` < 5.7.1 (high: slow parsing of crafted quoted CSV) is used when people upload CSV imports; upgraded to 5.7.2. `domutils` ≤ 4.0.2 (3 high, 4 moderate: deeply nested HTML) came in through `htmlparser2` 10, which reads inbound alert emails. The app only uses the streaming `Parser`, which doesn't call the affected functions, but `htmlparser2` was upgraded to 12 (patched `domutils` 4.1.2) anyway. `pnpm audit --prod` now reports no known vulnerabilities.
 
+**Refresh 2026-12-25 to 12-28:** every dependency brought up to date within its major version, one PR each, each with the full e2e suite passing locally and in CI: patch bumps incl. React 19.3.1 (#96), Next.js 16.5.3 (#97), Playwright 1.66.1 (#98), supabase-js 2.121.0 (#99), radix-ui 1.10.0 (#100), inngest 4.28.1 (#101), dev tools and lucide-react (#102), `@types/node` 22 to match the Node 22 runtime (#103). Both `pnpm audit --prod` and `pnpm audit` (dev tools included) report no known vulnerabilities. The `systeminformation` override is still needed (inngest still pulls in OpenTelemetry host metrics). Left on purpose, each a separate project: ESLint 10, TypeScript 7, Supabase CLI 3, web-push 4 and `@anthropic-ai/sdk` 1.x (major versions).
+
 Re-run `pnpm audit --prod` monthly. Dependabot or Renovate, if Sam enables it on GitHub, will open update PRs automatically.
 
 ## 4. Known gaps (ranked)
