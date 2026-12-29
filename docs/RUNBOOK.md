@@ -17,6 +17,7 @@ accounts). Plain steps, no secrets. The accounts themselves are listed in `docs/
 
 1. Branch from `main`, make the change, then run `pnpm lint && pnpm typecheck && pnpm test`. For anything touching data or screens, also run `pnpm db:start`, `pnpm test:rls` and `pnpm e2e`.
 2. Open a pull request. CI runs lint, typecheck, unit tests, build, the RLS suites and the e2e tests against a local database. Vercel posts a preview link.
+   - The e2e tests include two **screen sweeps** at phone width (390px): every workspace screen in both businesses (`e2e/screen-sweep-mobile.spec.ts`), and every public page plus the Network member app (`e2e/screen-sweep-public-mobile.spec.ts`). Each page must pass WCAG 2.1 AA and must not scroll sideways. A new screen or public page goes in one of these lists.
    - **Previews use the production database.** Look, but don't submit forms on a preview.
 3. Merge only when CI is green. Vercel deploys `main` to production in about 2 minutes.
 
@@ -140,3 +141,4 @@ The seller form, job form and booking page are switched on inside the app instea
 - [ ] Supabase → Database → Backups shows recent backups; take the off-site `pg_dump` (§3).
 - [ ] Settings → Members in both workspaces, plus the Vercel / Supabase / GitHub team pages: everyone still needs access.
 - [ ] Costs: Vercel, Supabase, Resend, Twilio, ElevenLabs, Anthropic usage match expectations (`docs/ACCOUNTS.md`).
+- [ ] Lighthouse on the public pages (Chrome DevTools → Lighthouse → Mobile) on `/b/<slug>`, `/f/<slug>` and `/r/<slug>`. Baseline (12/29/2026, local production build, mobile throttling): performance 90–95, accessibility 100, best practices 100. SEO reads 63 on purpose: the app tells Google not to list it (`robots: noindex`), and search traffic goes to the two websites. A drop of more than 10 points is worth a look.
