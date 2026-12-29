@@ -1,6 +1,6 @@
 import "server-only";
 
-import webpush from "web-push";
+import { sendNotification } from "web-push";
 
 import type { ServerSupabase } from "@/lib/supabase/server";
 
@@ -34,7 +34,7 @@ export async function notifyCommunity(
   const deliver: Sender =
     send ??
     ((sub, body) =>
-      webpush.sendNotification(sub, body, {
+      sendNotification(sub, body, {
         vapidDetails: {
           subject: cfg.subject!,
           publicKey: cfg.publicKey!,
