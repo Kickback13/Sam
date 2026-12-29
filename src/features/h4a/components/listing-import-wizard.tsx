@@ -264,6 +264,8 @@ export function ListingImportWizard() {
                 accept=".csv,text/csv"
                 className="sr-only"
                 id="listing-csv"
+                aria-label="CSV file"
+                tabIndex={-1}
                 data-testid="listing-csv-input"
                 disabled={!hydrated}
                 onChange={(e) => onFile(e.target.files?.[0])}

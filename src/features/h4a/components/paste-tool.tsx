@@ -43,7 +43,7 @@ export function PasteTool({ samples }: { samples: PasteSample[] }) {
   const [outcome, setOutcome] = useState<PasteOutcome | null>(null);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
       <form
         noValidate
         className="space-y-4 rounded-xl border bg-card p-4 sm:p-6 lg:col-span-3"
@@ -84,6 +84,7 @@ export function PasteTool({ samples }: { samples: PasteSample[] }) {
                   type="button"
                   size="sm"
                   variant="outline"
+                  className="h-auto min-h-8 max-w-full py-1.5 text-left whitespace-normal"
                   onClick={() => {
                     setFrom(s.from);
                     setSubject(s.subject);
@@ -105,7 +106,7 @@ export function PasteTool({ samples }: { samples: PasteSample[] }) {
             {error}
           </p>
         )}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             id="paste-from"
             label="From (optional)"
