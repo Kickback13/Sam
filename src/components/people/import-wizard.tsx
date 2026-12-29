@@ -306,6 +306,8 @@ export function ImportWizard() {
                 accept=".csv,text/csv"
                 className="sr-only"
                 id="csv-file"
+                aria-label="CSV file"
+                tabIndex={-1}
                 data-testid="csv-input"
                 disabled={!hydrated}
                 onChange={(e) => onFile(e.target.files?.[0])}

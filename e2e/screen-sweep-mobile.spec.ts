@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { E2E_AZH_SLUG } from "./azh-helpers";
-import { E2E_REALTY } from "./h4a-helpers";
+import { E2E_REALTY, sql } from "./h4a-helpers";
 import { goto, signIn } from "./helpers";
 
 /**
@@ -60,6 +60,50 @@ const STATIC = [
   "/training",
 ];
 
+const WS = `(select id from public.workspaces where slug = $1)`;
+const TAG = "Sweep 390";
+
+/** One record per list, so the sweep can follow a detail link. Removed first, so reruns are safe. */
+async function seed(slug: string) {
+  await sql(`delete from public.contacts where workspace_id = ${WS} and last_name = $2`, [
+    slug,
+    TAG,
+  ]);
+  await sql(`delete from public.companies where workspace_id = ${WS} and name = $2`, [slug, TAG]);
+  await sql(`delete from public.properties where workspace_id = ${WS} and address = $2`, [
+    slug,
+    `1 ${TAG} Way`,
+  ]);
+  await sql(`delete from public.outreach_sequences where workspace_id = ${WS} and name = $2`, [
+    slug,
+    TAG,
+  ]);
+  await sql(
+    `insert into public.contacts (workspace_id, first_name, last_name) values (${WS}, 'Screen', $2)`,
+    [slug, TAG],
+  );
+  await sql(`insert into public.companies (workspace_id, name) values (${WS}, $2)`, [slug, TAG]);
+  await sql(
+    `insert into public.properties (workspace_id, address, city, zip, units) values (${WS}, $2, 'San Diego', '92104', 6)`,
+    [slug, `1 ${TAG} Way`],
+  );
+  await sql(`insert into public.outreach_sequences (workspace_id, name) values (${WS}, $2)`, [
+    slug,
+    TAG,
+  ]);
+  if (slug === E2E_REALTY) {
+    await sql(`delete from public.h4a_listings where workspace_id = ${WS} and address = $2`, [
+      slug,
+      `2 ${TAG} Way`,
+    ]);
+    await sql(
+      `insert into public.h4a_listings (workspace_id, origin, source_label, address, street_key, city, zip, units)
+       values (${WS}, 'manual', 'Screen sweep', $2, $3, 'San Diego', '92104', 8)`,
+      [slug, `2 ${TAG} Way`, `2 ${TAG.toLowerCase()} way`],
+    );
+  }
+}
+
 /** List page → pattern of a detail link to follow from it. */
 const DETAIL: [string, RegExp][] = [
   ["/people", /\/people\/[0-9a-f-]{36}$/],
@@ -73,6 +117,7 @@ const DETAIL: [string, RegExp][] = [
 for (const slug of [E2E_REALTY, E2E_AZH_SLUG]) {
   test(`every ${slug} screen passes WCAG A/AA and fits 390px`, async ({ page }) => {
     test.setTimeout(600_000);
+    await seed(slug);
     await signIn(page);
     const base = `/w/${slug}`;
     const paths = STATIC.map((p) => base + p);
