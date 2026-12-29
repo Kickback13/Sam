@@ -58,7 +58,7 @@
     "@types/react-dom": "^19",
     "@types/web-push": "3.6.4",
     "chrome-launcher": "1.2.3",
-    "eslint": "^9",
+    "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
     "lighthouse": "^13.9.1",
     "pg": "^8.23.1",
