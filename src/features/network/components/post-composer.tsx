@@ -202,6 +202,8 @@ export function PostComposer({
           accept="image/jpeg,image/png,image/webp"
           multiple
           className="sr-only"
+          aria-label="Photos"
+          tabIndex={-1}
           onChange={(e) => addPhotos(e.target.files)}
           data-testid="post-photo-input"
         />

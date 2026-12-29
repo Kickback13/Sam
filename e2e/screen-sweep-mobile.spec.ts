@@ -1,9 +1,9 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { E2E_AZH_SLUG } from "./azh-helpers";
 import { E2E_REALTY, sql } from "./h4a-helpers";
 import { goto, signIn } from "./helpers";
+import { checkScreen } from "./sweep-helpers";
 
 /**
  * Full screen sweep at 390px (CLAUDE.md rules 8 and 9): every workspace screen in both
@@ -144,36 +144,7 @@ for (const slug of [E2E_REALTY, E2E_AZH_SLUG]) {
         `${status} ${path.replace(base, "") || "/"}${finalPath !== path ? ` -> ${finalPath}` : ""}`,
       );
       if (status >= 400) continue;
-      // YouTube's player (training videos) is third-party markup we can't change.
-      const r = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-        .exclude('iframe[src*="youtube"]')
-        .analyze();
-      for (const v of r.violations)
-        problems.push(
-          `${path}: ${v.id} (${v.impact}): ${v.help} — ${v.nodes
-            .slice(0, 3)
-            .map((n) => n.target.join(" "))
-            .join(" | ")}`,
-        );
-      const overflow = await page.evaluate(() => {
-        const w = document.documentElement.clientWidth;
-        if (document.documentElement.scrollWidth <= w + 1) return null;
-        const wide = [...document.querySelectorAll("body *")]
-          .filter((el) => {
-            const b = el.getBoundingClientRect();
-            if (b.right <= w + 1 || b.width === 0) return false;
-            for (let p = el.parentElement; p; p = p.parentElement) {
-              const o = getComputedStyle(p).overflowX;
-              if (o === "auto" || o === "scroll" || o === "hidden" || o === "clip") return false;
-            }
-            return true;
-          })
-          .slice(0, 3)
-          .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)}`);
-        return `${document.documentElement.scrollWidth}px wide: ${wide.join(" | ")}`;
-      });
-      if (overflow) problems.push(`${path}: scrolls sideways (${overflow})`);
+      problems.push(...(await checkScreen(page, path)));
     }
     console.log(`visited ${slug}:\n${visited.join("\n")}`);
     expect(problems, problems.join("\n")).toEqual([]);
