@@ -70,6 +70,17 @@ The live project's security and performance advisors were checked read-only.
 
 **Refresh 2026-12-25 to 12-28:** every dependency brought up to date within its major version, one PR each, each with the full e2e suite passing locally and in CI: patch bumps incl. React 19.3.1 (#96), Next.js 16.5.3 (#97), Playwright 1.66.1 (#98), supabase-js 2.121.0 (#99), radix-ui 1.10.0 (#100), inngest 4.28.1 (#101), dev tools and lucide-react (#102), `@types/node` 22 to match the Node 22 runtime (#103). Both `pnpm audit --prod` and `pnpm audit` (dev tools included) report no known vulnerabilities. The `systeminformation` override is still needed (inngest still pulls in OpenTelemetry host metrics). Left on purpose, each a separate project: ESLint 10, TypeScript 7, Supabase CLI 3, web-push 4 and `@anthropic-ai/sdk` 1.x (major versions).
 
+**Major upgrades 2026-12-28 to 12-29:** one PR each, each with the full e2e suite passing locally and in CI.
+
+- ESLint 10 (#105): the import, jsx-a11y and react plugins (already latest) still list ESLint 9 as their peer, so `pnpm install` warns. A test file confirmed their rules still fire.
+- web-push 4 (#106): ESM-only, so `push.ts` now imports `sendNotification` by name. Tested against a local push service: delivery, TTL/urgency headers and 410 pruning behave as before.
+- Supabase CLI 3 (#107): local start, reset, all RLS suites and e2e pass, and `pnpm db:types` produces identical types. The commit message on main says "trial, not yet verified": that was written before these checks ran, and the PR was merged only after they passed.
+- `@anthropic-ai/sdk` 1.25 (#108): sends API version 2026-10-21. None of the breaking changes apply to our code (no sampling parameters, documents or citations in turns, compaction or Admin API). Not exercised live: no Anthropic key is set in Vercel, so AI features show "Not connected".
+- TypeScript 6.0 (#109): `eslint-config-next` 16.5.3 supports TypeScript only below 6.1, so 7.x waits for it.
+- radix-ui 1.10.1 (#110): patch.
+
+Both audits still report no known vulnerabilities. Left on purpose: TypeScript 7 (until `eslint-config-next` supports it) and `@types/node` above 22 (it must match the Node 22 runtime).
+
 Re-run `pnpm audit --prod` monthly. Dependabot or Renovate, if Sam enables it on GitHub, will open update PRs automatically.
 
 ## 4. Known gaps (ranked)
