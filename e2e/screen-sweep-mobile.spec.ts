@@ -144,8 +144,10 @@ for (const slug of [E2E_REALTY, E2E_AZH_SLUG]) {
         `${status} ${path.replace(base, "") || "/"}${finalPath !== path ? ` -> ${finalPath}` : ""}`,
       );
       if (status >= 400) continue;
+      // YouTube's player (training videos) is third-party markup we can't change.
       const r = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .exclude('iframe[src*="youtube"]')
         .analyze();
       for (const v of r.violations)
         problems.push(
