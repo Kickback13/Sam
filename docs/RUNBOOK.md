@@ -141,4 +141,5 @@ The seller form, job form and booking page are switched on inside the app instea
 - [ ] Supabase → Database → Backups shows recent backups; take the off-site `pg_dump` (§3).
 - [ ] Settings → Members in both workspaces, plus the Vercel / Supabase / GitHub team pages: everyone still needs access.
 - [ ] Costs: Vercel, Supabase, Resend, Twilio, ElevenLabs, Anthropic usage match expectations (`docs/ACCOUNTS.md`).
+- [ ] Receptionist → **AI minutes this month**: if it says Running low or Used up, the voice plan is too small for the call volume (ADR-080).
 - [ ] Lighthouse on the public pages (Chrome DevTools → Lighthouse → Mobile) on `/b/<slug>`, `/f/<slug>` and `/r/<slug>`. Baseline (12/29/2026, local production build, mobile throttling): performance 90–95, accessibility 100, best practices 100. SEO reads 63 on purpose: the app tells Google not to list it (`robots: noindex`), and search traffic goes to the two websites. A drop of more than 10 points is worth a look.
