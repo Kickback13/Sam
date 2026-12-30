@@ -26,7 +26,7 @@ declare
     'h4a_inbound_receive', 'h4a_inbound_save_scores', 'h4a_inbound_set_alert_email_status',
     'h4a_inbound_update_email', 'network_brand', 'network_business_type',
     'outreach_unsubscribe', 'outreach_unsubscribe_info', 'receptionist_ai_book',
-    'receptionist_ai_slots', 'receptionist_ai_transfer_start', 'receptionist_config',
+    'receptionist_ai_slots', 'receptionist_ai_transfer_start', 'receptionist_call_lead', 'receptionist_config',
     'receptionist_digest_claim', 'receptionist_digest_finish', 'receptionist_record_call',
     'receptionist_transfer_update', 'sms_receive', 'sms_status', 'web_form_public',
     'web_form_submit'

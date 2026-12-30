@@ -47,6 +47,7 @@ const ANON_DEFINER_ALLOWED = [
   "receptionist_ai_book", // AI agent booking tool (workspace token, ADR-057)
   "receptionist_ai_slots", // AI agent booking tool (workspace token, ADR-057)
   "receptionist_ai_transfer_start", // AI agent transfer tool (workspace token, ADR-058)
+  "receptionist_call_lead", // seller call → New Deal, from the post-call webhook (workspace token, ADR-081)
   "receptionist_create_token", // owner/admin check inside
   "receptionist_digest_claim", // morning summary job (per-business key, ADR-056)
   "receptionist_digest_finish", // morning summary job (per-business key, ADR-056)
