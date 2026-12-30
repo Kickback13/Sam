@@ -59,6 +59,26 @@ Prompt line for transfers:
 
 > If the caller asks for a person, or the matter is urgent, first get their name and a one-line reason, then use transfer_call. If it says transfers aren't available, take a message and say someone will call back.
 
+## Data collection — seller leads (ADR-081, Housing4All)
+
+No tool and no secret: the AI's post-call report already reaches the app. When Receptionist → Setup → **"A seller's call becomes a New Deal in the pipeline"** is ticked, a call whose report says the caller is a seller, with a street address, becomes a deal in the first pipeline stage.
+
+In ElevenLabs, open the Housing4All agent → **Analysis** → **Data collection**, and add these fields (type _String_, except units):
+
+| Identifier         | Description to paste                                                                                           |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `caller_type`      | Who is calling, in one word: seller, buyer, broker, tenant or other. Seller = owns a property and may sell it. |
+| `property_address` | The street address of the property the caller is talking about, with the number. Empty if none was given.      |
+| `property_city`    | The property's city. Empty if not said.                                                                        |
+| `property_zip`     | The property's 5-digit ZIP code. Empty if not said.                                                            |
+| `property_units`   | (Integer) How many units the property has. Empty if not said.                                                  |
+
+Keep the existing `caller_name` field. Add to the prompt:
+
+> If the caller owns a property and is thinking of selling, ask for the property's street address and how many units it has, then say someone from the team will call back.
+
+What the caller says is stored as **"Told to the AI receptionist by the caller"**, never as verified. AZH has no seller pipeline, so the switch only shows for Housing4All.
+
 ## Prompt lines to add (keep the existing first message)
 
 Keep the first message as it is: it asks for **recording consent** (California is all-party) and says the caller is talking to a **virtual assistant**. Add:
@@ -74,3 +94,4 @@ Keep the first message as it is: it asks for **recording consent** (California i
    - the contact has the booking with the note "Booked by the AI receptionist during a phone call.";
    - the host has a "Booked call" task.
 4. Cancel the test booking from Calendar afterwards.
+5. Seller leads: call again, say you own a fourplex at a made-up address and want to sell. Within a minute the call shows **"Seller lead: open the deal"**, and Pipeline has a New Deal "Seller call: <address>". Ask Michael before deleting the test deal.

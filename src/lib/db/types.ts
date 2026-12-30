@@ -4460,6 +4460,7 @@ export type Database = {
           caller_name: string | null;
           contact_id: string | null;
           created_at: string;
+          deal_id: string | null;
           duration_secs: number | null;
           ended_at: string | null;
           from_number: string | null;
@@ -4490,6 +4491,7 @@ export type Database = {
           caller_name?: string | null;
           contact_id?: string | null;
           created_at?: string;
+          deal_id?: string | null;
           duration_secs?: number | null;
           ended_at?: string | null;
           from_number?: string | null;
@@ -4519,6 +4521,7 @@ export type Database = {
           caller_name?: string | null;
           contact_id?: string | null;
           created_at?: string;
+          deal_id?: string | null;
           duration_secs?: number | null;
           ended_at?: string | null;
           from_number?: string | null;
@@ -4543,6 +4546,13 @@ export type Database = {
           workspace_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "receptionist_calls_deal_fk";
+            columns: ["workspace_id", "deal_id"];
+            isOneToOne: false;
+            referencedRelation: "deals";
+            referencedColumns: ["workspace_id", "id"];
+          },
           {
             foreignKeyName: "receptionist_calls_workspace_id_contact_id_fkey";
             columns: ["workspace_id", "contact_id"];
@@ -4703,6 +4713,7 @@ export type Database = {
       receptionist_settings: {
         Row: {
           ai_booking: boolean;
+          ai_leads: boolean;
           ai_sip_uri: string | null;
           ai_transfer: boolean;
           created_at: string;
@@ -4721,6 +4732,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           ai_booking?: boolean;
+          ai_leads?: boolean;
           ai_sip_uri?: string | null;
           ai_transfer?: boolean;
           created_at?: string;
@@ -4738,6 +4750,7 @@ export type Database = {
         };
         Update: {
           ai_booking?: boolean;
+          ai_leads?: boolean;
           ai_sip_uri?: string | null;
           ai_transfer?: boolean;
           created_at?: string;
@@ -5829,6 +5842,10 @@ export type Database = {
       receptionist_ai_transfer_start: {
         Args: { p_call_ref: string; p_caller: string; p_department: string; p_token: string };
         Returns: Json;
+      };
+      receptionist_call_lead: {
+        Args: { p_call_id: string; p_lead: Json; p_token: string };
+        Returns: string;
       };
       receptionist_config: { Args: { p_token: string }; Returns: Json };
       receptionist_create_token: { Args: { p_workspace_id: string }; Returns: string };

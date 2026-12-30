@@ -134,6 +134,9 @@ export type SettingsInitial = {
   ringSeconds: number;
   ringFirst: boolean;
   aiBooking: boolean;
+  aiLeads: boolean;
+  /** Real estate businesses only: a seller's call can become a New Deal (ADR-081). */
+  aiLeadsAvailable?: boolean;
   /** Booking page on, and the agent tools connected (RECEPTIONIST_TOOL_SECRET). */
   bookingReady?: { pageOn: boolean; toolsConnected: boolean };
   aiTransfer: boolean;
@@ -185,6 +188,7 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
               ring_seconds: v.ringSeconds,
               ring_first: v.ringFirst,
               ai_booking: v.aiBooking,
+              ai_leads: v.aiLeads,
               ai_transfer: v.aiTransfer,
               transfer_to: v.transferTo,
               time_zone: v.timeZone,
@@ -257,6 +261,29 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
             : ""}
         </p>
       </div>
+      {initial.aiLeadsAvailable && (
+        <div>
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              className="size-4 accent-black"
+              checked={v.aiLeads}
+              disabled={readOnly}
+              onChange={(e) => setV((s) => ({ ...s, aiLeads: e.target.checked }))}
+              data-testid="receptionist-ai-leads"
+            />
+            A seller&apos;s call becomes a New Deal in the pipeline
+          </label>
+          <p className="mt-1 pl-6 text-xs text-muted-foreground">
+            When the AI learns the caller wants to sell and the property&apos;s street address, the
+            call becomes a deal in the first stage of the pipeline, on the property (reused if the
+            address is already on file), with the caller as seller and the call summary as notes. A
+            second caller about the same address joins that deal. The address and units are marked
+            &quot;told to the AI receptionist&quot;, not verified. Needs the lead fields in the AI
+            agent (docs/RECEPTIONIST-AGENT-TOOLS.md).
+          </p>
+        </div>
+      )}
       <div className="space-y-2">
         <label className="flex items-center gap-2 text-sm font-medium">
           <input

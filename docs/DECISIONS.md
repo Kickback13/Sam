@@ -1004,3 +1004,17 @@ Each call is filed under the right business by the webhook link configured on th
 **Consequences:** new Housing4All screens should be added to the scan list. AZH screens are left to the AZH track (COLLABORATION.md).
 
 **Update (12/22):** the scan now covers all 27 signed-in Housing4All screens, including settings, plus the public pages: sign-in, and the booking page and seller form when they're switched on. No new violations were found. A second scan, `e2e/a11y-scan-mobile.spec.ts`, checks eight main screens at phone width (the 390px project), where labels and menus change.
+
+## ADR-081 — Receptionist: a seller's call becomes a New Deal
+
+**Context:** Sam wants every caller who might sell to end up in the pipeline, not only in the call log. The AI already learns the caller's name; it can also learn whether they're a seller, and the property's address and units.
+
+**Decision:** a new switch, `receptionist_settings.ai_leads` (off by default, owners and admins only, shown for real estate businesses only). The ElevenLabs post-call webhook reads five optional data-collection fields (`caller_type`, `property_address`, `property_city`, `property_zip`, `property_units`; English or Spanish answers). When the caller is a seller and the address has a street number, `receptionist_call_lead(token, call_id, lead)` (security definer, token-checked like the other webhook functions):
+
+- reuses the property when the same address (and ZIP, when both have one) is on file, else creates it with the caller as owner;
+- joins that property's open deal, else creates "Seller call: <address>" in the first open stage of the default acquisition pipeline, with units, source "AI receptionist", the call summary as notes, and the follow-up task's owner as the deal's owner;
+- adds the caller to the deal as "Seller", links the call (`receptionist_calls.deal_id`) and writes the audit log.
+
+The property's address and units are labeled in `field_sources` as "Told to the AI receptionist by the caller", so nothing reads as verified (accuracy rule). Nothing is sent to anyone.
+
+**Consequences:** additive migration `20270101010000_h4a_receptionist_ai_leads.sql`, SQL suite `h4a_receptionist_ai_leads_rls.sql`. It lights up only after the five fields are added to the Housing4All agent (`docs/RECEPTIONIST-AGENT-TOOLS.md`). AZH project requests from calls stay with the AZH track.

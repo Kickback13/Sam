@@ -9,6 +9,7 @@ export type ReceptionistSettings = {
   ringSeconds: number;
   ringFirst: boolean;
   aiBooking: boolean;
+  aiLeads: boolean;
   aiTransfer: boolean;
   transferTo: string | null;
   timeZone: string;
@@ -24,7 +25,7 @@ export async function getSettings(workspaceId: string): Promise<ReceptionistSett
   const { data, error } = await supabase
     .from("receptionist_settings")
     .select(
-      "enabled, ring_seconds, ring_first, ai_booking, ai_transfer, transfer_to, time_zone, hours, greeting_en, greeting_es, ai_sip_uri",
+      "enabled, ring_seconds, ring_first, ai_booking, ai_leads, ai_transfer, transfer_to, time_zone, hours, greeting_en, greeting_es, ai_sip_uri",
     )
     .eq("workspace_id", workspaceId)
     .maybeSingle();
@@ -34,6 +35,7 @@ export async function getSettings(workspaceId: string): Promise<ReceptionistSett
     ringSeconds: data?.ring_seconds ?? 15,
     ringFirst: data?.ring_first ?? true,
     aiBooking: data?.ai_booking ?? false,
+    aiLeads: data?.ai_leads ?? false,
     aiTransfer: data?.ai_transfer ?? false,
     transferTo: data?.transfer_to ?? null,
     timeZone: data?.time_zone ?? "America/Los_Angeles",
@@ -103,6 +105,8 @@ export type CallRow = {
   transcript: { role: string; text: string; at_secs: number | null }[];
   voicemailUrl: string | null;
   taskId: string | null;
+  /** The deal a seller's call created or joined (ADR-081). */
+  dealId: string | null;
   transferTo: string | null;
   transferStatus: "calling" | "answered" | "no_answer" | "failed" | null;
 };
@@ -112,7 +116,7 @@ export async function listCalls(workspaceId: string): Promise<CallRow[]> {
   const { data, error } = await supabase
     .from("receptionist_calls")
     .select(
-      "id, from_number, started_at, duration_secs, language, outcome, route_name, caller_name, contact_id, summary, summary_source, transcript, voicemail_url, task_id, transfer_to, transfer_status, contact:contacts!receptionist_calls_workspace_id_contact_id_fkey(full_name)",
+      "id, from_number, started_at, duration_secs, language, outcome, route_name, caller_name, contact_id, summary, summary_source, transcript, voicemail_url, task_id, deal_id, transfer_to, transfer_status, contact:contacts!receptionist_calls_workspace_id_contact_id_fkey(full_name)",
     )
     .eq("workspace_id", workspaceId)
     .order("started_at", { ascending: false })
@@ -134,6 +138,7 @@ export async function listCalls(workspaceId: string): Promise<CallRow[]> {
     transcript: Array.isArray(c.transcript) ? (c.transcript as CallRow["transcript"]) : [],
     voicemailUrl: c.voicemail_url,
     taskId: c.task_id,
+    dealId: c.deal_id,
     transferTo: c.transfer_to,
     transferStatus: c.transfer_status as CallRow["transferStatus"],
   }));
