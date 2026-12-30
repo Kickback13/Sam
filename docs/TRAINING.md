@@ -222,6 +222,7 @@ The AI phone receptionist (once Twilio and ElevenLabs are connected):
   - **routes**: who gets which calls, by keywords like "repair" or "tenant", and who gets the follow-up task.
 - **Test routing:** type what a caller might say and see where the call would go.
 - **Calls tab:** every call, with outcome, summary, transcript, contact and follow-up task. A new caller becomes a contact automatically.
+- **AI minutes this month:** how many of the voice plan's call minutes the AI has used, across both businesses (they share one ElevenLabs account), and when they reset. "Running low" from 80%; "Used up" means the AI may stop answering until the reset. A bigger plan costs money: ask Keanu.
 - **Both businesses:** Housing4All and AZH Builders each have their own Receptionist page, number and AI agent. Calls to a business's number only ever land in that business. To give a business its own agent, an owner or admin pastes the agent's SIP address into **Setup → AI agent address**.
 - **Setup switches** (owners and admins; each is off until ticked):
   - **The phone company rings our staff first — the AI answers right away:** tick this once the business number rings people first (an Ooma ring group, or cell phone forwarding) and only forwards unanswered calls here, so callers don't hear a second round of ringing.
