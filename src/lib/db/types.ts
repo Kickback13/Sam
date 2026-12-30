@@ -4464,6 +4464,8 @@ export type Database = {
           duration_secs: number | null;
           ended_at: string | null;
           from_number: string | null;
+          hot_alert_at: string | null;
+          hot_alert_status: string | null;
           id: string;
           language: string | null;
           outcome: string;
@@ -4495,6 +4497,8 @@ export type Database = {
           duration_secs?: number | null;
           ended_at?: string | null;
           from_number?: string | null;
+          hot_alert_at?: string | null;
+          hot_alert_status?: string | null;
           id?: string;
           language?: string | null;
           outcome?: string;
@@ -4525,6 +4529,8 @@ export type Database = {
           duration_secs?: number | null;
           ended_at?: string | null;
           from_number?: string | null;
+          hot_alert_at?: string | null;
+          hot_alert_status?: string | null;
           id?: string;
           language?: string | null;
           outcome?: string;
@@ -4720,6 +4726,7 @@ export type Database = {
           enabled: boolean;
           greeting_en: string | null;
           greeting_es: string | null;
+          hot_alerts: boolean;
           hours: NonNullable<Json>;
           ring_first: boolean;
           ring_seconds: number;
@@ -4739,6 +4746,7 @@ export type Database = {
           enabled?: boolean;
           greeting_en?: string | null;
           greeting_es?: string | null;
+          hot_alerts?: boolean;
           hours?: NonNullable<Json>;
           ring_first?: boolean;
           ring_seconds?: number;
@@ -4757,6 +4765,7 @@ export type Database = {
           enabled?: boolean;
           greeting_en?: string | null;
           greeting_es?: string | null;
+          hot_alerts?: boolean;
           hours?: NonNullable<Json>;
           ring_first?: boolean;
           ring_seconds?: number;
@@ -5859,6 +5868,14 @@ export type Database = {
           p_key: string;
           p_status: string;
         };
+        Returns: undefined;
+      };
+      receptionist_hot_alert_claim: {
+        Args: { p_call_id: string; p_reason: string; p_token: string };
+        Returns: Json;
+      };
+      receptionist_hot_alert_finish: {
+        Args: { p_call_id: string; p_delivered: number; p_error: string; p_token: string };
         Returns: undefined;
       };
       receptionist_record_call: { Args: { p_call: Json; p_token: string }; Returns: string };

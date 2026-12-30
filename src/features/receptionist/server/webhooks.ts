@@ -9,6 +9,7 @@ import { supabasePublishableKey, supabaseUrl } from "@/lib/env";
 
 import { aiSipFor, forwardCallerId, receptionistConfig } from "../config";
 import { parsePostCall, verifyElevenLabsAny, type CallLead } from "../elevenlabs";
+import { hotReason, type HotReason } from "../hot-alert";
 import {
   chooseRoute,
   defaultRoute,
@@ -31,6 +32,7 @@ import {
   verifyTwilio,
   voicemailTwiml,
 } from "../twilio";
+import { sendHotAlert, type HotAlertDeps } from "./hot-alert";
 
 /**
  * Phone-provider webhooks (no user session, no service-role key). Every call
@@ -79,8 +81,8 @@ async function recordCall(token: string, call: Record<string, unknown>): Promise
 }
 
 /** A seller's call → a New Deal, when the business switched it on (ADR-081). */
-async function recordLead(token: string, callId: string, lead: CallLead) {
-  const { error } = await anonClient().rpc("receptionist_call_lead", {
+async function recordLead(token: string, callId: string, lead: CallLead): Promise<string | null> {
+  const { data, error } = await anonClient().rpc("receptionist_call_lead", {
     p_token: token,
     p_call_id: callId,
     p_lead: {
@@ -91,8 +93,29 @@ async function recordLead(token: string, callId: string, lead: CallLead) {
       units: lead.units === null ? null : String(lead.units),
     },
   });
-  if (error)
+  if (error) {
     console.error("receptionist_call_lead failed", { code: error.code, message: error.message });
+    return null;
+  }
+  return typeof data === "string" ? data : null;
+}
+
+/** Text the team about a hot call, when the business switched it on (ADR-082). */
+async function alertTeam(token: string, callId: string, reason: HotReason, origin: string) {
+  const client = anonClient();
+  const outcome = await sendHotAlert(token, callId, reason, {
+    fallbackSite: origin,
+    rpc: (fn, args) =>
+      (client.rpc as unknown as HotAlertDeps["rpc"])(fn, args) as Promise<{
+        data: unknown;
+        error: unknown;
+      }>,
+  });
+  if (outcome.status === "failed" || outcome.status === "error")
+    console.error("receptionist hot alert failed", {
+      status: outcome.status,
+      errors: "errors" in outcome ? outcome.errors : undefined,
+    });
 }
 
 const xml = (body: string, status = 200) =>
@@ -318,7 +341,13 @@ export async function handleElevenLabs(request: Request, token: string): Promise
     summary: call.summary,
     summary_source: call.summary ? "ElevenLabs" : null,
   });
-  if (callId && call.lead?.callerType === "seller" && call.lead.address)
-    await recordLead(token, callId, call.lead);
+  const dealId =
+    callId && call.lead?.callerType === "seller" && call.lead.address
+      ? await recordLead(token, callId, call.lead)
+      : null;
+  const hot = callId
+    ? hotReason({ summary: call.summary, callerText: call.callerText, sellerLead: dealId !== null })
+    : null;
+  if (callId && hot) await alertTeam(token, callId, hot, new URL(request.url).origin);
   return json(200, { ok: true, route: route?.name ?? null });
 }
