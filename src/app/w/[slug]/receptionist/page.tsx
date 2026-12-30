@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { Badge } from "@/components/ui/badge";
 import { DigestForm } from "@/features/receptionist/components/digest-form";
+import { MinutesMeter } from "@/features/receptionist/components/minutes-meter";
 import { NewRoute } from "@/features/receptionist/components/new-route";
 import {
   ConnectionLinks,
@@ -18,7 +19,9 @@ import { aiSipFor, receptionistConfig } from "@/features/receptionist/config";
 import { digestEmailConfig } from "@/features/receptionist/digest";
 import { smsProviderConfig } from "@/features/outreach/sms-provider";
 import { toolSecret } from "@/features/receptionist/tools";
+import { nextReset, periodStart, planConfig } from "@/features/receptionist/usage";
 import {
+  aiMinutesUsed,
   bookingPageOn,
   getDigestSettings,
   getSettings,
@@ -65,6 +68,12 @@ export default async function ReceptionistPage({
   const { workspace, isAdmin } = await getWorkspaceContext(slug);
   const cfg = receptionistConfig();
   const settings = await getSettings(workspace.id);
+  const plan = planConfig();
+  const now = new Date();
+  const aiOn = cfg.elevenlabs.connected || Boolean(aiSipFor(settings.aiSipUri, cfg));
+  const usage = aiOn
+    ? await aiMinutesUsed(workspace.id, workspace.isDemo, periodStart(now, plan.resetDay))
+    : null;
 
   return (
     <>
@@ -124,6 +133,8 @@ export default async function ReceptionistPage({
           </div>
         ))}
       </div>
+
+      {usage && <MinutesMeter usage={usage} plan={plan} resetsOn={nextReset(now, plan.resetDay)} />}
 
       {tab === "calls" ? (
         <CallsTab workspaceId={workspace.id} slug={slug} />

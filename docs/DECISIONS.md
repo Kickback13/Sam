@@ -1005,6 +1005,14 @@ Each call is filed under the right business by the webhook link configured on th
 
 **Update (12/22):** the scan now covers all 27 signed-in Housing4All screens, including settings, plus the public pages: sign-in, and the booking page and seller form when they're switched on. No new violations were found. A second scan, `e2e/a11y-scan-mobile.spec.ts`, checks eight main screens at phone width (the 390px project), where labels and menus change.
 
+## ADR-080 — Receptionist: AI minutes meter for the shared voice plan
+
+**Context:** both businesses' AI agents run on one ElevenLabs account, on the free plan (15 call minutes a month, `docs/ACCOUNTS.md`). When the minutes run out, the AI stops answering, and nobody would know until a caller hit a dead line.
+
+**Decision:** the Receptionist page shows "About N of 15 minutes used", with a bar, a badge (Plenty left, Running low from 80%, Used up at 100%) and the reset date. It adds up the length of every AI-answered call this plan period, in every non-demo business the viewer can see. Row-level security limits that to the viewer's own businesses, so an owner or admin of both sees the shared total, with this business's share broken out. A demo workspace only ever counts itself. No database change. Two optional variables: `ELEVENLABS_MONTHLY_MINUTES` (default 15) and `ELEVENLABS_RESET_DAY` (1–28, default 1, Pacific time).
+
+**Consequences:** the count comes from the app's call lengths, which can include a few seconds of ringing on forwarded calls, so the page says "about". It is an early warning, not a bill. A larger plan costs money and needs Keanu's OK; after an upgrade, set `ELEVENLABS_MONTHLY_MINUTES` to the new plan's minutes.
+
 ## ADR-081 — Receptionist: a seller's call becomes a New Deal
 
 **Context:** Sam wants every caller who might sell to end up in the pipeline, not only in the call log. The AI already learns the caller's name; it can also learn whether they're a seller, and the property's address and units.

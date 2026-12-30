@@ -195,3 +195,46 @@ export async function bookingPageOn(workspaceId: string): Promise<boolean> {
   ]);
   return Boolean(s?.enabled) && w?.business_type === "real_estate";
 }
+
+export type AiMinutesUsage = {
+  /** Seconds of AI-answered calls since `since` in this business. */
+  hereSecs: number;
+  /** The same across every non-demo business the viewer can see (one shared voice account). */
+  totalSecs: number;
+  /** Other businesses counted in `totalSecs`. */
+  otherBusinesses: string[];
+};
+
+/**
+ * AI minutes used since `since`. RLS limits the rows to the viewer's workspaces, so an owner or
+ * admin of both businesses sees the shared total; a demo workspace only ever counts itself.
+ */
+export async function aiMinutesUsed(
+  workspaceId: string,
+  isDemo: boolean,
+  since: Date,
+): Promise<AiMinutesUsage> {
+  const supabase = await createClient();
+  let q = supabase
+    .from("receptionist_calls")
+    .select(
+      "workspace_id, duration_secs, workspace:workspaces!receptionist_calls_workspace_id_fkey(name, is_demo)",
+    )
+    .eq("outcome", "answered_by_ai")
+    .gte("started_at", since.toISOString())
+    .limit(10_000);
+  if (isDemo) q = q.eq("workspace_id", workspaceId);
+  const { data, error } = await q;
+  if (error) throw error;
+  let hereSecs = 0;
+  let totalSecs = 0;
+  const others = new Set<string>();
+  for (const c of data ?? []) {
+    if (!isDemo && c.workspace?.is_demo) continue;
+    const secs = c.duration_secs ?? 0;
+    totalSecs += secs;
+    if (c.workspace_id === workspaceId) hereSecs += secs;
+    else if (c.workspace?.name) others.add(c.workspace.name);
+  }
+  return { hereSecs, totalSecs, otherBusinesses: [...others].sort() };
+}
