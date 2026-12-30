@@ -17,6 +17,8 @@ const TEAM = "+16195550741";
 const CALLER = "+16195550742";
 let mock: TwilioSmsMock;
 let hadDigestRow = false;
+/** The texting settings before the test, put back afterwards (other specs expect them). */
+let smsBefore: { enabled: boolean; from_number: string | null } | null = null;
 
 test.describe.configure({ mode: "serial" });
 
@@ -78,6 +80,11 @@ test.beforeAll(async () => {
      on conflict (workspace_id) do update set sms_recipients = array[$2]`,
     [E2E_REALTY, TEAM],
   );
+  const [sms] = await sql<{ enabled: boolean; from_number: string | null }>(
+    `select enabled, from_number from public.sms_settings where workspace_id = ${WS}`,
+    [E2E_REALTY],
+  );
+  smsBefore = sms ?? null;
   await sql(
     `insert into public.sms_settings (workspace_id, enabled, from_number) values (${WS}, true, '+19415550199')
      on conflict (workspace_id) do update set from_number = coalesce(public.sms_settings.from_number, excluded.from_number)`,
@@ -100,6 +107,12 @@ test.afterAll(async () => {
     await sql(`delete from public.receptionist_digest_settings where workspace_id = ${WS}`, [
       E2E_REALTY,
     ]);
+  if (smsBefore)
+    await sql(
+      `update public.sms_settings set enabled = $2, from_number = $3 where workspace_id = ${WS}`,
+      [E2E_REALTY, smsBefore.enabled, smsBefore.from_number],
+    );
+  else await sql(`delete from public.sms_settings where workspace_id = ${WS}`, [E2E_REALTY]);
   await new Promise((r) => mock.server.close(r));
 });
 
