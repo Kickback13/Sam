@@ -1012,3 +1012,17 @@ Each call is filed under the right business by the webhook link configured on th
 **Decision:** the Receptionist page shows "About N of 15 minutes used", with a bar, a badge (Plenty left, Running low from 80%, Used up at 100%) and the reset date. It adds up the length of every AI-answered call this plan period, in every non-demo business the viewer can see. Row-level security limits that to the viewer's own businesses, so an owner or admin of both sees the shared total, with this business's share broken out. A demo workspace only ever counts itself. No database change. Two optional variables: `ELEVENLABS_MONTHLY_MINUTES` (default 15) and `ELEVENLABS_RESET_DAY` (1–28, default 1, Pacific time).
 
 **Consequences:** the count comes from the app's call lengths, which can include a few seconds of ringing on forwarded calls, so the page says "about". It is an early warning, not a bill. A larger plan costs money and needs Keanu's OK; after an upgrade, set `ELEVENLABS_MONTHLY_MINUTES` to the new plan's minutes.
+
+## ADR-081 — Receptionist: a seller's call becomes a New Deal
+
+**Context:** Sam wants every caller who might sell to end up in the pipeline, not only in the call log. The AI already learns the caller's name; it can also learn whether they're a seller, and the property's address and units.
+
+**Decision:** a new switch, `receptionist_settings.ai_leads` (off by default, owners and admins only, shown for real estate businesses only). The ElevenLabs post-call webhook reads five optional data-collection fields (`caller_type`, `property_address`, `property_city`, `property_zip`, `property_units`; English or Spanish answers). When the caller is a seller and the address has a street number, `receptionist_call_lead(token, call_id, lead)` (security definer, token-checked like the other webhook functions):
+
+- reuses the property when the same address (and ZIP, when both have one) is on file, else creates it with the caller as owner;
+- joins that property's open deal, else creates "Seller call: <address>" in the first open stage of the default acquisition pipeline, with units, source "AI receptionist", the call summary as notes, and the follow-up task's owner as the deal's owner;
+- adds the caller to the deal as "Seller", links the call (`receptionist_calls.deal_id`) and writes the audit log.
+
+The property's address and units are labeled in `field_sources` as "Told to the AI receptionist by the caller", so nothing reads as verified (accuracy rule). Nothing is sent to anyone.
+
+**Consequences:** additive migration `20270101010000_h4a_receptionist_ai_leads.sql`, SQL suite `h4a_receptionist_ai_leads_rls.sql`. It lights up only after the five fields are added to the Housing4All agent (`docs/RECEPTIONIST-AGENT-TOOLS.md`). AZH project requests from calls stay with the AZH track.

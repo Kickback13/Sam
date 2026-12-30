@@ -139,7 +139,11 @@ export default async function ReceptionistPage({
       {tab === "calls" ? (
         <CallsTab workspaceId={workspace.id} slug={slug} />
       ) : (
-        <SetupTab workspaceId={workspace.id} isAdmin={isAdmin} />
+        <SetupTab
+          workspaceId={workspace.id}
+          isAdmin={isAdmin}
+          realEstate={workspace.businessType === "real_estate"}
+        />
       )}
     </>
   );
@@ -232,6 +236,17 @@ async function CallsTab({ workspaceId, slug }: { workspaceId: string; slug: stri
               </details>
             )}
             {c.taskId && <p className="text-xs text-muted-foreground">Follow-up task created.</p>}
+            {c.dealId && (
+              <p className="text-xs">
+                <Link
+                  href={`/w/${slug}/pipeline?deal=${c.dealId}`}
+                  className="font-medium text-brand-accent-text underline"
+                  data-testid="call-deal-link"
+                >
+                  Seller lead: open the deal
+                </Link>
+              </p>
+            )}
           </li>
         );
       })}
@@ -239,7 +254,15 @@ async function CallsTab({ workspaceId, slug }: { workspaceId: string; slug: stri
   );
 }
 
-async function SetupTab({ workspaceId, isAdmin }: { workspaceId: string; isAdmin: boolean }) {
+async function SetupTab({
+  workspaceId,
+  isAdmin,
+  realEstate,
+}: {
+  workspaceId: string;
+  isAdmin: boolean;
+  realEstate: boolean;
+}) {
   const [settings, routes, token, digest, bookingOn] = await Promise.all([
     getSettings(workspaceId),
     listRoutes(workspaceId),
@@ -266,6 +289,8 @@ async function SetupTab({ workspaceId, isAdmin }: { workspaceId: string; isAdmin
           greetingEs: settings.greetingEs ?? "",
           aiSipUri: settings.aiSipUri ?? "",
           aiBooking: settings.aiBooking,
+          aiLeads: settings.aiLeads,
+          aiLeadsAvailable: realEstate,
           bookingReady: { pageOn: bookingOn, toolsConnected: toolSecret() !== null },
           aiTransfer: settings.aiTransfer,
           transferTo: settings.transferTo ?? "",

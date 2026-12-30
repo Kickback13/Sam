@@ -64,6 +64,8 @@ export type ParsedPostCall = {
   /** When results were sent but no caller-name field was among them: their ids (for a log line). */
   missingCallerNameKeys: string[] | null;
   language: "en" | "es" | null;
+  /** The property lead the agent collected, if any (ADR-081). */
+  lead: CallLead | null;
 };
 
 /** Data-collection ids that hold the caller's name (compared without case, spaces or _ / -). */
@@ -78,15 +80,12 @@ const NAME_IDS = [
 const norm = (k: string) => k.toLowerCase().replace(/[\s_-]+/g, "");
 
 /**
- * The caller's name from ElevenLabs' data-collection results. Accepts every shape seen:
+ * ElevenLabs' data-collection results as [id, value] pairs. Accepts every shape seen:
  * an object keyed by id ({ caller_name: { value } }), a list
  * ([{ data_collection_id: "caller_name", value }]), the `data_collection_results_list`
  * variant, and a value that is a string, a number, or nested ({ value: "…" }).
  */
-export function extractCallerName(analysis: Record<string, unknown>): {
-  name: string | null;
-  keys: string[];
-} {
+export function collectedEntries(analysis: Record<string, unknown>): [string, string | null][] {
   const entries: [string, unknown][] = [];
   for (const field of ["data_collection_results", "data_collection_results_list"]) {
     const r = analysis[field];
@@ -117,13 +116,77 @@ export function extractCallerName(analysis: Record<string, unknown>): {
     return null;
   };
   const isBlank = (s: string) => /^(none|null|n\/a|unknown|not provided)$/i.test(s);
-  for (const want of NAME_IDS) {
-    const hit = entries.find(([id]) => norm(id) === want);
-    const value = hit ? valueOf(hit[1]) : null;
-    if (value && !isBlank(value))
-      return { name: value.slice(0, 120), keys: entries.map(([k]) => k) };
+  return entries.map(([id, v]) => {
+    const value = valueOf(v);
+    return [id, value && !isBlank(value) ? value : null];
+  });
+}
+
+/** The first non-empty value among `ids` (compared without case, spaces or _ / -). */
+function pick(entries: [string, string | null][], ids: string[]): string | null {
+  for (const want of ids) {
+    const hit = entries.find(([id, value]) => norm(id) === want && value);
+    if (hit) return hit[1];
   }
-  return { name: null, keys: entries.map(([k]) => k) };
+  return null;
+}
+
+/** The caller's name from ElevenLabs' data-collection results (see collectedEntries). */
+export function extractCallerName(analysis: Record<string, unknown>): {
+  name: string | null;
+  keys: string[];
+} {
+  const entries = collectedEntries(analysis);
+  const name = pick(entries, NAME_IDS);
+  return { name: name ? name.slice(0, 120) : null, keys: entries.map(([k]) => k) };
+}
+
+export type CallLead = {
+  callerType: "seller" | "buyer" | "broker" | "tenant" | "other";
+  address: string | null;
+  city: string | null;
+  zip: string | null;
+  units: number | null;
+};
+
+const TYPE_IDS = ["callertype", "callerintent", "intent", "calltype", "reasonforcall"];
+const ADDRESS_IDS = ["propertyaddress", "address", "propertystreet", "streetaddress"];
+const CITY_IDS = ["propertycity", "city"];
+const ZIP_IDS = ["propertyzip", "zip", "zipcode", "postalcode"];
+const UNITS_IDS = ["propertyunits", "units", "numberofunits", "unitcount"];
+
+/** What kind of caller, from the agent's own words (English or Spanish). */
+export function callerTypeOf(value: string | null): CallLead["callerType"] | null {
+  if (!value) return null;
+  const v = value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  if (/\b(sell|seller|selling|owner|vend(e|er|edor|iendo)|propietario|dueno)\b/.test(v))
+    return "seller";
+  if (/\b(buy|buyer|buying|investor|compra(r|dor)?|inversionista)\b/.test(v)) return "buyer";
+  if (/\b(broker|agent|realtor|corredor|agente)\b/.test(v)) return "broker";
+  if (/\b(tenant|renter|inquilino|arrendatario)\b/.test(v)) return "tenant";
+  return "other";
+}
+
+/**
+ * The property lead the agent collected (ADR-081): caller type, address, city, ZIP and units.
+ * Null when the agent sent none of these fields.
+ */
+export function extractLead(analysis: Record<string, unknown>): CallLead | null {
+  const e = collectedEntries(analysis);
+  const callerType = callerTypeOf(pick(e, TYPE_IDS));
+  const address = pick(e, ADDRESS_IDS);
+  const units = pick(e, UNITS_IDS)?.match(/\d{1,6}/)?.[0];
+  const lead = {
+    address: address ? address.slice(0, 300) : null,
+    city: pick(e, CITY_IDS)?.slice(0, 80) ?? null,
+    zip: pick(e, ZIP_IDS)?.match(/\d{5}/)?.[0] ?? null,
+    units: units ? Number(units) : null,
+  };
+  if (!callerType && !lead.address) return null;
+  return { callerType: callerType ?? "other", ...lead };
 }
 
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
@@ -175,5 +238,6 @@ export function parsePostCall(payload: unknown): ParsedPostCall | null {
     callerName: collected.name,
     missingCallerNameKeys: collected.name === null && collected.keys.length ? collected.keys : null,
     language: lang?.startsWith("es") ? "es" : lang?.startsWith("en") ? "en" : null,
+    lead: extractLead(analysis),
   };
 }

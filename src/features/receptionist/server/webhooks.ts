@@ -8,7 +8,7 @@ import type { Database } from "@/lib/db/types";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/env";
 
 import { aiSipFor, forwardCallerId, receptionistConfig } from "../config";
-import { parsePostCall, verifyElevenLabsAny } from "../elevenlabs";
+import { parsePostCall, verifyElevenLabsAny, type CallLead } from "../elevenlabs";
 import {
   chooseRoute,
   defaultRoute,
@@ -66,13 +66,33 @@ async function loadConfig(token: string): Promise<Config | null> {
   return data as unknown as Config;
 }
 
-async function recordCall(token: string, call: Record<string, unknown>) {
-  const { error } = await anonClient().rpc("receptionist_record_call", {
+async function recordCall(token: string, call: Record<string, unknown>): Promise<string | null> {
+  const { data, error } = await anonClient().rpc("receptionist_record_call", {
     p_token: token,
     p_call: toJson(call),
   });
-  if (error)
+  if (error) {
     console.error("receptionist_record_call failed", { code: error.code, message: error.message });
+    return null;
+  }
+  return typeof data === "string" ? data : null;
+}
+
+/** A seller's call → a New Deal, when the business switched it on (ADR-081). */
+async function recordLead(token: string, callId: string, lead: CallLead) {
+  const { error } = await anonClient().rpc("receptionist_call_lead", {
+    p_token: token,
+    p_call_id: callId,
+    p_lead: {
+      caller_type: lead.callerType,
+      address: lead.address,
+      city: lead.city,
+      zip: lead.zip,
+      units: lead.units === null ? null : String(lead.units),
+    },
+  });
+  if (error)
+    console.error("receptionist_call_lead failed", { code: error.code, message: error.message });
 }
 
 const xml = (body: string, status = 200) =>
@@ -281,7 +301,7 @@ export async function handleElevenLabs(request: Request, token: string): Promise
     console.warn("elevenlabs post-call: no caller name found", {
       dataCollectionKeys: call.missingCallerNameKeys,
     });
-  await recordCall(token, {
+  const callId = await recordCall(token, {
     provider: call.provider,
     provider_call_id: call.providerCallId,
     // A Twilio phone call: this is the AI's leg, folded into the parent call.
@@ -298,5 +318,7 @@ export async function handleElevenLabs(request: Request, token: string): Promise
     summary: call.summary,
     summary_source: call.summary ? "ElevenLabs" : null,
   });
+  if (callId && call.lead?.callerType === "seller" && call.lead.address)
+    await recordLead(token, callId, call.lead);
   return json(200, { ok: true, route: route?.name ?? null });
 }
