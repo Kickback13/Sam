@@ -31,6 +31,7 @@ const settingsSchema = z
     ring_first: z.boolean().default(true),
     ai_booking: z.boolean().default(false),
     ai_leads: z.boolean().default(false),
+    hot_alerts: z.boolean().default(false),
     ai_transfer: z.boolean().default(false),
     transfer_to: z
       .string()
@@ -114,6 +115,7 @@ export async function saveReceptionistSettings(input: {
       ring_first: parsed.data.ring_first,
       ai_booking: parsed.data.ai_booking,
       ai_leads: parsed.data.ai_leads,
+      hot_alerts: parsed.data.hot_alerts,
       ai_transfer: parsed.data.ai_transfer,
       transfer_to_set: parsed.data.transfer_to !== null,
       own_ai_agent: parsed.data.ai_sip_uri !== null,

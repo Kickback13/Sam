@@ -135,6 +135,9 @@ export type SettingsInitial = {
   ringFirst: boolean;
   aiBooking: boolean;
   aiLeads: boolean;
+  hotAlerts: boolean;
+  /** Team numbers on the morning summary, and whether texting can send (ADR-082). */
+  hotAlertsReady?: { teamNumbers: number; textingConnected: boolean };
   /** Real estate businesses only: a seller's call can become a New Deal (ADR-081). */
   aiLeadsAvailable?: boolean;
   /** Booking page on, and the agent tools connected (RECEPTIONIST_TOOL_SECRET). */
@@ -189,6 +192,7 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
               ring_first: v.ringFirst,
               ai_booking: v.aiBooking,
               ai_leads: v.aiLeads,
+              hot_alerts: v.hotAlerts,
               ai_transfer: v.aiTransfer,
               transfer_to: v.transferTo,
               time_zone: v.timeZone,
@@ -284,6 +288,31 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
           </p>
         </div>
       )}
+      <div>
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            className="size-4 accent-black"
+            checked={v.hotAlerts}
+            disabled={readOnly}
+            onChange={(e) => setV((s) => ({ ...s, hotAlerts: e.target.checked }))}
+            data-testid="receptionist-hot-alerts"
+          />
+          Text the team right away about hot calls
+        </label>
+        <p className="mt-1 pl-6 text-xs text-muted-foreground">
+          Right after the AI hangs up, a call that sounds urgent (a leak, flooding, &quot;right
+          away&quot;), or a seller lead, is texted to the team numbers in Morning summary below: who
+          called, why, a short summary and a link. Only to the team, never to the caller. One text
+          per call, at most 10 an hour.{" "}
+          {initial.hotAlertsReady && initial.hotAlertsReady.teamNumbers === 0
+            ? "No team numbers yet: add them under Morning summary. "
+            : ""}
+          {initial.hotAlertsReady && !initial.hotAlertsReady.textingConnected
+            ? "Not connected: texting (Twilio) isn't set up yet."
+            : ""}
+        </p>
+      </div>
       <div className="space-y-2">
         <label className="flex items-center gap-2 text-sm font-medium">
           <input

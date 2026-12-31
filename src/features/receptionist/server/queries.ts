@@ -10,6 +10,7 @@ export type ReceptionistSettings = {
   ringFirst: boolean;
   aiBooking: boolean;
   aiLeads: boolean;
+  hotAlerts: boolean;
   aiTransfer: boolean;
   transferTo: string | null;
   timeZone: string;
@@ -25,7 +26,7 @@ export async function getSettings(workspaceId: string): Promise<ReceptionistSett
   const { data, error } = await supabase
     .from("receptionist_settings")
     .select(
-      "enabled, ring_seconds, ring_first, ai_booking, ai_leads, ai_transfer, transfer_to, time_zone, hours, greeting_en, greeting_es, ai_sip_uri",
+      "enabled, ring_seconds, ring_first, ai_booking, ai_leads, hot_alerts, ai_transfer, transfer_to, time_zone, hours, greeting_en, greeting_es, ai_sip_uri",
     )
     .eq("workspace_id", workspaceId)
     .maybeSingle();
@@ -36,6 +37,7 @@ export async function getSettings(workspaceId: string): Promise<ReceptionistSett
     ringFirst: data?.ring_first ?? true,
     aiBooking: data?.ai_booking ?? false,
     aiLeads: data?.ai_leads ?? false,
+    hotAlerts: data?.hot_alerts ?? false,
     aiTransfer: data?.ai_transfer ?? false,
     transferTo: data?.transfer_to ?? null,
     timeZone: data?.time_zone ?? "America/Los_Angeles",

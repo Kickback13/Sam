@@ -51,6 +51,8 @@ const ANON_DEFINER_ALLOWED = [
   "receptionist_create_token", // owner/admin check inside
   "receptionist_digest_claim", // morning summary job (per-business key, ADR-056)
   "receptionist_digest_finish", // morning summary job (per-business key, ADR-056)
+  "receptionist_hot_alert_claim", // hot-call team text, from the post-call webhook (workspace token, ADR-082)
+  "receptionist_hot_alert_finish", // hot-call team text result (workspace token, ADR-082)
   "receptionist_record_call",
   "receptionist_transfer_update", // transfer result from the AI tool and Twilio (workspace token, ADR-058)
   "sms_receive", // Twilio inbound text webhook (workspace token + Twilio signature)

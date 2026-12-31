@@ -290,6 +290,11 @@ async function SetupTab({
           aiSipUri: settings.aiSipUri ?? "",
           aiBooking: settings.aiBooking,
           aiLeads: settings.aiLeads,
+          hotAlerts: settings.hotAlerts,
+          hotAlertsReady: {
+            teamNumbers: digest.smsRecipients.length,
+            textingConnected: smsProviderConfig().connected,
+          },
           aiLeadsAvailable: realEstate,
           bookingReady: { pageOn: bookingOn, toolsConnected: toolSecret() !== null },
           aiTransfer: settings.aiTransfer,

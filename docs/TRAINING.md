@@ -231,6 +231,8 @@ The AI phone receptionist (once Twilio and ElevenLabs are connected):
 
   - **A seller's call becomes a New Deal in the pipeline** (Housing4All only): when the AI learns the caller wants to sell and the property's street address, the call becomes a deal in the first stage, on the property, with the caller as seller and the call summary as notes. A second caller about the same address joins that deal instead of making a new one. The call shows **"Seller lead: open the deal"**. The address and units show as "Told to the AI receptionist by the caller" until someone checks the county record.
 
+  - **Text the team right away about hot calls:** right after the AI hangs up, a call that sounds urgent (a leak, flooding, "right away", or the same in Spanish), or a seller lead, is texted to the team numbers under **Morning summary**: who called, why, a short summary and a link to the call or the deal. Only the team gets it, never the caller. One text per call, at most 10 an hour. It needs team numbers under Morning summary and texting (Twilio) connected.
+
   Booking and transfer also say **Not connected** until the AI agent's tools are set up (`docs/RECEPTIONIST-AGENT-TOOLS.md`).
 
 - **Morning summary** (Setup → Morning summary): at 7:30 AM Pacific, a text (and an email, once email is connected) listing yesterday's calls that no person picked up: who called, when, the AI's summary, a "possibly urgent" flag, and whether a callback task was made. Add up to 5 numbers and 5 email addresses, choose what happens on a day with no missed calls, and tick **Send the morning summary**. **Send a test now** sends yesterday's summary marked [TEST]. An admin also makes a **Schedule key** for each business, which goes into the app's settings once.

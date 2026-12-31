@@ -1026,3 +1026,13 @@ Each call is filed under the right business by the webhook link configured on th
 The property's address and units are labeled in `field_sources` as "Told to the AI receptionist by the caller", so nothing reads as verified (accuracy rule). Nothing is sent to anyone.
 
 **Consequences:** additive migration `20270101010000_h4a_receptionist_ai_leads.sql`, SQL suite `h4a_receptionist_ai_leads_rls.sql`. It lights up only after the five fields are added to the Housing4All agent (`docs/RECEPTIONIST-AGENT-TOOLS.md`). AZH project requests from calls stay with the AZH track.
+
+## ADR-082 — Receptionist: instant team text for a hot call
+
+**Context:** the morning summary tells the team about yesterday's calls. An urgent call (a leak, a flood) or a seller who wants to talk can't wait until morning.
+
+**Decision:** a new switch, `receptionist_settings.hot_alerts` (off by default, owners and admins only, both businesses). Right after the AI's post-call report is saved (and any seller lead, ADR-081), the webhook decides whether the call is hot: urgent words in the summary or what the caller said (the morning summary's `looksUrgent`, English and Spanish), or a seller lead. If so, `receptionist_hot_alert_claim(token, call_id, reason)` claims the call's alert once and returns the team's numbers: the morning summary's text recipients, which an owner or admin sets. The caller is never texted. At most 10 alerts an hour per business. The text says who called, why, a short summary and a link to the call log or the deal; `receptionist_hot_alert_finish` records sent or failed on the call and in the audit log.
+
+It never sends from a Vercel preview (they share the production database), and says **Not connected** until Twilio is set up.
+
+**Consequences:** additive migration `20270102010000_h4a_receptionist_hot_alerts.sql`, SQL suite `h4a_receptionist_hot_alerts_rls.sql`. Texts go only to staff numbers someone typed in, so the TCPA, STOP and quiet-hours rules for contacts don't apply. Who should get them is still Sam's call (the same open question as the morning summary's recipients).
